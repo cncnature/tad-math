@@ -42,6 +42,7 @@ motion:{
 | tex | at(중심), t:"$...$", w, h | 떠오름 | 무대 위 수식 |
 | bars | at:[왼쪽 아래 x, y], data:[...], labels, vl(값 이름표), cs(막대별 색), bw, gap, h | 막대가 자람 | 도표·인구·확률 분포 |
 | table | at:[왼쪽 위], head:[...], rows:[[...]...], cw, rh | 행이 차례로 | 자료표·경우 정리 |
+| solid | shape:"cuboid"{a,b,c}·"cone"{r,h}·"cylinder"{r,h}·"pyramid"{a,h}, at(중심 px), s(배율), yaw, pitch, lab, dims{"AB":"3"}, segs[[p,q,c,dash]], tris[[p,q,r,c]] | 천천히 흔들림 · 드래그 회전 · 가려진 모서리 점선 | 3D 입체(직육면체 대각선, 원뿔 높이, 닮은 입체) — 꼭짓점: 직육면체 A~H(E는 A 위), 원뿔 O·V·P, 원기둥 O·O2·P·P2, 사각뿔 A~D·V·O |
 | text | at:[왼쪽 위 기준선], parts:[{t:"단어/구", id, c}], width, lh | 떠오름. 칩 id 를 hi 에 넣으면 그 칩이 빨갛게 강조 | 영어·국어 문장 구조, 단서어 표시 |
 
 - **색(c):** 0 파랑, 1 빨강, 2 초록, 3 노랑, 4 보라, 5 청록, 6 회색. 또는 "#hex".
@@ -59,3 +60,11 @@ motion:{
 ## 검사
 
 `node scripts/check-csat.js` 가 motion 을 검사한다. 확인 항목은 요소 id 가 고유한지, steps 가 참조하는 id 가 있는지, 식(f)이 해석되는지, 단계 수가 3~10개인지다.
+
+## 수학 개념 강의 (data/lectures)
+
+`data/lectures/<학년>.js` 에 `(window.DATA.lectures||{})["<수학 소단원 id>"]={title,min,hook,chapters:[{tag,title,motion}],check:[{q,opts,a,exp}]}` 로 등록한다(index.html 에 실림). 소단원 페이지 맨 위 '🎓 개념 강의'와 #/lectures 목록에 나온다(js/lecture.js).
+- tag: 개념 · 원리 · 푸는 법 · 함정 · 응용. 챕터 4개 안팎, 챕터마다 단계 3~7개.
+- 단계의 `say` 는 화면 판서(짧게), `talk` 는 나레이션(말하듯, 기호 대신 말로). talk 가 없으면 say 를 읽는다.
+- 나레이션 재생: 단계 읽기가 끝나면 다음 단계, 챕터가 끝나면 다음 챕터, 마지막엔 확인 문제.
+- check-csat.js 가 대상 소단원·모션 형식·solid shape·확인 문제 정답 위치를 검사한다.

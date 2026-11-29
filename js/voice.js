@@ -60,7 +60,7 @@
     s=s.replace(/(\d+)\s*\/\s*(\d+)/g,"$2분의 $1");
     s=s.replace(/([²³⁴ⁿ])/g,m=>SUP[m]);
     s=s.replace(/(\S)\s*\+\s*/g,"$1 더하기 ").replace(/(\S)\s+[−-]\s+/g,"$1 빼기 ");
-    s=s.replace(/(^|[\s(,=+])([a-zA-Z])(?=$|[\s),.=+²³제의분])/g,(m,a,c)=>a+(LAT[c]||c));
+    s=s.replace(/(^|[\s(,=+])([a-zA-Z])(?=$|[\s),.=+²³제의분]|[가-힣])/g,(m,a,c)=>a+(LAT[c]||c));
     s=s.replace(/\\[,;!: ]/g," ");
     let eq=0; s=s.replace(/(\S+?)\s*=\s*/g,(m,p)=>{ eq++; return eq===1?p+josa(p,"은 ","는 "):p+(eq===2?", 그러니까 ":", 그래서 "); });
     return s; }

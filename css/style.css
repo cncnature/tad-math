@@ -711,3 +711,26 @@ figure.wb.mine .wb-ink{pointer-events:auto;cursor:crosshair}figure.wb.ghost .wb-
 .gd-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:6px 0 10px}
 @media (max-width:640px){.gd-item.has-fig{grid-template-columns:1fr}}
 @media print{.gd-fig img,.gd-fig svg{max-height:170px}.gd-strip .gd-fig img,.gd-strip .gd-fig svg{max-height:140px}}
+
+/* ---- 수학 개념 강의 (js/lecture.js) ---- */
+.lec{border-top:4px solid var(--acc);padding:16px 18px;margin:12px 0 18px}
+.lec-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.lec-head h2{margin:2px 0 4px;font-family:var(--font-display)}
+.lec-kick{font-size:.78rem;color:var(--acc);font-weight:700;letter-spacing:.02em}
+.lec-hook{margin:2px 0;font-size:1.02rem;color:var(--ink)}
+.lec-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 10px}
+.lec-tab{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 12px;font-size:.84rem;cursor:pointer}
+.lec-tab b{color:var(--tc)}.lec-tab em{font-style:normal;font-weight:700;color:var(--tc);margin:0 2px}
+.lec-tab.on{border-color:var(--tc);background:color-mix(in srgb,var(--tc) 10%,var(--card))}
+.lec-tab.done::after{content:" ✓";color:var(--ok,#16a34a);font-weight:700}
+.lec-stage .motion{margin:0}
+.lec-tip{margin:6px 0 0}
+.mo-vo{font-size:.8rem;display:inline-flex;align-items:center;gap:4px;margin-left:6px;color:var(--muted)}
+.mo-solid{touch-action:none}
+.lec-quiz .lec-q{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}
+.lec-opts{display:flex;flex-wrap:wrap;gap:6px}.lec-opts .ok{border-color:#16a34a;background:color-mix(in srgb,#16a34a 14%,var(--card))}.lec-opts .no{border-color:#dc2626;background:color-mix(in srgb,#dc2626 12%,var(--card))}
+.lec-exp{margin-top:8px;font-size:.9rem;background:color-mix(in srgb,var(--acc) 6%,var(--card));padding:8px 10px;border-radius:8px}
+.lec-grid{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.lec-card{text-decoration:none;color:inherit;display:block}.lec-card p{margin:4px 0 8px}
+.lec-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}.lec-tags span{font-size:.7rem;color:var(--tc);border:1px solid var(--tc);border-radius:8px;padding:0 6px}
+@media print{.lec{display:none}}

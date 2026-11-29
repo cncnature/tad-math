@@ -55,15 +55,52 @@
       case "table":{ const [x0,y0]=P(F,e.at||[40,40]); const cw=e.cw||110, rh=e.rh||32; const rows=[e.head||[],...(e.rows||[])]; return `<g class="mo-el mo-rows" ${id}>${rows.map((r,i)=>`<g class="mo-row" data-row="${i}" style="--d:${i*120}ms">${r.map((t,j)=>`<rect x="${x0+j*cw}" y="${y0+i*rh}" width="${cw}" height="${rh}" fill="${i===0?"var(--line,#e5e7eb)":"var(--card,#fff)"}" stroke="var(--line,#d1d5db)"/><text x="${x0+j*cw+cw/2}" y="${y0+i*rh+rh/2+5}" class="mo-box ${i===0?"th":""}" text-anchor="middle">${esc(t)}</text>`).join("")}</g>`).join("")}</g>`; }
       case "text":{ // 문장 구조: 단어 칩을 줄 바꿈하며 배치, hi 로 칩 강조(id = 칩 id 목록은 parts[].id)
         const [x0,y0]=P(F,e.at||[30,60]); const maxW=e.width||W-60; let x=x0,y=y0; const lh=e.lh||40; return `<g class="mo-el mo-fade" ${id}>${(e.parts||[]).map(pt=>{ const t=String(pt.t); const w=Math.max(28,t.length*(/[가-힣]/.test(t)?15:8.4)+18); if(x+w>x0+maxW){ x=x0; y+=lh; } const r=`<g class="mo-chip" data-id="${esc(pt.id||"")}"><rect x="${x}" y="${y-22}" width="${w}" height="30" rx="8" fill="${pt.c!=null?col(pt.c):"var(--card,#fff)"}" fill-opacity="${pt.c!=null?.16:1}" stroke="${pt.c!=null?col(pt.c):"var(--line,#d1d5db)"}"/><text x="${x+w/2}" y="${y-2}" class="mo-box" text-anchor="middle">${esc(t)}</text></g>`; x+=w+6; return r; }).join("")}</g>`; }
+      case "solid":{ const [x,y]=P(F,e.at||[320,190]); return `<g class="mo-el mo-fade mo-solid" ${id} data-solid="${esc(JSON.stringify({...e,cx:x,cy:y,col:c}))}"></g>`; }
       default: return "";
     } }
+  // ---- 3D 입체 (k:"solid") — 직교 투영, 보이지 않는 모서리는 점선, 드래그로 회전, 천천히 흔들기 ----
+  // shape: cuboid{a,b,c} (밑면 A B C D, 윗면 E F G H; E 는 A 위) · cone{r,h} (O 밑면 중심, V 꼭짓점, P 둘레) · cylinder{r,h} (O·O2 중심, P·P2 둘레)
+  //        pyramid{a,h} (정사각뿔: A B C D, V, O) · 옵션 s(배율 px), yaw, pitch, dims{"AB":"3"}, segs[[p,q,c,dash]], tris[[p,q,r,c]], lab(꼭짓점 글자)
+  function solidGeo(o){ const V={}, E=[], Fc=[]; const sh=o.shape;
+    if(sh==="cuboid"){ const a=o.a||3,b=o.b||2,c=o.c||2; const hx=a/2,hy=b/2; Object.assign(V,{A:[-hx,-hy,0],B:[hx,-hy,0],C:[hx,hy,0],D:[-hx,hy,0],E:[-hx,-hy,c],F:[hx,-hy,c],G:[hx,hy,c],H:[-hx,hy,c]});
+      Fc.push(["A","B","C","D"].reverse(),["E","F","G","H"],["A","B","F","E"],["B","C","G","F"],["C","D","H","G"],["D","A","E","H"]); }
+    else if(sh==="pyramid"){ const a=o.a||3,h=o.h||3,hx=a/2; Object.assign(V,{A:[-hx,-hx,0],B:[hx,-hx,0],C:[hx,hx,0],D:[-hx,hx,0],V:[0,0,h],O:[0,0,0]}); Fc.push(["D","C","B","A"],["A","B","V"],["B","C","V"],["C","D","V"],["D","A","V"]); }
+    else if(sh==="cone"||sh==="cylinder"){ const r=o.r||1.5,h=o.h||3; V.O=[0,0,0]; V.P=[r,0,0]; if(sh==="cone") V.V=[0,0,h]; else { V.O2=[0,0,h]; V.P2=[r,0,h]; } }
+    return {V,Fc}; }
+  function drawSolid(g,yaw,pitch){ const o=JSON.parse(g.dataset.solid); const {V,Fc}=solidGeo(o); const s=o.s||46, cx=o.cx, cy=o.cy; const cy0=Math.cos(yaw),sy0=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+    const zc=o.shape==="cuboid"?(o.c||2)/2:(o.h||3)/2;
+    const pr=p=>{ const x=p[0]*cy0-p[1]*sy0, y=p[0]*sy0+p[1]*cy0, z=p[2]-zc; return [cx+x*s, cy-(z*cp+y*sp)*s, y*cp-z*sp]; };
+    const Q={}; for(const k in V) Q[k]=pr(V[k]); const col=o.col||"#2f6fed"; let out="";
+    const line=(a,b,c,dash,w)=>`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${c}" stroke-width="${w||2.4}" ${dash?'stroke-dasharray="6 5" stroke-opacity=".75"':""} stroke-linecap="round"/>`;
+    const vis=f=>{ const a=Q[f[0]],b=Q[f[1]],c=Q[f[2]]; return ((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]))<0; };
+    if(Fc.length){ const edges={}; Fc.forEach(f=>{ const v=vis(f); f.forEach((p,i)=>{ const q=f[(i+1)%f.length]; const k=[p,q].sort().join(""); edges[k]=edges[k]||{p,q,v:false}; if(v) edges[k].v=true; }); });
+      (o.tris||[]).forEach(t=>{ out+=`<polygon points="${t.slice(0,3).map(k=>Q[k][0].toFixed(1)+","+Q[k][1].toFixed(1)).join(" ")}" fill="${col_(t[3]!=null?t[3]:1)}" fill-opacity=".18" stroke="none"/>`; });
+      Object.values(edges).sort((a,b)=>a.v-b.v).forEach(e=>{ out+=line(Q[e.p],Q[e.q],col,!e.v); }); }
+    else { const r=o.r||1.5,h=o.h||3,n=72; const ring=z=>{ const pts=[]; for(let i=0;i<=n;i++){ const t=2*Math.PI*i/n; pts.push(pr([r*Math.cos(t),r*Math.sin(t),z])); } return pts; };
+      const path=(pts,dash)=>{ let d="",pen=false; pts.forEach((p,i)=>{ const back=p[2]>0.001; const draw=dash?back:!back; if(draw){ d+=(pen?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1); pen=true; } else pen=false; }); return d?`<path d="${d}" fill="none" stroke="${col}" stroke-width="2.4" ${dash?'stroke-dasharray="6 5" stroke-opacity=".75"':""}/>`:""; };
+      const b=ring(0); let lo=b[0],hi=b[0]; b.forEach(p=>{ if(p[0]<lo[0]) lo=p; if(p[0]>hi[0]) hi=p; });
+      if(o.shape==="cone"){ const top=Q.V; out+=path(b,true)+path(b,false)+line(lo,top,col)+line(hi,top,col); }
+      else { const t=ring(h); const top=pitch>0; let lo2=t[0],hi2=t[0]; t.forEach(p=>{ if(p[0]<lo2[0]) lo2=p; if(p[0]>hi2[0]) hi2=p; }); out+=path(b,true)+path(b,false)+`<path d="${t.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join("")}" fill="none" stroke="${col}" stroke-width="2.4"/>`+line(lo,lo2,col)+line(hi,hi2,col); } }
+    (o.segs||[]).forEach(t=>{ if(Q[t[0]]&&Q[t[1]]) out+=line(Q[t[0]],Q[t[1]],col_(t[2]!=null?t[2]:1),t[3],3.2); });
+    const lab=(k,t,c)=>{ const p=Q[k]; if(!p) return ""; const dx=p[0]>=cx?8:-8; return `<text x="${(p[0]+dx).toFixed(1)}" y="${(p[1]-7).toFixed(1)}" class="mo-lab" text-anchor="${p[0]>=cx?"start":"end"}" fill="${c||"var(--ink)"}">${esc(t)}</text>`; };
+    if(o.lab) for(const k in Q) out+=lab(k,k);
+    Object.entries(o.dims||{}).forEach(([k,t])=>{ const m=k.match(/^(O2|P2|[A-Z])(O2|P2|[A-Z])$/); if(!m||!Q[m[1]]||!Q[m[2]]) return; const a=Q[m[1]],b=Q[m[2]]; const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2; const nx=mx-cx, ny=my-cy, L=Math.hypot(nx,ny)||1; out+=`<text x="${(mx+nx/L*14).toFixed(1)}" y="${(my+ny/L*14+5).toFixed(1)}" class="mo-lab" text-anchor="middle" fill="${col_(1)}">${esc(t)}</text>`; });
+    g.innerHTML=out; }
+  const col_=c=>col(c);
+  function mountSolids(fig){ fig.querySelectorAll(".mo-solid").forEach(g=>{ const o=JSON.parse(g.dataset.solid); let yaw=o.yaw!=null?o.yaw:-0.6, pitch=o.pitch!=null?o.pitch:0.42, t0=performance.now(), drag=null, raf=0;
+      const frame=now=>{ raf=0; if(!g.isConnected) return; const wob=(drag||reduce()||o.still)?0:Math.sin((now-t0)/1600)*0.32; drawSolid(g,yaw+wob,pitch); if(g.classList.contains("on")&&!document.hidden&&!reduce()&&!o.still) raf=requestAnimationFrame(frame); };
+      drawSolid(g,yaw,pitch); new MutationObserver(()=>{ if(g.classList.contains("on")&&!raf) raf=requestAnimationFrame(frame); }).observe(g,{attributes:true,attributeFilter:["class"]});
+      const svg=g.ownerSVGElement; g.style.cursor="grab"; g.style.pointerEvents="bounding-box";
+      g.addEventListener("pointerdown",ev=>{ drag={x:ev.clientX,y:ev.clientY,yaw,pitch}; g.setPointerCapture(ev.pointerId); ev.preventDefault(); });
+      g.addEventListener("pointermove",ev=>{ if(!drag) return; yaw=drag.yaw+(ev.clientX-drag.x)*0.012; pitch=Math.max(-0.2,Math.min(1.3,drag.pitch-(ev.clientY-drag.y)*0.01)); drawSolid(g,yaw,pitch); });
+      g.addEventListener("pointerup",()=>{ drag=null; t0=performance.now(); if(!raf) raf=requestAnimationFrame(frame); }); }); }
   let SEQ=0;
   function render(sp){ if(!sp||!sp.steps) return ""; const F=frameOf(sp); const cid="mo-clip"+(++SEQ); F.clip=F.graph?`clip-path="url(#${cid})"`:""; const defs=`<defs><marker id="mo-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted,#888)"/></marker>${PAL.map((c,i)=>`<marker id="mo-ah${i}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`).join("")}${F.graph?`<clipPath id="${cid}"><rect x="${PAD}" y="${PAD-6}" width="${W-2*PAD}" height="${H-2*PAD+6}"/></clipPath>`:""}</defs>`;
     const body=(F.graph?axes(F):"")+(sp.els||[]).map(e=>el(F,e)).join("");
-    const data=esc(JSON.stringify(sp.steps.map(s=>({show:s.show||[],hi:s.hi||[],hide:s.hide||[]}))));
+    const data=esc(JSON.stringify(sp.steps.map(s=>({show:s.show||[],hi:s.hi||[],hide:s.hide||[],talk:s.talk||s.say||""}))));
     return `<figure class="motion" data-steps="${data}"><figcaption>🎬 ${md(sp.title||"모션 풀이")}</figcaption><div class="mo-stage"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(sp.title||"모션 풀이")}">${defs}${body}</svg></div>
       <div class="mo-say" aria-live="polite">${sp.steps.map((s,i)=>`<div class="mo-line" data-i="${i}"><b class="mo-n">${i+1}</b><span>${md(s.say)}</span>${s.tex?`<div class="mo-eq">${esc(s.tex)}</div>`:""}</div>`).join("")}</div>
-      <div class="mo-ctl"><button class="btn sm ghost mo-prev" aria-label="이전 단계">◀</button><button class="btn sm mo-play" aria-label="재생">▶ 재생</button><button class="btn sm ghost mo-next" aria-label="다음 단계">▶</button><span class="mo-dots">${sp.steps.map((_,i)=>`<i data-i="${i}"></i>`).join("")}</span><button class="btn sm ghost mo-reset">처음부터</button></div></figure>`; }
+      <div class="mo-ctl"><button class="btn sm ghost mo-prev" aria-label="이전 단계">◀</button><button class="btn sm mo-play" aria-label="재생">▶ 재생</button><button class="btn sm ghost mo-next" aria-label="다음 단계">▶</button><span class="mo-dots">${sp.steps.map((_,i)=>`<i data-i="${i}"></i>`).join("")}</span><button class="btn sm ghost mo-reset">처음부터</button>${sp.voice&&window.VOICE?`<label class="mo-vo"><input type="checkbox" class="mo-voice" checked> 🔊 나레이션</label>`:""}</div></figure>`; }
   const reduce=()=>window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
   function mount(root){ (root||document).querySelectorAll("figure.motion:not([data-on])").forEach(fig=>{ fig.dataset.on="1"; const steps=JSON.parse(fig.dataset.steps||"[]"); let i=-1, timer=null;
     const els=id=>fig.querySelectorAll(`.mo-el[data-id="${CSS.escape(id)}"], .mo-chip[data-id="${CSS.escape(id)}"]`);
@@ -78,16 +115,20 @@
       fig.querySelectorAll(".mo-dots i").forEach(d=>d.classList.toggle("on",+d.dataset.i<=k));
       const cur=fig.querySelector(`.mo-line[data-i="${k}"]`); if(cur&&animate&&prev!==k){ const box=fig.querySelector(".mo-say"); box.scrollTop=cur.offsetTop-box.offsetTop-8; }
       fig.querySelector(".mo-prev").disabled=k<=0; fig.querySelector(".mo-next").disabled=k>=steps.length-1; }
-    const stop=()=>{ clearTimeout(timer); timer=null; fig.querySelector(".mo-play").textContent="▶ 재생"; };
+    const stop=()=>{ clearTimeout(timer); timer=null; gen++; if(window.VOICE&&fig.querySelector(".mo-voice")) window.VOICE.cancel(); fig.querySelector(".mo-play").textContent="▶ 재생"; };
     const dwell=k=>{ const t=(fig.querySelector(`.mo-line[data-i="${k}"]`)||{}).textContent||""; return Math.min(9000,Math.max(2600,t.length*75)); };
-    const tick=()=>{ if(i>=steps.length-1){ stop(); return; } go(i+1,true); timer=setTimeout(tick,dwell(i)); };
-    fig.querySelector(".mo-play").onclick=()=>{ if(timer){ stop(); return; } if(i>=steps.length-1) go(-1,false); fig.querySelector(".mo-play").textContent="⏸ 일시정지"; tick(); };
+    const vo=()=>{ const c=fig.querySelector(".mo-voice"); return c&&c.checked&&window.VOICE; }; let gen=0;
+    const tick=()=>{ if(i>=steps.length-1){ stop(); fig.dispatchEvent(new CustomEvent("motion:end",{bubbles:true})); return; } go(i+1,true);
+      if(vo()){ const my=++gen; timer=-1; window.VOICE.speak(window.VOICE.speakable(steps[i].talk)).then(()=>{ if(my!==gen||timer===null) return; timer=setTimeout(tick,450); }); }
+      else timer=setTimeout(tick,dwell(i)); };
+    fig.querySelector(".mo-play").onclick=()=>{ if(timer){ stop(); return; } if(i>=steps.length-1||i<=0) go(-1,false); fig.querySelector(".mo-play").textContent="⏸ 일시정지"; tick(); };
     fig.querySelector(".mo-next").onclick=()=>{ stop(); go(i+1,true); };
     fig.querySelector(".mo-prev").onclick=()=>{ stop(); go(i-1,false); };
     fig.querySelector(".mo-reset").onclick=()=>{ stop(); go(0,true); };
     fig.querySelectorAll(".mo-dots i").forEach(d=>d.onclick=()=>{ stop(); go(+d.dataset.i,true); });
     fig.querySelectorAll(".mo-line").forEach(l=>l.onclick=()=>{ stop(); go(+l.dataset.i,true); });
     fig.tabIndex=0; fig.onkeydown=ev=>{ if(ev.key==="ArrowRight"){ stop(); go(i+1,true); ev.preventDefault(); } if(ev.key==="ArrowLeft"){ stop(); go(i-1,false); ev.preventDefault(); } if(ev.key===" "){ fig.querySelector(".mo-play").click(); ev.preventDefault(); } };
+    mountSolids(fig); fig.motionPlay=()=>{ if(!timer) fig.querySelector(".mo-play").click(); }; fig.motionStop=stop;
     go(0,true);
     if(window.renderMathInElement) renderMathInElement(fig,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false});
   }); }
