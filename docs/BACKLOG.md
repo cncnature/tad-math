@@ -3,7 +3,9 @@
 규칙: 체크박스는 처리한 작업이 바꾼다. 완료한 항목은 `[x]` 와 날짜·커밋을 적는다. 새 항목은 사람이든 자동 조사든 알맞은 단락 끝에 추가한다. 사실 정정은 콘텐츠 파일을 다시 쓰지 말고 `data/overrides.js` 에 덧씌우고 `log` 에 근거를 남긴다. 처리 순서는 `node scripts/audit.js` 의 부족분 순서를 따르되, 아래 '날짜가 정해진 일' 은 그 날짜가 오면 최우선.
 
 ## 날짜가 정해진 일 (해당 시점에 확인)
-- [ ] 2026-11-20 전후: 2027학년도 수능(11/19) 수학·국어·영어 출제 경향 → `data/advisory.js` 게시글, 수능 패턴 도감 보강
+- [x] (2026-11-23 advisory 수학 결산·csat trends 2027 수능 / 2026-11-30 이의신청 189건 게시글) 2026-11-20 전후: 2027학년도 수능(11/19) 수학·국어·영어 출제 경향 → `data/advisory.js` 게시글, 수능 패턴 도감 보강
+- [ ] 2026-12-11: 2027 수능 채점 결과(평가원) → 영역별 확정 1등급컷·표준점수 최고점·만점자 수를 `data/csat/system.js` trends(2027 수능)에 추가, advisory 게시글
+- [ ] 2026-12 말: 국교위 '2028~2037 국가교육발전계획' 시안(10/21 연내 발표로 연기) → `data/csat/system.js` policy status·impact, advisory, 적용 학년도(2033?)가 2031 수능에 걸리는지 확인
 - [ ] 2026-12 초: 2학기 기말고사 범위 확정 → `data/daily-config.js` 날짜·과목(사회 2·역사 2 부족분은 2026-11-05 비상 사회② Ⅸ~Ⅻ·역사① Ⅵ~Ⅶ 18차시로 해소, 과학 날씨·수권은 2026-11-06 확인: 미래엔 2-2 범위 Ⅴ~Ⅷ에 없고 3학년 영역 9과17·18로 판단. 학교 범위 공지로 최종 확인)
 - [ ] 2027-01: 2026년 11월 학력평가 결과·2027년 학평 일정(교육청 공고) → `data/edu-timeline.js` schedule, `daily-config.js` exams
 - [ ] 2027-03: 평가원 2028학년도 수능 시행 기본계획(8월 모평 날짜 확정) → `edu-timeline.js` csat, advisory
@@ -59,7 +61,7 @@
 - [ ] 2026-11-27 예스24 — 2022 개정 중3 교재 출간 감시: 유형+내신 고쟁이 중학 수학 3-1 (2027년) — https://www.yes24.com/product/goods/202740899 (영향: data/subjects/*-g3.js, data/overrides.js)
 - [ ] 2026-11-26 예스24 — 2022 개정 중3 교재 출간 감시: 특급기출 중학 수학 3-1 중간기말 통합 (2027년) — https://www.yes24.com/product/goods/202616435 (영향: data/subjects/*-g3.js, data/overrides.js)
 - [ ] 2026-11-23 예스24 — 2022 개정 중3 교재 출간 감시: 중학수학 절대강자 유형 3-1 (2027년) — https://www.yes24.com/product/goods/202167569 (영향: data/subjects/*-g3.js, data/overrides.js)
-- [ ] 2026-11-23 교육부 보도자료: 대입 허위 원서접수 신고센터 — https://www.moe.go.kr/sub/infoRenewal.do?m=011523&page=011523&s=moe (영향: data/edu-timeline.js, data/advisory.js, data/subjects/*)
+- [ ] 2026-11-23 교육부 보도자료: 대입 허위 원서접수 신고센터 — https://www.moe.go.kr/sub/infoRenewal.do?m=011523&page=011523&s=moe (영향: data/edu-timeline.js, data/advisory.js, data/subjects/*) — 2026-11-30 조사: moe.go.kr·yes24 는 무인 세션에서 페이지 접근 승인이 없어 원문 미확인(검색 결과로는 2027 수시·정시 허위 원서 신고 운영 안내로 보여 제도·일정 변경 없음 추정). 사람이 있는 세션에서 확인 요망
 - [ ] 2026-11-19 예스24 — 2022 개정 중3 교재 출간 감시: 백신 중학 과학 3-1 (2027년) — https://www.yes24.com/product/goods/201268376 (영향: data/subjects/*-g3.js, data/overrides.js)
 - [ ] 2026-11-17 예스24 — 2022 개정 중3 교재 출간 감시: EBS 중학 뉴런 백점기출 수학 3-1 (2027년) — https://www.yes24.com/product/goods/201103126 (영향: data/subjects/*-g3.js, data/overrides.js)
 - [ ] 2026-11-14 예스24 — 2022 개정 중3 교재 출간 감시(2026-11-15 조사: 쎈 3-1 목차로 수학 3-1 순서 확인 완료, 과학 3-1(개념풀)은 페이지 접근 실패 — 다음 주 재시도): 수학의 바이블 개념ON 중학수학 3-1 (2027년) — https://www.yes24.com/product/goods/191546842 (영향: data/subjects/*-g3.js, data/overrides.js)
