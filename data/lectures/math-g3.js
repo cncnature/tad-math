@@ -41,7 +41,7 @@ L["sqrt-basic"]={ title:"제곱근 — 넓이에서 변의 길이로", min:6, ho
 
 L["real-numbers"]={ title:"무리수 — 수직선을 빈틈없이 채우는 수", min:6, hook:"수직선 위에 √2 를 정확히 찍을 수 있을까요?",
  chapters:[
- { tag:"원리", title:"√2 를 수직선에 옮기기", motion:{ frame:{x:[-1,3],y:[-0.5,2],step:1,grid:true,ticks:true}, els:[
+ { tag:"원리", title:"√2 를 수직선에 옮기기", motion:{ frame:{x:[-1,3],y:[-0.5,1.53],step:1,grid:true,ticks:true}, els:[
    {id:"sq",k:"poly",pts:[[0,0],[1,0],[1,1],[0,1]],c:0},
    {id:"d",k:"line",from:[0,0],to:[1,1],c:1,w:3,t:"√2",dx:-30},
    {id:"arc",k:"curve",f:"sqrt(2-x^2)",x:[1,1.4142],c:4,dash:true},
@@ -439,7 +439,7 @@ L["chord-tangent"]={ title:"현과 접선 — 중심에서 수직으로", min:6,
    {id:"tg",k:"line",from:[380,40],to:[380,340],c:4,w:3},
    {id:"OT",k:"line",from:[260,190],to:[380,190],c:1,w:3,t:"r",dy:-10},
    {id:"P",k:"point",at:[540,80],t:"P",c:2},
-   {id:"pa",k:"line",from:[540,80],to:[380,110],c:2},{id:"pb",k:"line",from:[540,80],to:[290,74],c:2},
+   {id:"pa",k:"line",from:[540,80],to:[345,275],c:2},{id:"pb",k:"line",from:[540,80],to:[264,70],c:2},
    {id:"r",k:"box",at:[530,300],w:200,h:46,t:"PA = PB (접선의 길이)",c:2,fill:true}],
   steps:[
    S("접선: 원과 한 점에서 만남","원에 한 점에서만 닿는 직선이 접선.",["c","O","tg"]),

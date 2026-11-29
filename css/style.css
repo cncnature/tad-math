@@ -747,3 +747,6 @@ figure.motion.mo-dark .mo-tex{color:#e5e7eb}
 .mo-cap{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);max-width:88%;text-align:center;font-weight:700;font-size:clamp(.82rem,2.2vw,1.05rem);color:#fff;background:rgba(0,0,0,.55);padding:4px 12px;border-radius:8px;line-height:1.4;pointer-events:none}
 .mo-cap:empty{display:none}
 .lec-mode{font-size:.8rem}
+.mo-cap{position:static;transform:none;display:block;width:fit-content;margin:4px auto 8px;max-width:92%}
+.mo-tex .katex svg{fill:currentColor;stroke:currentColor}.mo-stage foreignObject{overflow:visible}.mo-tex{overflow:visible;padding-top:4px}
+.mo-tex .katex-html{display:none}.mo-tex .katex-mathml{position:static!important;clip:auto!important;width:auto!important;height:auto!important;overflow:visible!important;padding:0!important;border:0!important}.mo-tex math{font-size:1.15em}

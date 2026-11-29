@@ -60,16 +60,16 @@
       default: return "";
     } }
   // ---- 3D 입체 (k:"solid") — 직교 투영, 보이지 않는 모서리는 점선, 드래그로 회전, 천천히 흔들기 ----
-  // shape: cuboid{a,b,c} (밑면 A B C D, 윗면 E F G H; E 는 A 위) · cone{r,h} (O 밑면 중심, V 꼭짓점, P 둘레) · cylinder{r,h} (O·O2 중심, P·P2 둘레)
+  // shape: cuboid{a,b,h} (밑면 A B C D, 윗면 E F G H; E 는 A 위) · cone{r,h} (O 밑면 중심, V 꼭짓점, P 둘레) · cylinder{r,h} (O·O2 중심, P·P2 둘레)
   //        pyramid{a,h} (정사각뿔: A B C D, V, O) · 옵션 s(배율 px), yaw, pitch, dims{"AB":"3"}, segs[[p,q,c,dash]], tris[[p,q,r,c]], lab(꼭짓점 글자)
   function solidGeo(o){ const V={}, E=[], Fc=[]; const sh=o.shape;
-    if(sh==="cuboid"){ const a=o.a||3,b=o.b||2,c=o.c||2; const hx=a/2,hy=b/2; Object.assign(V,{A:[-hx,-hy,0],B:[hx,-hy,0],C:[hx,hy,0],D:[-hx,hy,0],E:[-hx,-hy,c],F:[hx,-hy,c],G:[hx,hy,c],H:[-hx,hy,c]});
+    if(sh==="cuboid"){ const a=o.a||3,b=o.b||2,c=o.h||2; const hx=a/2,hy=b/2; Object.assign(V,{A:[-hx,-hy,0],B:[hx,-hy,0],C:[hx,hy,0],D:[-hx,hy,0],E:[-hx,-hy,c],F:[hx,-hy,c],G:[hx,hy,c],H:[-hx,hy,c]});
       Fc.push(["A","B","C","D"].reverse(),["E","F","G","H"],["A","B","F","E"],["B","C","G","F"],["C","D","H","G"],["D","A","E","H"]); }
     else if(sh==="pyramid"){ const a=o.a||3,h=o.h||3,hx=a/2; Object.assign(V,{A:[-hx,-hx,0],B:[hx,-hx,0],C:[hx,hx,0],D:[-hx,hx,0],V:[0,0,h],O:[0,0,0]}); Fc.push(["D","C","B","A"],["A","B","V"],["B","C","V"],["C","D","V"],["D","A","V"]); }
     else if(sh==="cone"||sh==="cylinder"){ const r=o.r||1.5,h=o.h||3; V.O=[0,0,0]; V.P=[r,0,0]; if(sh==="cone") V.V=[0,0,h]; else { V.O2=[0,0,h]; V.P2=[r,0,h]; } }
     return {V,Fc}; }
   function drawSolid(g,yaw,pitch){ const o=JSON.parse(g.dataset.solid); const {V,Fc}=solidGeo(o); const s=o.s||46, cx=o.cx, cy=o.cy; const cy0=Math.cos(yaw),sy0=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
-    const zc=o.shape==="cuboid"?(o.c||2)/2:(o.h||3)/2;
+    const zc=o.shape==="cuboid"?(o.h||2)/2:(o.h||3)/2;
     const pr=p=>{ const x=p[0]*cy0-p[1]*sy0, y=p[0]*sy0+p[1]*cy0, z=p[2]-zc; return [cx+x*s, cy-(z*cp+y*sp)*s, y*cp-z*sp]; };
     const Q={}; for(const k in V) Q[k]=pr(V[k]); const col=o.col||"#2f6fed"; let out="";
     const line=(a,b,c,dash,w)=>`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${c}" stroke-width="${w||2.4}" ${dash?'stroke-dasharray="6 5" stroke-opacity=".75"':""} stroke-linecap="round"/>`;
@@ -139,7 +139,7 @@
   let SEQ=0;
   function render(sp){ if(!sp||!sp.steps) return ""; const F=frameOf(sp); const cid="mo-clip"+(++SEQ); F.clip=F.graph?`clip-path="url(#${cid})"`:""; const defs=`<defs><marker id="mo-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted,#888)"/></marker>${PAL.map((c,i)=>`<marker id="mo-ah${i}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`).join("")}${F.graph?`<clipPath id="${cid}"><rect x="${PAD}" y="${PAD-6}" width="${W-2*PAD}" height="${H-2*PAD+6}"/></clipPath>`:""}</defs>`;
     const body=(F.graph?axes(F):"")+(sp.els||[]).map(e=>el(F,e)).join("");
-    const data=esc(JSON.stringify(sp.steps.map(s=>({show:s.show||[],hi:s.hi||[],hide:s.hide||[],talk:s.talk||s.say||"",cam:s.cam||null,cap:sp.dark?String(s.say||"").replace(/\$[^$]*\$/g,m=>m.slice(1,-1).replace(/\\[a-z]+/g," ").replace(/[{}^_]/g,"")).replace(/\*\*|==/g,""):""}))));
+    const data=esc(JSON.stringify(sp.steps.map(s=>({show:s.show||[],hi:s.hi||[],hide:s.hide||[],talk:s.talk||s.say||"",cam:s.cam||null,cap:sp.dark?String(s.say||"").replace(/\$[^$]*\$/g,m=>m.slice(1,-1).replace(/\\(?:d|t)?frac\{([^{}]*)\}\{([^{}]*)\}/g,"$1/$2").replace(/\\sqrt\{([^{}]*)\}/g,"√($1)").replace(/\^2/g,"²").replace(/\^3/g,"³").replace(/\\(times|cdot)/g,"×").replace(/\\to/g,"→").replace(/\\pi/g,"π").replace(/\\theta/g,"θ").replace(/\\[a-zA-Z]+/g," ").replace(/[{}^_]/g,"")).replace(/\*\*|==/g,""):""}))));
     return `<figure class="motion${sp.dark?" mo-dark":""}" data-steps="${data}"><figcaption>🎬 ${md(sp.title||"모션 풀이")}</figcaption><div class="mo-stage"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(sp.title||"모션 풀이")}">${defs}${body}</svg>${sp.dark?`<div class="mo-cap" aria-hidden="true"></div>`:""}</div>
       <div class="mo-say" aria-live="polite">${sp.steps.map((s,i)=>`<div class="mo-line" data-i="${i}"><b class="mo-n">${i+1}</b><span>${md(s.say)}</span>${s.tex?`<div class="mo-eq">${esc(s.tex)}</div>`:""}</div>`).join("")}</div>
       <div class="mo-ctl"><button class="btn sm ghost mo-prev" aria-label="이전 단계">◀</button><button class="btn sm mo-play" aria-label="재생">▶ 재생</button><button class="btn sm ghost mo-next" aria-label="다음 단계">▶</button><span class="mo-dots">${sp.steps.map((_,i)=>`<i data-i="${i}"></i>`).join("")}</span><button class="btn sm ghost mo-reset">처음부터</button>${sp.voice&&window.VOICE?`<label class="mo-vo"><input type="checkbox" class="mo-voice" checked> 🔊 나레이션</label>`:""}</div></figure>`; }

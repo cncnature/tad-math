@@ -42,7 +42,7 @@ motion:{
 | tex | at(중심), t:"$...$", w, h | 떠오름 | 무대 위 수식 |
 | bars | at:[왼쪽 아래 x, y], data:[...], labels, vl(값 이름표), cs(막대별 색), bw, gap, h | 막대가 자람 | 도표·인구·확률 분포 |
 | table | at:[왼쪽 위], head:[...], rows:[[...]...], cw, rh | 행이 차례로 | 자료표·경우 정리 |
-| solid | shape:"cuboid"{a,b,c}·"cone"{r,h}·"cylinder"{r,h}·"pyramid"{a,h}, at(중심 px), s(배율), yaw, pitch, lab, dims{"AB":"3"}, segs[[p,q,c,dash]], tris[[p,q,r,c]] | 천천히 흔들림 · 드래그 회전 · 가려진 모서리 점선 | 3D 입체(직육면체 대각선, 원뿔 높이, 닮은 입체) — 꼭짓점: 직육면체 A~H(E는 A 위), 원뿔 O·V·P, 원기둥 O·O2·P·P2, 사각뿔 A~D·V·O |
+| solid | shape:"cuboid"{a,b,h}·"cone"{r,h}·"cylinder"{r,h}·"pyramid"{a,h}, at(중심 px), s(배율), yaw, pitch, lab, dims{"AB":"3"}, segs[[p,q,c,dash]], tris[[p,q,r,c]] | 천천히 흔들림 · 드래그 회전 · 가려진 모서리 점선 | 3D 입체(직육면체 대각선, 원뿔 높이, 닮은 입체) — 꼭짓점: 직육면체 A~H(E는 A 위), 원뿔 O·V·P, 원기둥 O·O2·P·P2, 사각뿔 A~D·V·O |
 | text | at:[왼쪽 위 기준선], parts:[{t:"단어/구", id, c}], width, lh | 떠오름. 칩 id 를 hi 에 넣으면 그 칩이 빨갛게 강조 | 영어·국어 문장 구조, 단서어 표시 |
 
 - **색(c):** 0 파랑, 1 빨강, 2 초록, 3 노랑, 4 보라, 5 청록, 6 회색. 또는 "#hex".

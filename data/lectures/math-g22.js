@@ -175,8 +175,8 @@ L["similar-apply"]={ title:"길이 2배 → 넓이 4배 → 부피 8배", min:8,
    S("큰 정사각형을 나눠 보면","큰 걸 반으로, 또 반으로 나눠 볼게요.",["g1","g2"],["g1","g2"]),
    S("작은 것이 **4개** → 넓이비 1:4","작은 정사각형이 네 개 들어가요. 길이는 2배인데 넓이는 4배. 가로도 2배, 세로도 2배니까 2 곱하기 2예요.",["n","f"],["n","f"],{tex:"$m:n \\Rightarrow m^2:n^2$"})]}},
  { tag:"원리", title:"부피비 = 닮음비의 세제곱 (3D)", motion:{ els:[
-   {id:"c1",k:"solid",shape:"cuboid",a:1,b:1,c:1,s:58,at:[130,215],c:0,dims:{AB:"1"}},
-   {id:"c2",k:"solid",shape:"cuboid",a:2,b:2,c:2,s:58,at:[410,200],c:4,dims:{AB:"2",BC:"2",AE:"2"}},
+   {id:"c1",k:"solid",shape:"cuboid",a:1,b:1,h:1,s:58,at:[130,215],c:0,dims:{AB:"1"}},
+   {id:"c2",k:"solid",shape:"cuboid",a:2,b:2,h:2,s:58,at:[410,200],c:4,dims:{AB:"2",BC:"2",AE:"2"}},
    {id:"n",k:"box",at:[410,40],w:260,h:40,t:"가로 2 × 세로 2 × 높이 2 = 8개",c:4},
    {id:"f",k:"box",at:[320,340],w:330,h:34,t:"닮음비 1 : 2 → 부피비 1 : 8",c:2,fill:true}],
   steps:[
@@ -285,9 +285,9 @@ L["pythagoras-apply"]={ title:"좌표 위 거리, 상자의 대각선, 원뿔의
    S("세로 차이 3","세로로는 4 빼기 1, 3.",["v"],["v"]),
    S("직각삼각형의 빗변 = 거리 5","그러면 직각삼각형이 생기고, 거리는 빗변이에요. 루트 16 더하기 9, 5.",["d","f"],["d","f"],{tex:"$\\overline{AB}=\\sqrt{(x_2-x_1)^2+(y_2-y_1)^2}$"})]}},
  { tag:"원리", title:"직육면체의 대각선 (3D)", motion:{ els:[
-   {id:"c0",k:"solid",shape:"cuboid",a:3.2,b:2.4,c:3.2,s:40,at:[250,185],c:6,lab:true,dims:{AB:"4",BC:"3",CG:"12"}},
-   {id:"c1",k:"solid",shape:"cuboid",a:3.2,b:2.4,c:3.2,s:40,at:[250,185],c:6,lab:true,dims:{AB:"4",BC:"3",CG:"12"},segs:[["A","C",4]],tris:[["A","B","C",4]]},
-   {id:"c2",k:"solid",shape:"cuboid",a:3.2,b:2.4,c:3.2,s:40,at:[250,185],c:6,lab:true,dims:{AB:"4",BC:"3",CG:"12"},segs:[["A","C",4],["A","G",1]],tris:[["A","C","G",1]]},
+   {id:"c0",k:"solid",shape:"cuboid",a:3.2,b:2.4,h:3.2,s:40,at:[250,185],c:6,lab:true,dims:{AB:"4",BC:"3",CG:"12"}},
+   {id:"c1",k:"solid",shape:"cuboid",a:3.2,b:2.4,h:3.2,s:40,at:[250,185],c:6,lab:true,dims:{AB:"4",BC:"3",CG:"12"},segs:[["A","C",4]],tris:[["A","B","C",4]]},
+   {id:"c2",k:"solid",shape:"cuboid",a:3.2,b:2.4,h:3.2,s:40,at:[250,185],c:6,lab:true,dims:{AB:"4",BC:"3",CG:"12"},segs:[["A","C",4],["A","G",1]],tris:[["A","C","G",1]]},
    {id:"e1",k:"tex",at:[530,120],w:220,h:46,t:"$AC=\\sqrt{4^2+3^2}=5$"},
    {id:"e2",k:"tex",at:[530,190],w:220,h:46,t:"$AG=\\sqrt{5^2+12^2}=13$"},
    {id:"f",k:"box",at:[530,280],w:200,h:46,t:"√(a²+b²+c²)",c:1,fill:true}],
