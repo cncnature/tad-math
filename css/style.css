@@ -734,3 +734,16 @@ figure.wb.mine .wb-ink{pointer-events:auto;cursor:crosshair}figure.wb.ghost .wb-
 .lec-card{text-decoration:none;color:inherit;display:block}.lec-card p{margin:4px 0 8px}
 .lec-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}.lec-tags span{font-size:.7rem;color:var(--tc);border:1px solid var(--tc);border-radius:8px;padding:0 6px}
 @media print{.lec{display:none}}
+/* ---- 어두운 강의 무대 (PRIME 스타일) ---- */
+figure.motion.mo-dark .mo-stage{position:relative;background:radial-gradient(ellipse at 50% 40%,#111a2e 0%,#070b14 75%);border-radius:12px;--ink:#e5e7eb;--card:#0d1526;--line:#2a3854;--muted:#94a3b8;color:#e5e7eb}
+figure.motion.mo-dark .mo-stage svg{color:#e5e7eb}
+figure.motion.mo-dark .mo-grid{stroke:rgba(148,163,184,.13)}
+figure.motion.mo-dark .mo-axis{stroke:#64748b}
+figure.motion.mo-dark .mo-axl,figure.motion.mo-dark .mo-tick{fill:#94a3b8}
+figure.motion.mo-dark .mo-lab{paint-order:stroke;stroke:#070b14;stroke-width:3px}
+figure.motion.mo-dark .mo-box{fill:#e5e7eb}
+figure.motion.mo-dark .mo-el path,figure.motion.mo-dark .mo-el line,figure.motion.mo-dark .mo-el polygon,figure.motion.mo-dark .mo-el circle{filter:drop-shadow(0 0 3px rgba(255,255,255,.18))}
+figure.motion.mo-dark .mo-tex{color:#e5e7eb}
+.mo-cap{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);max-width:88%;text-align:center;font-weight:700;font-size:clamp(.82rem,2.2vw,1.05rem);color:#fff;background:rgba(0,0,0,.55);padding:4px 12px;border-radius:8px;line-height:1.4;pointer-events:none}
+.mo-cap:empty{display:none}
+.lec-mode{font-size:.8rem}

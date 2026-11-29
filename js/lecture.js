@@ -8,21 +8,23 @@
   const md=s=>esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/==(.+?)==/g,"<mark>$1</mark>");
   const LS="imm:lec"; const get=()=>{ try{ return JSON.parse(localStorage.getItem(LS))||{}; }catch(e){ return {}; } }; const put=o=>{ try{ localStorage.setItem(LS,JSON.stringify(o)); }catch(e){} };
   const TAGC={"개념":"#2f6fed","원리":"#7c3aed","푸는 법":"#16a34a","함정":"#dc2626","응용":"#d97706"};
+  const dark=()=>{ try{ return localStorage.getItem('imm:lecdark')!=='0'; }catch(e){ return true; } };
   function done(id){ return get()[id]||[]; }
   function section(l,opt={}){ const L=((window.DATA||{}).lectures||{})[l.id]; if(!L||!window.MOTION) return ""; const d=done(l.id);
     return `<section class="lec card" id="lec" data-lec="${esc(l.id)}"><div class="lec-head"><div><div class="lec-kick">🎓 개념 강의 · ${L.chapters.length}챕터 · 약 ${L.min||Math.round(L.chapters.reduce((a,c)=>a+c.motion.steps.length,0)*0.35)}분</div><h2>${md(L.title)}</h2>${L.hook?`<p class="lec-hook">❓ ${md(L.hook)}</p>`:""}</div>
-      <button class="btn lec-all">▶ 처음부터 강의 듣기</button></div>
+      <div><button class="btn lec-all">▶ 처음부터 강의 듣기</button> <button class="btn ghost sm lec-mode" title="무대 색 바꾸기">${dark()?"☀️ 밝은 무대":"🌙 어두운 무대"}</button></div></div>
       <div class="lec-tabs" role="tablist">${L.chapters.map((c,i)=>`<button role="tab" class="lec-tab${i===0?" on":""}${d.includes(i)?" done":""}" data-i="${i}" style="--tc:${TAGC[c.tag]||"#2f6fed"}"><b>${i+1}</b> <em>${esc(c.tag)}</em> ${esc(c.title)}</button>`).join("")}${(L.check||[]).length?`<button role="tab" class="lec-tab" data-i="q" style="--tc:#0f766e"><b>✓</b> <em>확인</em> 문제 ${L.check.length}개</button>`:""}</div>
       <div class="lec-stage"></div><p class="muted small lec-tip">🔊 나레이션은 기기 음성으로 읽어요. 3D 입체는 손가락·마우스로 끌어서 돌려 볼 수 있어요. ◀ ▶ 키로 한 단계씩.</p></section>`; }
-  function bind(l){ const root=document.querySelector(`.lec[data-lec="${CSS.escape(l.id)}"]`); if(!root) return; const L=window.DATA.lectures[l.id]; const stage=root.querySelector(".lec-stage"); let auto=false;
+  function bind(l){ const root=document.querySelector(`.lec[data-lec="${CSS.escape(l.id)}"]`); if(!root) return; const L=window.DATA.lectures[l.id]; const stage=root.querySelector(".lec-stage"); let auto=false, cur=0;
     function mark(i){ const g=get(); const a=new Set(g[l.id]||[]); a.add(i); g[l.id]=[...a]; put(g); const t=root.querySelector(`.lec-tab[data-i="${i}"]`); if(t) t.classList.add("done"); }
     function show(i,play){ root.querySelectorAll(".lec-tab").forEach(t=>t.classList.toggle("on",t.dataset.i===String(i)));
       if(i==="q"){ stage.innerHTML=quiz(L); bindQuiz(stage); auto=false; return; }
-      const c=L.chapters[i]; stage.innerHTML=window.MOTION.render({...c.motion,voice:true,title:`${i+1}. ${c.tag} — ${c.title}`}); window.MOTION.mount(stage); const fig=stage.querySelector("figure.motion");
+      const c=L.chapters[i]; stage.innerHTML=window.MOTION.render({...c.motion,voice:true,dark:dark(),title:`${i+1}. ${c.tag} — ${c.title}`}); cur=i; window.MOTION.mount(stage); const fig=stage.querySelector("figure.motion");
       fig.addEventListener("motion:end",()=>{ mark(i); if(!auto) return; if(i+1<L.chapters.length) setTimeout(()=>show(i+1,true),700); else if((L.check||[]).length) setTimeout(()=>show("q"),700); });
       if(play&&fig.motionPlay) fig.motionPlay(); }
     root.querySelectorAll(".lec-tab").forEach(t=>t.onclick=()=>{ auto=false; show(t.dataset.i==="q"?"q":+t.dataset.i,false); });
     root.querySelector(".lec-all").onclick=()=>{ auto=true; show(0,true); root.scrollIntoView({behavior:"smooth",block:"start"}); };
+    root.querySelector('.lec-mode').onclick=e=>{ try{ localStorage.setItem('imm:lecdark',dark()?'0':'1'); }catch(x){} e.target.textContent=dark()?'☀️ 밝은 무대':'🌙 어두운 무대'; show(cur,false); };
     show(0,false); }
   function quiz(L){ const C="①②③④⑤"; return `<div class="lec-quiz">${L.check.map((q,k)=>`<div class="lec-q" data-a="${q.a}"><p><b>Q${k+1}.</b> ${md(q.q)}</p><div class="lec-opts">${q.opts.map((o,j)=>`<button class="btn ghost sm" data-j="${j}">${C[j]} ${md(String(o))}</button>`).join("")}</div><div class="lec-exp" hidden>${md(q.exp||"")}</div></div>`).join("")}</div>`; }
   function bindQuiz(el){ el.querySelectorAll(".lec-q").forEach(q=>q.querySelectorAll("button").forEach(b=>b.onclick=()=>{ const ok=+b.dataset.j===+q.dataset.a; q.querySelectorAll("button").forEach(x=>{ x.disabled=true; if(+x.dataset.j===+q.dataset.a) x.classList.add("ok"); }); if(!ok) b.classList.add("no"); const e=q.querySelector(".lec-exp"); e.hidden=false; e.insertAdjacentHTML("afterbegin",`<b>${ok?"⭕ 정답!":"❌ 다시 보기:"}</b> `); }));
