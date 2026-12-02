@@ -58,6 +58,7 @@
 - [ ] 학부모 5줄 요약에 과목별 정답률 포함
 
 ## 자동 감지 (scripts/watch.js — 주간 조사가 내용을 읽고 반영한 뒤 [x])
+- [ ] 2026-12-03 예스24 — 2022 개정 중3 교재 출간 감시: 특급기출 중학 영어 3-1 중간+기말 통합 (윤정미) (2027년) — https://www.yes24.com/product/goods/202942453 (영향: data/subjects/*-g3.js, data/overrides.js)
 - [ ] 2026-11-30 예스24 — 2022 개정 중3 교재 출간 감시: 특급기출 서술형 공략 중학 영어 3-1 (이병민) (2027년) — https://www.yes24.com/product/goods/202907878 (영향: data/subjects/*-g3.js, data/overrides.js)
 - [ ] 2026-11-27 예스24 — 2022 개정 중3 교재 출간 감시: 유형+내신 고쟁이 중학 수학 3-1 (2027년) — https://www.yes24.com/product/goods/202740899 (영향: data/subjects/*-g3.js, data/overrides.js)
 - [ ] 2026-11-26 예스24 — 2022 개정 중3 교재 출간 감시: 특급기출 중학 수학 3-1 중간기말 통합 (2027년) — https://www.yes24.com/product/goods/202616435 (영향: data/subjects/*-g3.js, data/overrides.js)
