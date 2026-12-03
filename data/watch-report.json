@@ -1,5 +1,5 @@
 {
- "date": "2026-12-03",
+ "date": "2026-12-04",
  "sources": [
   {
    "id": "kice-suneung",
@@ -54,7 +54,7 @@
    "name": "예스24 — 2022 개정 중3 교재 출간 감시",
    "ok": true,
    "found": 48,
-   "fresh": 2
+   "fresh": 0
   },
   {
    "id": "yes24-h3",
@@ -64,24 +64,5 @@
    "fresh": 0
   }
  ],
- "changes": [
-  {
-   "source": "예스24 — 2022 개정 중3 교재 출간 감시",
-   "title": "특급기출 중학 영어 3-1 중간+기말 통합 (윤정미) (2027년)",
-   "href": "https://www.yes24.com/product/goods/202942453",
-   "affects": [
-    "data/subjects/*-g3.js",
-    "data/overrides.js"
-   ]
-  },
-  {
-   "source": "예스24 — 2022 개정 중3 교재 출간 감시",
-   "title": "특급기출 중학 영어 3-1 중간+기말 통합 (윤정미) (2027년) 새창이동",
-   "href": "https://www.yes24.com/product/goods/202942453",
-   "affects": [
-    "data/subjects/*-g3.js",
-    "data/overrides.js"
-   ]
-  }
- ]
+ "changes": []
 }
