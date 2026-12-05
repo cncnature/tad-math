@@ -152,28 +152,14 @@ window.EXAMLOOP_INIT=function(A,R){
   function termId(d){ d=d||new Date(); const y=d.getFullYear(), m=d.getMonth()+1; return m>=3&&m<=8?`${y}-1`:m>=9?`${y}-2`:`${y-1}-2`; }
   const regSchool=name=>(SP.schools||{})[name]||null;
   function planFor(sid,school,tid){ school=school||curSchool(); tid=tid||termId(); const x=XL(); const loc=(((x.schoolPlans||{})[school]||{})[tid]||{})[sid]; const reg=((((regSchool(school)||{}).terms||{})[tid]||{}).subjects||{})[sid];
-    const out={}; let origin="표준 기본값"; if(reg&&typeof reg==="object"){ Object.assign(out,reg); origin=reg.status==="확인"?"레지스트리(확인)":"레지스트리"; } if(loc&&Object.keys(loc).length){ Object.entries(loc).forEach(([k,v])=>{ if(v!=null&&v!=="") out[k]=v; }); origin=loc._from||"이 기기 입력"; }
+    const out={}; let origin="표준 기본값"; if(reg&&typeof reg==="object"){ Object.assign(out,reg); origin=`레지스트리(${reg.status||"미확인"})`; } const regNewer=reg&&reg.at&&loc&&loc._when&&new Date(reg.at+"T23:59:59").getTime()>loc._when;
+    if(loc&&Object.keys(loc).length&&!regNewer){ Object.entries(loc).forEach(([k,v])=>{ if(v!=null&&v!=="") out[k]=v; }); origin=loc._from||"이 기기 입력"; }
+    if(regNewer) origin=`레지스트리 ${reg.status||""} ${reg.at} (이 기기 값보다 새로움)`;
     if(origin==="표준 기본값"&&x.plans&&x.plans[sid]){ Object.assign(out,x.plans[sid]); origin="이 기기 입력"; } out._origin=origin; return out; }
   function planSet(sid,vals,from){ const x=XL(); const school=curSchool(), tid=termId(); x.schoolPlans=x.schoolPlans||{}; const S=x.schoolPlans[school]||(x.schoolPlans[school]={}); const T=S[tid]||(S[tid]={}); T[sid]={...(T[sid]||{}),...vals,_from:from||"이 기기 입력",_when:Date.now()}; x.plans[sid]={...(x.plans[sid]||{}),...vals}; saveXL(x); }
   // 평가계획 원문(텍스트) → 과목별 비율. 학교마다 표 모양이 달라 '과목명 구간 → 키워드 근처 %' 방식으로 찾고, 결과는 화면에서 고쳐서 저장한다.
-  function extractPlan(text){ const t=String(text||"").replace(/\r/g,"").replace(/[ \t ]+/g," "); const idx=[];
-    const re=/(?:^|\n)\s*(?:\d+\s*[.)]\s*|[가-하]\s*[.)]\s*|[<\[【(]\s*)?(?:과목|교과)?\s*[:：]?\s*(국어|수학|영어|과학|사회|역사|한국사)(?=\s|$|[(\[:：|·,>\]】)]|과\b|교과)/g; let m;
-    while((m=re.exec(t))){ const sid=SUBJ_NAME_TO_ID[m[1]]; if(!idx.some(z=>z.sid===sid)) idx.push({sid,at:m.index}); }
-    // 과목명이 문장 속에만 있을 때(예: '도덕은 중간고사 35%…')도 잡는다
-    Object.entries(SUBJ_NAME_TO_ID).forEach(([n,sid])=>{ if(idx.some(z=>z.sid===sid)) return; const i=t.search(new RegExp(n+"(?:은|는|과|교과)?\\s*(?:중간|1회|정기|지필|수행)")); if(i>=0) idx.push({sid,at:i}); });
-    idx.sort((a,b)=>a.at-b.at); const out={};
-    const num=(sec,res)=>{ for(const r of res){ const mm=sec.match(r); if(mm) return +mm[mm.length-1]; } return null; };
-    idx.forEach((z,i)=>{ const sec=t.slice(z.at,idx[i+1]?idx[i+1].at:Math.min(t.length,z.at+4000));
-      const mid=num(sec,[/(?:1회\s*고사|중간\s*고사|중간|1차\s*정기|정기\s*시험\s*\(?1|지필\s*평가?\s*\(?1)[^\n%]{0,40}?(\d{1,3}(?:\.\d+)?)\s*%/]);
-      const fin=num(sec,[/(?:2회\s*고사|기말\s*고사|기말|2차\s*정기|정기\s*시험\s*\(?2|지필\s*평가?\s*\(?2)[^\n%]{0,40}?(\d{1,3}(?:\.\d+)?)\s*%/]);
-      const perf=num(sec,[/수행\s*평가[^\n%]{0,40}?(\d{1,3}(?:\.\d+)?)\s*%/]);
-      let essay=null; const sel=[...sec.matchAll(/(?:선택형|객관식|선다형)\s*[:：]?\s*(\d{1,3}(?:\.\d+)?)\s*%/g)].map(a=>+a[1]); const es=[...sec.matchAll(/(?:서\s*[·ㆍ]?\s*논술형|서술형|논술형|서답형)\s*[:：]?\s*(\d{1,3}(?:\.\d+)?)\s*%/g)].map(a=>+a[1]);
-      if(es.length&&sel.length){ const S=sel.reduce((a,b)=>a+b,0), E=es.reduce((a,b)=>a+b,0); essay=Math.round(100*E/(S+E)); } else if(es.length){ essay=Math.min(100,Math.round(es[0])); } // 선택형과 짝이 없으면 적힌 값 그대로(정기시험 중 서술형 % 로 본다)
-      const nq=num(sec,[/(\d{1,2})\s*문항/]); const mn=num(sec,[/(\d{2,3})\s*분/]);
-      const items=[...new Set((sec.match(/(보고서|발표|토론|토의|실험|관찰|포트폴리오|논술(?!형)|서술(?!형)|프로젝트|듣기|말하기|쓰기|읽기|독서|탐구|모둠|감상|수학\s*일기|문제\s*만들기|영작|에세이|인터뷰|발표\s*수업)/g)||[]).map(s=>s.replace(/\s/g,"")))].slice(0,8);
-      const o={}; if(mid!=null) o.mid=mid; if(fin!=null) o.final=fin; if(perf!=null) o.perf=perf; if(essay!=null) o.essay=essay; if(nq!=null) o.nq=nq; if(mn!=null) o.min=mn; if(items.length) o.perfItems=items;
-      if(Object.keys(o).length) out[z.sid]=o; });
-    return out; }
+  // 추출 규칙은 js/plan-extract.js (서버 자동 수집 scripts/school-plan-ingest.js 와 같은 코드)
+  const extractPlan=text=>window.PLANX?window.PLANX.extract(text,{grade:window.PLANX.gradeNum((profile()||{}).grade||(D.dailyConfig||{}).grade)}):{};
   async function fileToText(f,msg){ const name=(f.name||"").toLowerCase();
     if(f.type==="application/pdf"||name.endsWith(".pdf")){ await loadJS(PDFJS); pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS_W; const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise; let s=""; for(let i=1;i<=pdf.numPages;i++){ const pg=await pdf.getPage(i); const tc=await pg.getTextContent(); let lastY=null; tc.items.forEach(it=>{ const y=Math.round(it.transform[5]); if(lastY!==null&&Math.abs(y-lastY)>4) s+="\n"; else if(s&&!/\s$/.test(s)) s+=" "; s+=it.str; lastY=y; }); s+="\n"; msg&&msg(`PDF ${i}/${pdf.numPages}쪽`); } return s; }
     if(name.endsWith(".hwpx")){ await loadJS("https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"); const z=await JSZip.loadAsync(await f.arrayBuffer()); const secs=Object.keys(z.files).filter(n=>/Contents\/section\d+\.xml$/i.test(n)).sort(); let s=""; for(const n of secs){ const xml=await z.file(n).async("string"); s+=xml.replace(/<\/hp:p>/g,"\n").replace(/<\/hp:tc>/g," | ").replace(/<[^>]+>/g,"").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&amp;/g,"&")+"\n"; } return s; }
@@ -549,7 +535,10 @@ window.EXAMLOOP_INIT=function(A,R){
     const rows=sids.map(sid=>{ const st=strategy(sid,sel); return `<tr><td>${SB(sid).icon} ${SB(sid).name}</td><td class="small"><a href="#/exam-loop?t=teacher&s=${sid}">${esc(st.tar.name)}</a></td><td>${st.nowPct}% → <b>${st.pred}점</b></td><td>${st.need}%</td><td class="small">${st.mix.slice(0,3).map(m=>esc(MT(m).name)).join(" · ")}</td><td class="small">${st.rules[0]?esc(st.rules[0].c.rule):"—"}</td></tr>`; }).join("");
     return `<div class="card"><h3>🔄 지난 시험에서 배운 전략 <a class="small" href="#/exam-loop?t=plan">자세히 →</a></h3><div class="xl-scroll"><table><tr><th>과목</th><th>선생님 유형</th><th>목표율 → 예상</th><th>목표에 필요</th><th>추천 공부법</th><th>시험장 규칙</th></tr>${rows}</table></div><p class="muted small">아래 D-day 플랜의 단원 순서도 '약함 × 지난 시험 감점' 우선순위로 배치했습니다.</p></div>`; }
 
-  function route(p,qs){ const pr=new URLSearchParams(qs||""); const t=pr.get("t")||"home"; if(!profile()) return setup();
+  function regCheck(){ const ver=SP.updated||""; const x=XL(); if(!ver||x.seenPlans===ver) return; const school=curSchool(); const tid=termId(); const T=(((regSchool(school)||{}).terms)||{})[tid]||{}; const subs=Object.entries(T.subjects||{}).filter(([k,v])=>v&&typeof v==="object");
+    if(x.seenPlans&&subs.length) x.log.unshift({when:Date.now(),msgs:[`${school} ${tid} 평가계획 자동 갱신(저장소 ${ver}${T.status?" · "+T.status:""}): `+subs.map(([sid,v])=>SB(sid).name+" "+PLAN_KEYS.filter(([k])=>v[k]!=null).map(([k,n])=>n.replace(" %","")+" "+v[k]).join("/")).join(" · ")]});
+    x.seenPlans=ver; saveXL(x); }
+  function route(p,qs){ const pr=new URLSearchParams(qs||""); const t=pr.get("t")||"home"; if(!profile()) return setup(); try{ regCheck(); }catch(e){ console.warn(e); }
     if(t==="new") return newExam(qs); if(t==="view") return view(qs); if(t==="methods") return methods(qs); if(t==="dna") return dnaPage(); if(t==="teacher") return teacherPage(qs); if(t==="school") return schoolPage(qs); if(t==="plan") return plan(); if(t==="log") return logPage(); if(t==="data") return dataPage(); return home(); }
   window.EXAMLOOP={route,prepCard,weightOf,strategy,splitQs,autoMap,methodStats,calib,dna,_fillPts:fillPts};
 };

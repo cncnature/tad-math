@@ -1,0 +1,39 @@
+name: School evaluation plan ingest
+# 평가계획 파일 자동 반영: ① data/school-plan-files/inbox/ 에 파일 push ② 텔레그램 봇에 파일 전송(3시간마다 확인) ③ 수동 실행
+on:
+  push:
+    paths:
+      - "data/school-plan-files/inbox/**"
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: school-plan
+  cancel-in-progress: false
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    env:
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: PDF·HWPX 읽기 도구
+        run: mkdir -p /tmp/deps && cd /tmp/deps && npm i --no-save --silent pdfjs-dist@3.11.174 jszip@3.10.1
+      - name: 평가계획 수집·추출·반영
+        run: NODE_PATH=/tmp/deps/node_modules node scripts/school-plan-ingest.js
+      - name: 검사
+        run: node scripts/check.js > /dev/null
+      - name: 커밋·푸시 (바뀐 것이 있을 때)
+        run: |
+          git config user.name "tad-auto-update"
+          git config user.email "cncnature@gmail.com"
+          git add -A data/school-plans.js data/school-plan-files data/school-ingest-report.json
+          if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
+          git commit -m "auto: 학교 평가계획 반영 $(date -u -d '+9 hours' +%Y-%m-%d) — $(node -e 'const r=require("./data/school-ingest-report.json");console.log(r.files.filter(f=>f.found).map(f=>f.school+" "+f.tid+" "+f.found+"과목").join("; ")||"상태 갱신")')"
+          for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
