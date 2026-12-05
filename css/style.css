@@ -762,3 +762,6 @@ figure.motion.mo-dark .mo-tex{color:#e5e7eb}
 .xl-methods{display:flex;flex-wrap:wrap;gap:4px 14px}.xl-methods label{font-size:.88rem}
 .xl-pre{max-height:220px;overflow:auto;font-size:.75rem;background:var(--bg);padding:8px;border-radius:8px}
 .xl-plan .row>div{min-width:110px}
+.xl-radar{width:100%;max-width:300px;display:block;margin:0 auto;color:var(--ink)}
+.xl-survey>div{margin:6px 0}.xl-survey .pill{padding:4px 10px;font-size:.85rem}
+.xl-layers{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0 10px;font-size:.88rem}.xl-layers span.on{font-weight:700}
