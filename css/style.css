@@ -750,3 +750,15 @@ figure.motion.mo-dark .mo-tex{color:#e5e7eb}
 .mo-cap{position:static;transform:none;display:block;width:fit-content;margin:4px auto 8px;max-width:92%}
 .mo-tex .katex svg{fill:currentColor;stroke:currentColor}.mo-stage foreignObject{overflow:visible}.mo-tex{overflow:visible;padding-top:4px}
 .mo-tex .katex-html{display:none}.mo-tex .katex-mathml{position:static!important;clip:auto!important;width:auto!important;height:auto!important;overflow:visible!important;padding:0!important;border:0!important}.mo-tex math{font-size:1.15em}
+/* 시험 피드백 루프 (#/exam-loop) */
+.xl-bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;min-width:60px}.xl-bar i{display:block;height:100%;background:var(--acc);border-radius:6px}
+.xl-loop{width:100%;max-width:760px;height:auto;color:var(--ink);margin:6px 0 10px}
+.xl-scroll{overflow-x:auto}.xl-q{font-size:.86rem;min-width:820px}.xl-q td{vertical-align:middle;padding:5px 6px}.xl-q select{max-width:190px}
+.xl-q tr.xl-x td{background:rgba(220,38,38,.07)}.xl-q tr.xl-g td{background:rgba(234,179,8,.10)}
+.xl-mark{white-space:nowrap}.xl-mark .pill{padding:2px 8px;margin-right:2px}
+.xl-snip{max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xl-thumbs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.xl-thumbs img,.xl-thumbs canvas{height:110px;width:auto;border:1px solid var(--line);border-radius:6px}
+#xl-text{width:100%;font-family:inherit;margin:6px 0;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.xl-methods{display:flex;flex-wrap:wrap;gap:4px 14px}.xl-methods label{font-size:.88rem}
+.xl-pre{max-height:220px;overflow:auto;font-size:.75rem;background:var(--bg);padding:8px;border-radius:8px}
+.xl-plan .row>div{min-width:110px}

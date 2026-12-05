@@ -191,9 +191,10 @@ window.ROOM_INIT=function(A){
     const ph=phaseOf(sel.d); const sids=(sel.subjects&&sel.subjects.length?sel.subjects.map(n=>SUBJ_KO[n]).filter(Boolean):SUBJECTS.map(s=>s.id)); const ck=store.get("epck",{});
     const pickedOf=sid=>unitsOf(sid).filter(u=>(sel.units||[]).includes(u.id)); const selEx={...sel,d:Math.max(0,sel.d)}; const rangeOf=sid=>rangeUnits(sid,selEx); EP_RANGE=rangeOf;
     const rows=sids.map(sid=>{ const us=rangeOf(sid); return {sid,us,pct:avg(us.map(u=>unitPct(sid,u))),ls:us.flatMap(u=>u.lessons.map(l=>({u,l,m:M_OF(sid,l)})))}; });
-    const days=Math.max(1,sel.d); const plan=[]; { const allUnits=rows.flatMap(r=>r.us.map(u=>({sid:r.sid,u}))); const per=Math.ceil(allUnits.length/Math.min(days,14)); for(let k=0;k<Math.min(days,14);k++){ const d=new Date(); d.setDate(d.getDate()+k); plan.push({date:`${d.getMonth()+1}/${d.getDate()}`,items:allUnits.slice(k*per,(k+1)*per)}); } }
+    const days=Math.max(1,sel.d); const plan=[]; { const allUnits=rows.flatMap(r=>r.us.map(u=>({sid:r.sid,u,w:window.EXAMLOOP?window.EXAMLOOP.weightOf(r.sid,u):1}))).sort((a,b)=>b.w-a.w); const per=Math.ceil(allUnits.length/Math.min(days,14)); for(let k=0;k<Math.min(days,14);k++){ const d=new Date(); d.setDate(d.getDate()+k); plan.push({date:`${d.getMonth()+1}/${d.getDate()}`,items:allUnits.slice(k*per,(k+1)*per)}); } }
     render(`<div class="crumb"><a href="#/me">내 공부방</a> › 시험 대비</div><h1>🧭 ${esc(sel.name)} D${sel.d>=0?"-"+sel.d:"+"+(-sel.d)} <span class="st s3">${ph} 단계</span></h1><p class="lead">${PHASE_TIP[ph]}</p>
     ${exams.length>1?`<div class="pill-row">${exams.map((e,i)=>`<a class="pill ${e===sel?"on":""}" href="#/exam-prep?i=${i}">${esc(e.name)} ${esc(e.date)}</a>`).join("")}</div>`:""}
+    ${window.EXAMLOOP?window.EXAMLOOP.prepCard(sel,sids):""}
     <h2>📊 과목별 범위 · 목표율</h2><div class="pill-row noprint" id="ep-subj"><span class="muted small">시험 과목:</span> ${SUBJECTS.map(s=>`<button class="pill ${sids.includes(s.id)?"on":""}" data-sid="${s.id}">${sids.includes(s.id)?"✓":"+"} ${s.icon} ${s.name}</button>`).join("")}</div><p class="muted small noprint">과목을 눌러 시험에 넣거나 빼고, 각 과목 카드의 <b>✏️ 범위 단원 고르기</b>에서 시험 범위 단원을 지정하세요. 지정하지 않으면 현재 학기 단원 전체가 범위입니다.</p><p class="noprint"><a class="btn" href="#/print/guide/all">📘 전 과목 시험 전날 공략집 (요약·출제 유형 순위·함정·대표 문제 · 인쇄)</a></p><div class="grid">${rows.map(r=>{ const s=SB(r.sid); const st=ckState(sel.date,r.sid,r.us); const done=st.done; return `<div class="card" style="border-top-color:${s.col}"><h3>${s.icon} ${s.name} <b>${r.us.length?r.pct+"%":"—"}</b></h3>${bar(r.pct)}<p class="muted small"><span class="tag">${pickedOf(r.sid).length?"직접 지정":"현재 학기 기본"}</span> ${r.us.map(u=>`<a href="${unitHref(r.sid,u)}">${esc(u.title)}</a>`).join(" · ")||"이 학기 콘텐츠 없음"}</p>${rangeEditor(r.sid)}<div class="ck">${st.items.map(x=>`<label title="${x.a?"학습 기록으로 자동 체크":"직접 체크"}"><input type="checkbox" data-k="${sel.date}:${r.sid}:${x.k}" ${x.on?"checked":""} ${x.a&&x.a.done?"disabled":""}> ${x.t} ${x.a?`<span class="muted small">${x.k==="rq"?(x.a.c?x.a.c+"건 남음":"완료"):x.a.n?x.a.c+"/"+x.a.n:"—"}${x.a.done?" · 자동":""}</span>`:""}</label>`).join("")}</div><p class="muted small">체크 ${done}/${CK.length} <span class="muted">(퀴즈·문제·테스트 기록으로 자동 체크, 내 공부방과 같은 기록)</span> · <a href="#/print/final/${r.sid}?u=${r.us.map(u=>u.id).join(",")}">🖨 FINAL 한 장</a> · <a href="#/print/guide/${r.sid}?u=${r.us.map(u=>u.id).join(",")}"><b>📘 공략집</b></a></p></div>`; }).join("")}</div>
     <h2>📅 D-day 플랜 <span class="muted" style="font-weight:400;font-size:.9rem">— 범위 단원을 남은 날에 나눠 배치(14일까지)</span></h2><div class="week">${plan.map((d,k)=>`<div class="day ${k===0?"today":""}"><div class="eyebrow">${d.date}${k===0?" · 오늘":""}</div>${d.items.map(x=>`<a href="${unitHref(x.sid,x.u)}">${SB(x.sid).icon} ${esc(x.u.title)}</a>`).join("")||'<span class="muted small">복습 큐 · 요약표</span>'}</div>`).join("")}</div>
     ${paperFormHtml(sids)}
@@ -362,9 +363,12 @@ window.ROOM_INIT=function(A){
     if(r==="test"&&p[1]&&p[2]){ unitTest(p[1],p[2],qs); return true; }
     if(r==="rq"){ rqPage(); return true; }
     if(r==="exam-prep"){ examPrep(qs); return true; }
+    if(r==="exam-loop"&&window.EXAMLOOP){ window.EXAMLOOP.route(p,qs); return true; }
     if(r==="textbooks"){ textbooks(); return true; }
     if(r==="print"&&p[1]&&p[2]){ printPage(p[1],p[2],p,qs); return true; }
     if(r==="mock"&&p[1]){ mockTest(p[1],new URLSearchParams(qs||"")); return true; }
     return false; }
-  window.ROOM={route,subMastery,SUBJECTS,BANDS,bandOf,currentUnits,unitsOf,rqDue};
+  window.ROOM={route,subMastery,SUBJECTS,BANDS,bandOf,currentUnits,unitsOf,rqDue,rangeUnits,unitNote,unitPct,TERM_NAME};
+  // 시험 피드백 루프(js/examloop.js): 지난 시험지 분석 → 공부법 성공률·출제 DNA → 시험 대비 플랜 갱신
+  if(window.EXAMLOOP_INIT) try{ window.EXAMLOOP_INIT(A,window.ROOM); }catch(e){ console.error("EXAMLOOP init",e); }
 };
