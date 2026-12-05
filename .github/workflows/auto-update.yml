@@ -22,6 +22,8 @@ jobs:
           node-version: 20
       - name: 공개 자료 감시
         run: node scripts/watch.js || true
+      - name: 학교 평가계획 감시 (중학교·진학 고교)
+        run: node scripts/school-watch.js || true
       - name: 성취기준 원문 동기화
         run: node scripts/sync-standards.js || true
       - name: 규칙 기반 자동 수정
