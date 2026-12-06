@@ -64,17 +64,17 @@
 - [ ] 학부모 5줄 요약에 과목별 정답률 포함
 
 ## 자동 감지 (scripts/watch.js — 주간 조사가 내용을 읽고 반영한 뒤 [x])
-- [ ] 2026-12-06 예스24 — 2022 개정 중3 교재 출간 감시: 연산 더블클릭 중학수학 3-1 (2027년) — https://www.yes24.com/product/goods/192126212 (영향: data/subjects/*-g3.js, data/overrides.js)
-- [ ] 2026-12-06 예스24 — 2022 개정 중3 교재 출간 감시: 풍산자 반복수학 중학수학 3-1 (2027년) — https://www.yes24.com/product/goods/187571344 (영향: data/subjects/*-g3.js, data/overrides.js)
+- [x] (2026-12-07) 2026-12-06 예스24 — 2022 개정 중3 교재 출간 감시: 연산 더블클릭 중학수학 3-1 (2027년) — https://www.yes24.com/product/goods/192126212 (영향: data/subjects/*-g3.js, data/overrides.js) — 교재 출간 알림(목차 변경 아님): 수학 3-1 단원 순서는 2026-11-15 쎈 3-1 목차로 확인 완료, 추가 정정 없음
+- [x] (2026-12-07) 2026-12-06 예스24 — 2022 개정 중3 교재 출간 감시: 풍산자 반복수학 중학수학 3-1 (2027년) — https://www.yes24.com/product/goods/187571344 (영향: data/subjects/*-g3.js, data/overrides.js) — 교재 출간 알림(목차 변경 아님): 수학 3-1 단원 순서는 2026-11-15 쎈 3-1 목차로 확인 완료, 추가 정정 없음
 - [ ] 2026-12-05 예스24 — 2022 개정 중3 교재 출간 감시: 특급기출 중학 영어 3-1 중간+기말 통합 (이병민) (2027년) — https://www.yes24.com/product/goods/202942465 (영향: data/subjects/*-g3.js, data/overrides.js)
 - [ ] 2026-12-03 예스24 — 2022 개정 중3 교재 출간 감시: 특급기출 중학 영어 3-1 중간+기말 통합 (윤정미) (2027년) — https://www.yes24.com/product/goods/202942453 (영향: data/subjects/*-g3.js, data/overrides.js)
 - [ ] 2026-11-30 예스24 — 2022 개정 중3 교재 출간 감시: 특급기출 서술형 공략 중학 영어 3-1 (이병민) (2027년) — https://www.yes24.com/product/goods/202907878 (영향: data/subjects/*-g3.js, data/overrides.js)
-- [ ] 2026-11-27 예스24 — 2022 개정 중3 교재 출간 감시: 유형+내신 고쟁이 중학 수학 3-1 (2027년) — https://www.yes24.com/product/goods/202740899 (영향: data/subjects/*-g3.js, data/overrides.js)
-- [ ] 2026-11-26 예스24 — 2022 개정 중3 교재 출간 감시: 특급기출 중학 수학 3-1 중간기말 통합 (2027년) — https://www.yes24.com/product/goods/202616435 (영향: data/subjects/*-g3.js, data/overrides.js)
+- [x] (2026-12-07) 2026-11-27 예스24 — 2022 개정 중3 교재 출간 감시: 유형+내신 고쟁이 중학 수학 3-1 (2027년) — https://www.yes24.com/product/goods/202740899 (영향: data/subjects/*-g3.js, data/overrides.js) — 교재 출간 알림(목차 변경 아님): 수학 3-1 단원 순서는 2026-11-15 쎈 3-1 목차로 확인 완료, 추가 정정 없음
+- [x] (2026-12-07) 2026-11-26 예스24 — 2022 개정 중3 교재 출간 감시: 특급기출 중학 수학 3-1 중간기말 통합 (2027년) — https://www.yes24.com/product/goods/202616435 (영향: data/subjects/*-g3.js, data/overrides.js) — 교재 출간 알림(목차 변경 아님): 수학 3-1 단원 순서는 2026-11-15 쎈 3-1 목차로 확인 완료, 추가 정정 없음
 - [ ] 2026-11-23 예스24 — 2022 개정 중3 교재 출간 감시: 중학수학 절대강자 유형 3-1 (2027년) — https://www.yes24.com/product/goods/202167569 (영향: data/subjects/*-g3.js, data/overrides.js)
 - [ ] 2026-11-23 교육부 보도자료: 대입 허위 원서접수 신고센터 — https://www.moe.go.kr/sub/infoRenewal.do?m=011523&page=011523&s=moe (영향: data/edu-timeline.js, data/advisory.js, data/subjects/*) — 2026-11-30 조사: moe.go.kr·yes24 는 무인 세션에서 페이지 접근 승인이 없어 원문 미확인(검색 결과로는 2027 수시·정시 허위 원서 신고 운영 안내로 보여 제도·일정 변경 없음 추정). 사람이 있는 세션에서 확인 요망
 - [ ] 2026-11-19 예스24 — 2022 개정 중3 교재 출간 감시: 백신 중학 과학 3-1 (2027년) — https://www.yes24.com/product/goods/201268376 (영향: data/subjects/*-g3.js, data/overrides.js)
-- [ ] 2026-11-17 예스24 — 2022 개정 중3 교재 출간 감시: EBS 중학 뉴런 백점기출 수학 3-1 (2027년) — https://www.yes24.com/product/goods/201103126 (영향: data/subjects/*-g3.js, data/overrides.js)
+- [x] (2026-12-07) 2026-11-17 예스24 — 2022 개정 중3 교재 출간 감시: EBS 중학 뉴런 백점기출 수학 3-1 (2027년) — https://www.yes24.com/product/goods/201103126 (영향: data/subjects/*-g3.js, data/overrides.js) — 교재 출간 알림(목차 변경 아님): 수학 3-1 단원 순서는 2026-11-15 쎈 3-1 목차로 확인 완료, 추가 정정 없음
 - [ ] 2026-11-14 예스24 — 2022 개정 중3 교재 출간 감시(2026-11-15 조사: 쎈 3-1 목차로 수학 3-1 순서 확인 완료, 과학 3-1(개념풀)은 페이지 접근 실패 — 다음 주 재시도): 수학의 바이블 개념ON 중학수학 3-1 (2027년) — https://www.yes24.com/product/goods/191546842 (영향: data/subjects/*-g3.js, data/overrides.js)
 - [ ] 2026-11-14 예스24 — 2022 개정 중3 교재 출간 감시: 100발100중 중등 짱 시험유형 3-1 (2027년) — https://www.yes24.com/product/goods/200929196 (영향: data/subjects/*-g3.js, data/overrides.js)
 - [ ] 2026-11-12 예스24 — 2022 개정 중3 교재 출간 감시: 개념풀 중학 과학 3-1 (2027년) — https://www.yes24.com/product/goods/200776824 (영향: data/subjects/*-g3.js, data/overrides.js)
