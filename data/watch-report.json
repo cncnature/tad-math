@@ -1,5 +1,5 @@
 {
- "date": "2026-12-08",
+ "date": "2026-12-09",
  "sources": [
   {
    "id": "kice-suneung",
@@ -12,8 +12,8 @@
    "id": "moe-press",
    "name": "교육부 보도자료",
    "ok": true,
-   "found": 13,
-   "fresh": 0
+   "found": 14,
+   "fresh": 1
   },
   {
    "id": "adiga",
@@ -71,5 +71,17 @@
    "fresh": 0
   }
  ],
- "changes": []
+ "changes": [
+  {
+   "source": "교육부 보도자료",
+   "title": "정시 합격 예측서비스(EBSi) 실시, 나에게 맞는 대입 전략을 무료로 지원한다",
+   "href": "https://www.moe.go.kr/boardCnts/listRenew.do?boardID=294&m=020402&s=moe#",
+   "affects": [
+    "data/edu-timeline.js",
+    "data/advisory.js",
+    "data/subjects/*",
+    "data/csat/system.js"
+   ]
+  }
+ ]
 }
