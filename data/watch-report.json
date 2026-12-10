@@ -1,5 +1,5 @@
 {
- "date": "2026-12-09",
+ "date": "2026-12-10",
  "sources": [
   {
    "id": "kice-suneung",
@@ -12,7 +12,7 @@
    "id": "moe-press",
    "name": "교육부 보도자료",
    "ok": true,
-   "found": 14,
+   "found": 15,
    "fresh": 1
   },
   {
@@ -74,7 +74,7 @@
  "changes": [
   {
    "source": "교육부 보도자료",
-   "title": "정시 합격 예측서비스(EBSi) 실시, 나에게 맞는 대입 전략을 무료로 지원한다",
+   "title": "(한국교육과정평가원) 2027학년도 대학수학능력시험 채점 결과",
    "href": "https://www.moe.go.kr/boardCnts/listRenew.do?boardID=294&m=020402&s=moe#",
    "affects": [
     "data/edu-timeline.js",
