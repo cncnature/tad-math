@@ -1,5 +1,5 @@
 {
- "date": "2026-12-10",
+ "date": "2026-12-11",
  "sources": [
   {
    "id": "kice-suneung",
@@ -13,7 +13,7 @@
    "name": "교육부 보도자료",
    "ok": true,
    "found": 15,
-   "fresh": 1
+   "fresh": 0
   },
   {
    "id": "adiga",
@@ -71,17 +71,5 @@
    "fresh": 0
   }
  ],
- "changes": [
-  {
-   "source": "교육부 보도자료",
-   "title": "(한국교육과정평가원) 2027학년도 대학수학능력시험 채점 결과",
-   "href": "https://www.moe.go.kr/boardCnts/listRenew.do?boardID=294&m=020402&s=moe#",
-   "affects": [
-    "data/edu-timeline.js",
-    "data/advisory.js",
-    "data/subjects/*",
-    "data/csat/system.js"
-   ]
-  }
- ]
+ "changes": []
 }
