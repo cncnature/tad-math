@@ -765,3 +765,23 @@ figure.motion.mo-dark .mo-tex{color:#e5e7eb}
 .xl-radar{width:100%;max-width:300px;display:block;margin:0 auto;color:var(--ink)}
 .xl-survey>div{margin:6px 0}.xl-survey .pill{padding:4px 10px;font-size:.85rem}
 .xl-layers{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0 10px;font-size:.88rem}.xl-layers span.on{font-weight:700}
+
+/* 고교수학 선행 (#/hs) */
+.hs-card{border-top:4px solid var(--c);display:flex;flex-direction:column;gap:4px}.hs-card h3{margin:.2em 0 0;font-size:1.05rem}
+.hs-top{display:flex;align-items:center;gap:6px}.hs-ico{font-size:1.9rem;line-height:1;margin-right:auto}
+.hs-core1{margin:.2em 0;color:var(--muted);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:4.2em}.hs-meter .cbar{height:8px;margin:3px 0 4px}
+.hs-ch{border-left:6px solid var(--c);padding-left:10px;margin-top:26px}
+.hs-sum .card{padding:12px 14px}.hs-sum p{margin:.3em 0 0}
+.hs-head{background:linear-gradient(180deg,color-mix(in srgb,var(--c) 14%,transparent),transparent)}
+.hs-plan{position:relative;margin:8px 0 8px 8px;border-left:3px solid var(--line);padding-left:18px}
+.hs-step{position:relative;margin:0 0 14px}.hs-dot{position:absolute;left:-26px;top:5px;width:13px;height:13px;border-radius:50%;background:var(--acc);border:3px solid var(--card)}
+.hs-step p{margin:.2em 0 0}
+.hs-ck{display:block;margin:6px 0;cursor:pointer}
+.hs-ex .hs-sol li{margin:.3em 0}.hide{display:none!important}
+.hs-pat p{margin:.45em 0}
+.hs-q .q{white-space:pre-line;line-height:1.75;margin:6px 0}
+.hs-q .opts button{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:1rem;cursor:pointer}
+.hs-q .opts button.ok{border-color:var(--ok);background:rgba(31,157,85,.12)}.hs-q .opts button.bad{border-color:var(--bad);background:rgba(214,69,69,.12)}.hs-q .opts button:disabled{cursor:default}
+.hs-q .fb .ok{color:var(--ok)}.hs-q .fb .bad{color:var(--bad)}.hs-q .hs-sol{background:var(--bg);border-radius:10px;padding:10px 10px 10px 30px}
+.hs-gcard{text-align:center}.hs-gauge{width:100%;max-width:240px}
+.hs-share{margin:10px 0}.hs-sbar{display:flex;gap:3px;margin-top:4px}.hs-sbar a{color:#fff;font-size:.78rem;padding:6px 6px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:none}
