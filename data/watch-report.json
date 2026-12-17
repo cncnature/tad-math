@@ -1,5 +1,5 @@
 {
- "date": "2026-12-16",
+ "date": "2026-12-17",
  "sources": [
   {
    "id": "kice-suneung",
@@ -13,7 +13,7 @@
    "name": "교육부 보도자료",
    "ok": true,
    "found": 14,
-   "fresh": 1
+   "fresh": 0
   },
   {
    "id": "adiga",
@@ -71,17 +71,5 @@
    "fresh": 0
   }
  ],
- "changes": [
-  {
-   "source": "교육부 보도자료",
-   "title": "2027년 대학 인공지능(AI) 기본교육과정 개발 지원사업 공고 안내",
-   "href": "https://www.moe.go.kr/boardCnts/listRenew.do?boardID=294&m=020402&s=moe#",
-   "affects": [
-    "data/edu-timeline.js",
-    "data/advisory.js",
-    "data/subjects/*",
-    "data/csat/system.js"
-   ]
-  }
- ]
+ "changes": []
 }
