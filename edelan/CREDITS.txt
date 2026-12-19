@@ -1,0 +1,55 @@
+에델란 크로니클 (Edelan Chronicle) - 크레딧 / 라이선스
+=====================================================
+
+[게임 코드·세계관·데이터]
+- 게임 코드(game.js), 세계관(에델란 대륙), 지명·NPC·몬스터 이름, 퀘스트, 맵 생성 로직은 모두 이 프로젝트에서 새로 작성한 창작물입니다.
+- 강화·명중·AC·무게·헤이스트 등 "게임 규칙(메커닉)"은 고전 MMORPG 장르 방식을 참고해 직접 구현했습니다.
+  어떤 상용 게임의 코드, 데이터 덤프, 그래픽, 음악, 맵, 고유 명칭도 사용하지 않았습니다.
+
+[그래픽·효과음·음악]  CC-BY-SA 3.0
+- Flare: Empyrean Campaign 아트·사운드 자산
+  Copyright (c) 2010-2013 Clint Bellanger 및 기여자 (상세 목록: FLARE_ASSET_CREDITS.txt)
+  출처: https://flarerpg.org  /  https://github.com/flareteam/flare-game
+  라이선스: Creative Commons Attribution-ShareAlike 3.0 (https://creativecommons.org/licenses/by-sa/3.0/)
+- 변경 사항: 원본 PNG를 50% 축소하고 WebP 스프라이트 시트로 재배치했으며, 일부 몬스터·지형에 색조(tint)를
+  입혔습니다. 변경된 이미지(assets/ 폴더)도 동일한 CC-BY-SA 3.0 으로 배포됩니다.
+
+[글꼴]
+- 시스템 기본 글꼴(맑은 고딕 등)을 사용하며 별도 글꼴 파일은 포함하지 않았습니다.
+
+[추가 그래픽 (v4 비주얼 업그레이드) - OpenGameArt.org]
+아래 자산은 원본을 WebP로 변환·축소하고 필요 시 아틀라스로 재배치했습니다(원작자 표기 유지).
+CC-BY-SA 3.0 자산과 그 변경본은 동일하게 CC-BY-SA 3.0 으로 배포됩니다.
+여러 라이선스가 함께 제공된 자산은 괄호 안 라이선스를 선택해 사용했습니다.
+
+몬스터 스프라이트
+- Orc FLARE sprite sheets - johndh, 원 모델/기반 Clint Bellanger (Flare)  (CC-BY-SA 3.0 선택)
+  https://opengameart.org/content/orc-flare-sprite-sheets   -> 오크 전사/궁수/정예/중장/족장
+- Spider FLARE sprite sheets - Wciow, John.d.h (johndh)  (CC-BY-SA 3.0 선택)
+  https://opengameart.org/content/spider-flare-sprite-sheets  -> 동굴 거미/독거미/거대 거미/여왕 거미
+- Werebear FLARE sprite sheets - johndh  (CC-BY-SA 3.0 선택)
+  https://opengameart.org/content/werebear-flare-sprite-sheets  -> 웨어베어/설원 곰
+- Slime FLARE sprite sheets - ryan.dansie  (CC-BY 3.0 선택)
+  https://opengameart.org/content/slime-flare-sprite-sheets
+- Flare model: Troll - VWolfdog  (CC-BY 3.0)
+  https://opengameart.org/content/flare-model-troll
+- Demon FLARE sprite sheets - ryan.dansie  (CC0)
+  https://opengameart.org/content/demon-flare-sprite-sheets  -> 하급 마족
+
+캐릭터·NPC 초상화
+- Flare Portrait Pack Number One - Justin Nichol  (CC-BY-SA 3.0 선택)
+  https://opengameart.org/content/flare-portrait-pack-number-one
+- Flare Portrait Pack: Female Edition - Justin Nichol  (CC-BY 3.0 선택)
+  https://opengameart.org/content/flare-portrait-pack-female-edition
+  (초상화는 320px로 리사이즈)
+
+배경 일러스트 (타이틀/로딩/사망 화면)
+- Oil painting landscapes - JAP  (CC0)
+  https://opengameart.org/content/oil-painting-landscapes   -> 타이틀, 로딩
+- Fantasyart Background - Heindal_Wesnoth  (CC-BY-SA 3.0 선택)
+  https://opengameart.org/content/fantasyart-background   -> 사망 화면
+
+[공개판 안내 — TAD 공부방 /edelan/]
+원본(개인 플레이 전용 빌드)의 v5 HD 8방향 그림(itch.io SovDigital·robe-of-fire 무료 팩)은 "공개 배포 금지" 조건이라 이 공개판에서는 모두 뺐습니다.
+같은 몬스터·마법 효과는 위의 Flare·OpenGameArt 그림(CC-BY-SA 3.0 / CC-BY 3.0 / CC0)에 색조를 입혀 대신 그립니다(game.js 끝의 publicBuild 블록).
+캐릭터 관리 도구(admin.html)와 Play.bat 도 공개판에서는 뺐습니다.

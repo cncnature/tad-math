@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>에델란 연대기 — 쿼터뷰 던전 RPG</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--gold:#c9a45c;--gold2:#8a6a32;--panel:#16120d;--panel2:#221b13;--line:#4a3a22;--txt:#e6dcc8;}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#000;color:var(--txt);font:13px "Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;user-select:none}
+canvas#game{position:fixed;inset:0;display:block}
+.hidden{display:none!important}
+button{font:inherit;color:var(--txt);background:linear-gradient(#3a2e1c,#221a10);border:1px solid var(--gold2);border-radius:3px;padding:4px 10px;cursor:pointer}
+button:hover{border-color:var(--gold);color:#fff}
+button:disabled{opacity:.4;cursor:default}
+button.danger{border-color:#8a3030}
+.dim{color:#9a907c}.small{font-size:11px}
+/* 프레임 공통 */
+.frame{background:linear-gradient(180deg,rgba(28,22,15,.97),rgba(14,11,8,.97));border:1px solid var(--line);box-shadow:0 0 0 1px #000,inset 0 0 0 1px #2c2216,0 6px 24px rgba(0,0,0,.7)}
+.ico{display:inline-block;width:64px;height:64px;transform:scale(.5);transform-origin:0 0;image-rendering:auto}
+/* 로딩/타이틀 */
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,#2a2016 0,#070504 70%);z-index:50}
+.logo{font:700 46px "Batang","Nanum Myeongjo",serif;letter-spacing:6px;color:#e8c77a;text-shadow:0 0 18px rgba(255,170,60,.45),0 3px 0 #000}
+.sub{color:#b8a888;margin:6px 0 30px;letter-spacing:2px}
+#loadwrap{width:420px;height:10px;border:1px solid var(--gold2);background:#000}#loadbar{height:100%;width:0;background:linear-gradient(90deg,#7a4a12,#e0a040)}
+#loadtxt{margin-top:10px;color:#b8a888}
+.menu{display:flex;flex-direction:column;gap:10px;width:360px}.menu button{padding:10px}
+#title{background:linear-gradient(rgba(5,3,2,.35),rgba(5,3,2,.85)),url(assets/ui/title_bg.webp) center/cover}
+#loading{background:linear-gradient(rgba(5,3,2,.45),rgba(5,3,2,.9)),url(assets/ui/load_bg.webp) center/cover}
+#create{background:linear-gradient(rgba(5,3,2,.6),rgba(5,3,2,.92)),url(assets/ui/title_bg.webp) center/cover}
+#death{background:linear-gradient(rgba(60,0,0,.55),rgba(10,0,0,.8)),url(assets/ui/death_bg.webp) center/cover}
+#create .box,#title .menu{backdrop-filter:blur(2px)}
+.ccard .por{width:150px;height:150px;border:1px solid #6a5430;box-shadow:0 0 12px rgba(0,0,0,.8);object-fit:cover;margin-bottom:4px}
+.ccard{position:relative}.ccard canvas{position:absolute;right:-8px;top:40px;width:104px;height:130px;pointer-events:none;filter:drop-shadow(0 0 4px #000)}
+#lvorb{position:relative;width:64px!important;height:64px!important;background-size:cover!important;background-position:center!important}
+#lvorb span{position:absolute;right:-6px;bottom:-4px;background:#120c06;border:1px solid var(--gold);border-radius:10px;padding:0 5px;font-size:13px}
+.ch-por{float:left;width:84px;height:84px;border:1px solid var(--gold2);margin:0 10px 6px 0;object-fit:cover}
+.npc-por{float:left;width:64px;height:64px;border:1px solid var(--gold2);margin:0 8px 6px 0;object-fit:cover}
+.credit-line{position:absolute;bottom:14px;color:#6f6656;font-size:11px;text-align:center;width:100%}
+/* 생성 */
+#create .box{padding:20px 26px;width:900px;max-width:96vw}
+#create-classes{display:flex;gap:10px;margin:12px 0}
+.ccard{flex:1;border:1px solid var(--line);padding:8px;text-align:center;cursor:pointer;background:#120e0a;display:flex;flex-direction:column;align-items:center}
+.ccard.on{border-color:var(--gold);box-shadow:0 0 10px rgba(201,164,92,.4)}
+.ccard b{font-size:16px;color:#f0d9a0}.ccard small{color:#a89c84;margin-top:4px;line-height:1.4}
+#create-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 18px;margin:10px 0}
+.crow{display:flex;align-items:center;gap:6px}.crow span{width:70px}.crow b{width:26px;text-align:center;color:#ffe2a0}.crow button{padding:0 8px}
+.bonusleft{grid-column:1/-1;color:#ffd070}
+#cname{background:#0b0806;border:1px solid var(--gold2);color:#fff;padding:6px;width:200px}
+/* HUD */
+#hud{position:fixed;left:0;right:0;bottom:0;height:168px;display:flex;gap:6px;padding:6px;z-index:10;pointer-events:none;
+ background:linear-gradient(180deg,rgba(0,0,0,0) 0,rgba(10,8,6,.92) 14px,rgba(10,8,6,.97));border-top:1px solid #3a2c18}
+#hud>*{pointer-events:auto}
+#chatbox{width:430px;display:flex;flex-direction:column}
+#chatlog{flex:1;overflow-y:auto;padding:6px 8px;font-size:12px;line-height:1.45;background:rgba(0,0,0,.55);border:1px solid var(--line)}
+#chatlog .ln{white-space:pre-wrap}
+.ln.warn{color:#ff7a6a}.ln.info{color:#8fd0ff}.ln.drop{color:#e8e0c8}.ln.gold{color:#ffd76a}.ln.rare{color:#ffb347}.ln.level{color:#ffe060;font-weight:bold}.ln.map{color:#b4f0a0}.ln.npc{color:#c8b8ff}
+#center{flex:1;display:flex;flex-direction:column;gap:5px;min-width:420px}
+.bars{display:flex;gap:8px;align-items:center}
+.bar{position:relative;flex:1;height:22px;background:#0a0606;border:1px solid #4a3020;border-radius:2px;overflow:hidden}
+.bar .fill{position:absolute;inset:0;width:100%;transition:width .15s}
+#hpbar .fill{background:linear-gradient(#e04030,#8a1810 60%,#5a0c08)}#mpbar .fill{background:linear-gradient(#4a7cff,#1a3aa0 60%,#0c1c60)}
+.bar .txt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:bold;text-shadow:0 1px 2px #000;font-size:12px}
+#lvorb{width:46px;height:46px;border-radius:50%;border:2px solid var(--gold);background:radial-gradient(#3a2a14,#120c06);display:flex;align-items:center;justify-content:center;font:700 18px serif;color:#ffe2a0;box-shadow:0 0 10px rgba(201,164,92,.4)}
+#expbar{height:12px;flex:none}#expbar .fill{background:linear-gradient(#e8c04a,#8a6010)}#expbar .txt{font-size:10px}
+#hotbar{display:flex;gap:4px;justify-content:center}
+.slot{position:relative;width:44px;height:44px;background:#0b0907;border:1px solid #4a3a22;cursor:pointer;overflow:hidden}
+.slot:hover{border-color:var(--gold)}.slot.dim{opacity:.45}
+.slot .ico{position:absolute;left:4px;top:4px;transform:scale(.56)}
+.slot .key{position:absolute;left:2px;top:0;font-size:9px;color:#d9c08a;z-index:2;text-shadow:0 0 2px #000}
+.slot .cnt,.cell .cnt{position:absolute;right:2px;bottom:0;font-size:10px;color:#fff;text-shadow:0 0 2px #000,0 0 2px #000;z-index:2}
+.stats{display:flex;gap:14px;justify-content:center;font-size:12px;color:#c8bca4}.stats b{color:#fff}
+#right{width:300px;display:flex;flex-direction:column;gap:4px}
+#minimap{width:300px;height:88px;background:#000;border:1px solid var(--line)}
+#minimap.big{position:fixed;right:10px;top:10px;width:520px;height:340px;z-index:30}
+#mapinfo{display:flex;justify-content:space-between;font-size:12px;color:#b4f0a0}#coords{color:#888}
+#btns{display:grid;grid-template-columns:repeat(5,1fr);gap:3px}#btns button{padding:1px 0;font-size:11px;line-height:1.3}#btns button.on{border-color:#7f7;color:#bfb;background:linear-gradient(#2a4a24,#122a10)}
+#buffs{position:fixed;left:8px;top:8px;display:flex;gap:4px;z-index:9;flex-wrap:wrap;max-width:60vw}
+.buff{background:rgba(10,8,6,.85);border:1px solid var(--gold2);padding:2px 6px;font-size:11px;color:#ffe2a0}.buff small{margin-left:4px;color:#aaa}
+/* 창 */
+.win{position:fixed;z-index:20;min-width:260px}
+.win .title{display:flex;justify-content:space-between;align-items:center;padding:5px 8px;background:linear-gradient(#3a2c18,#20180e);border-bottom:1px solid var(--gold2);color:#f0d9a0;font-weight:bold;cursor:move}
+.win .title .x{cursor:pointer;color:#c9a45c;padding:0 4px}
+.win .body{padding:8px;max-height:calc(100vh - 230px);overflow-y:auto}
+#win-inv{right:10px;top:40px;width:372px}
+.equip{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:6px}
+.eslot{position:relative;height:42px;border:1px solid #3a2c18;background:#0b0907;display:flex;align-items:center;justify-content:center}
+.eslot .lbl{color:#5d5442;font-size:11px}.eslot.has{border-color:#6a5530}.eslot .ico{position:absolute;left:50%;top:3px;margin-left:-18px;transform:scale(.56)}
+.eslot .en,.cell .en{position:absolute;left:2px;top:0;font-size:10px;color:#8fd0ff;font-weight:bold;text-shadow:0 0 2px #000;z-index:2}
+.grid{display:grid;grid-template-columns:repeat(8,40px);gap:3px}
+.cell{position:relative;width:40px;height:40px;background:#0b0907;border:1px solid #3a2c18;cursor:pointer}
+.cell:hover{border-color:var(--gold)}.cell.eq{border-color:#3a7a3a}.cell.sel{box-shadow:inset 0 0 6px #6cf;border-color:#6cf}.cell.uniq{box-shadow:inset 0 0 6px #ffb347}
+.cell .ico{position:absolute;left:2px;top:2px;transform:scale(.56)}
+.cell .E{position:absolute;right:2px;top:0;font-size:9px;color:#7f7}
+.invinfo{font-size:11px;color:#b8a888;margin:4px 0}.invinfo b{color:#fff}
+.hint{font-size:11px;color:#7f7664;margin-top:8px}
+#win-char{left:10px;top:40px;width:330px}
+.ch-head{font-size:15px;margin-bottom:6px;color:#f0d9a0}.ch-head span{font-size:12px;color:#b8a888}
+table.st,table.st2{width:100%;border-collapse:collapse;margin-bottom:8px}table td{padding:2px 4px;border-bottom:1px solid #2a2014}
+table.st td:nth-child(2){text-align:right}table.st button{padding:0 7px}
+.bonus{color:#ffd070;margin-bottom:6px}
+#win-spell{left:350px;top:40px;width:340px}
+.spell{display:flex;gap:6px;align-items:center;padding:4px;border-bottom:1px solid #2a2014;cursor:default}
+.ib{position:relative;width:36px;height:36px;flex:none;overflow:hidden;border:1px solid #3a2c18;background:#0b0907}.ib .ico{position:absolute;left:0;top:0;transform:scale(.5625)}
+.spell.unknown{opacity:.45}
+#win-shop{left:50%;top:60px;margin-left:-380px;width:400px}
+.tabs{display:flex;gap:4px;margin-bottom:6px}.tabs .on{border-color:var(--gold);color:#fff;background:linear-gradient(#5a4424,#2a2012)}
+.shoplist{display:flex;flex-direction:column;gap:2px;margin-top:6px}
+.srow{display:flex;align-items:center;gap:6px;padding:2px;border-bottom:1px solid #2a2014}.srow.nouse{opacity:.5}
+.srow .ib{width:32px;height:32px}.srow .ib .ico{transform:scale(.5)}
+.srow .nm{flex:1}.srow .pr{color:#ffd76a;width:70px;text-align:right}.srow .qty{width:56px;background:#0b0806;color:#fff;border:1px solid #4a3a22}
+#win-quest{left:50%;top:60px;margin-left:-220px;width:440px}
+#win-tele{left:50%;top:40px;margin-left:-250px;width:500px}#win-tele .body,#win-boss .body{max-height:70vh;overflow:auto}#win-tele h4{margin:8px 0 3px;color:#f0d9a0}
+#win-boss{left:50%;top:60px;margin-left:-240px;width:480px}
+#win-comp{left:50%;top:30px;margin-left:-380px;width:760px}#win-comp .body{max-height:78vh;overflow:auto}
+#win-comp .tabs button.on,.crowopt button.on{border-color:#e8c870;color:#ffe9a8}
+.chint{background:#2a2410;border:1px solid #6a5a20;padding:4px 6px;margin:4px 0;color:#ffe9a8;font-size:12px}
+.cwrap{display:flex;gap:8px}.cwrap .clist{flex:1;max-height:56vh;overflow:auto}.clist{margin-top:4px}
+.crow{display:flex;align-items:center;gap:6px;padding:3px 4px;border-bottom:1px solid #2c2418;cursor:pointer;font-size:12px}
+.crow:hover{background:#1e1a12}.crow.sel{background:#2c2614}.crow.act{box-shadow:inset 3px 0 0 #3bc6c6}
+.crow .cnm{flex:1}.crow .clv{width:44px;color:#ccc}.crow .ccp{width:100px;color:#e8c870;text-align:right}
+.cpor{width:30px;height:30px;object-fit:cover;border:1px solid #554;display:inline-flex;align-items:center;justify-content:center}.cpor.big{width:64px;height:64px;float:left;margin-right:6px}
+.gbadge{display:inline-block;min-width:26px;text-align:center;font-weight:bold;font-size:11px;border-radius:3px;padding:0 3px;color:#111}
+.gF{background:#8a8a8a}.gE{background:#b0b0b0}.gD{background:#9fd08f}.gC{background:#7fc0ff}.gB{background:#6f8fff}.gA{background:#c08fff}
+.gS{background:#ffd060}.gSS{background:#ffa040}.gSSS{background:#ff6060}.gEX{background:#ff60d0}.gUX{background:linear-gradient(90deg,#f66,#fd6,#6f9,#6cf,#c6f);box-shadow:0 0 6px #fff}
+.cstar{color:#ffd24a;font-size:11px;letter-spacing:-1px}
+.cdet{width:300px;border:1px solid #4a3c22;padding:6px;background:#15120c;font-size:12px}.cdh{overflow:hidden;margin-bottom:4px}
+.cst{width:100%;margin:4px 0}.cst td{padding:1px 3px}.cst td:nth-child(odd){color:#aaa}
+.ceq{display:flex;align-items:center;gap:6px;padding:2px 0}.ceq span{color:#aaa;width:44px}.ceq button{margin-left:auto}
+.cdet>button{margin-top:6px;width:100%}
+.cev{background:linear-gradient(#3a2a10,#24180a);border:1px solid #c9a04a;padding:8px;margin:6px 0;color:#ffe9a8}.cev button{float:right}
+.cgbox{border:1px solid #4a3c22;padding:6px;margin:6px 0;background:#15120c}.cgbox button{margin:3px 3px 0 0}.tix{color:#ffe08a}
+button.hot{border-color:#e8c870;color:#ffe9a8}button.ux{border-color:#f6c;color:#fcf;background:linear-gradient(#3a1838,#200c20)}.uxt{color:#f9c;font-weight:bold}
+.cres{border:1px solid #6a5430;padding:6px;margin:6px 0;background:#100d08}.cgcnt{margin:4px 0}
+.ccards{display:flex;flex-wrap:wrap;gap:4px}.ccard2{width:82px;text-align:center;border:1px solid #444;padding:3px;font-size:10px;background:#1a1610}
+.ccard2 img{width:60px;height:60px;object-fit:cover}.ccard2 .pet{font-size:36px;display:block;height:60px;line-height:60px}
+.ccard2.gS,.ccard2.gSS,.ccard2.gSSS,.ccard2.gEX,.ccard2.gUX{background:#1a1610;box-shadow:0 0 8px #fc6;border-color:#fc6}
+.cprob{margin-top:6px}.crowopt{margin:6px 0;font-size:12px}.crowopt button,.crowopt select{margin-right:4px}
+.trow{display:flex;align-items:center;gap:8px;padding:3px 4px;border-bottom:1px solid #2a2014}.trow .nm{flex:1}.trow .lv{width:70px;color:#9cf;font-size:12px}.trow .pr{width:64px;text-align:right;color:#ffd76a}
+.trow.here{background:rgba(120,200,255,.08)}.trow.hard .nm{color:#d88}.trow .st{width:150px;font-size:12px;color:#ccc}.trow.on .st{color:#f6f;font-weight:bold}.trow.ready .st{color:#fc6}.trow.gold .nm b{color:#ffd040}
+.btag{font-size:10px;color:#e8f;border:1px solid #84a;padding:0 3px;margin-left:4px}
+.buff.ev{border-color:#ffd040;color:#ffe680;background:rgba(60,40,0,.85)}.buff.auto{border-color:#7f7;color:#bfb}
+.gsel{display:flex;gap:4px;justify-content:center;margin:3px 0}.gsel span{border:1px solid #4a3a22;padding:1px 10px;font-size:12px;cursor:pointer}.gsel span.on{border-color:var(--gold);color:#fff;background:#3a2a14}
+.quest{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #2a2014}.qbtn{white-space:nowrap}
+#win-help{left:50%;top:50px;margin-left:-300px;width:600px}
+#win-help .body{line-height:1.6}#win-help h4{margin:8px 0 2px;color:#f0d9a0}
+#win-opt{left:50%;top:120px;margin-left:-150px;width:300px}
+#win-opt label{display:block;margin:6px 0}#win-opt .row{display:flex;gap:6px;margin-top:10px}
+#tip{position:fixed;z-index:60;max-width:300px;padding:8px 10px;font-size:12px;line-height:1.5;pointer-events:none}
+#tip b.u{color:#ffb347}#tip b.t3{color:#ffe680}
+#ctxmenu{position:fixed;z-index:61;min-width:110px}#ctxmenu .ci{padding:5px 10px;cursor:pointer}#ctxmenu .ci:hover{background:#3a2c18}
+#death{z-index:40;background:rgba(40,0,0,.55)}
+#death .box{padding:24px 40px;text-align:center}#death h2{color:#ff7a6a;font:700 28px serif;margin:0 0 10px}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="loading" class="screen"><div class="logo">에델란 연대기</div><div class="sub">EDELAN CHRONICLE</div><div id="loadwrap"><div id="loadbar"></div></div><div id="loadtxt">리소스 불러오는 중...</div></div>
+
+<div id="title" class="screen hidden"><div class="logo">에델란 연대기</div><div class="sub">— 망각의 지하묘지 —</div>
+  <div class="menu"><button id="btn-continue">이어하기</button><button id="btn-new">새 캐릭터 만들기</button></div>
+  <div class="credit-line">그래픽·음악: Flare: Empyrean Campaign (CC-BY-SA 3.0) · 추가 몬스터·초상화·배경: OpenGameArt.org 작가들 (CC0/CC-BY/CC-BY-SA) · 공개판(TAD 공부방): itch.io 개인용 HD 그림은 빼고 공개 허용 그림으로 교체 · 게임 코드·세계관: 오리지널 · CREDITS.txt 참고</div></div>
+
+<div id="create" class="screen hidden"><div class="box frame">
+  <div class="logo" style="font-size:26px">캐릭터 생성</div>
+  <div id="create-classes"></div>
+  <div style="display:flex;gap:20px;align-items:flex-start"><div style="flex:1"><div class="dim">능력치 (보너스 6점 분배)</div><div id="create-stats"></div></div>
+  <div><div class="dim">이름</div><input id="cname" maxlength="12" placeholder="캐릭터 이름"><br><br><button id="btn-start" style="padding:10px 30px">모험 시작</button></div></div>
+</div></div>
+
+<div id="buffs"></div>
+<div id="hud" class="hidden">
+  <div id="chatbox"><div id="chatlog"></div></div>
+  <div id="center">
+    <div class="bars"><div id="lvorb"><span id="lvnum">1</span></div>
+      <div style="flex:1;display:flex;flex-direction:column;gap:4px"><div class="bars"><div id="hpbar" class="bar"><div class="fill"></div><div class="txt"></div></div><div id="mpbar" class="bar"><div class="fill"></div><div class="txt"></div></div></div>
+      <div id="expbar" class="bar"><div class="fill"></div><div class="txt"></div></div></div></div>
+    <div id="hotbar"></div>
+    <div class="stats"><span>AC <b id="stat-ac"></b></span><span>MR <b id="stat-mr"></b></span><span>무게 <b id="stat-wt"></b></span><span>골드 <b id="stat-gold"></b></span></div>
+  </div>
+  <div id="right"><canvas id="minimap" width="300" height="88"></canvas><div id="mapinfo"><span id="mapname"></span><span id="coords"></span></div>
+    <div id="btns"><button data-open="inv">인벤 I</button><button data-open="char">캐릭 C</button><button data-open="spell">마법 S</button><button data-open="quest">의뢰 Q</button><button data-open="tele">텔레 T</button><button data-open="boss">보스 B</button><button id="btn-auto" onclick="toggleAuto()">자동 A</button><button data-open="comp">동료 P</button><button data-open="opt">옵션 O</button></div></div>
+</div>
+
+<div id="win-inv" class="win frame hidden"><div class="title">인벤토리<span class="x">✕</span></div><div class="body"></div></div>
+<div id="win-char" class="win frame hidden"><div class="title">캐릭터 정보<span class="x">✕</span></div><div class="body"></div></div>
+<div id="win-spell" class="win frame hidden"><div class="title">마법<span class="x">✕</span></div><div class="body"></div></div>
+<div id="win-shop" class="win frame hidden"><div class="title"><span>상점</span><span class="x">✕</span></div><div class="body"></div></div>
+<div id="win-quest" class="win frame hidden"><div class="title">사냥 의뢰<span class="x">✕</span></div><div class="body"></div></div>
+<div id="win-tele" class="win frame hidden"><div class="title">텔레포트 — 사냥터 바로 가기<span class="x">✕</span></div><div class="body"></div></div>
+<div id="win-comp" class="win frame hidden"><div class="title">동료 — 영웅 · 펫<span class="x">✕</span></div><div class="body"></div></div>
+<div id="win-boss" class="win frame hidden"><div class="title">보스 현황<span class="x">✕</span></div><div class="body"></div></div>
+<div id="win-opt" class="win frame hidden"><div class="title">옵션<span class="x">✕</span></div><div class="body"></div></div>
+<div id="win-help" class="win frame hidden"><div class="title">도움말<span class="x">✕</span></div><div class="body">
+<h4>조작</h4>왼쪽 클릭: 이동 / 몬스터 공격(계속 공격) / 아이템 줍기 / NPC 대화 · 누르고 있으면 계속 이동<br>
+F5~F12 또는 1~8: 단축키 · 인벤·마법창에서 마우스를 올리고 키를 누르면 등록 · 단축키 우클릭: 해제<br>
+I 인벤토리 · C 캐릭터 · S 마법 · Q 의뢰 · T 텔레포트 · B 보스 현황 · A 자동 사냥 · O 옵션 · H 도움말 · M 미니맵 확대 · Z 주변 아이템 줍기 · P 동료 · L 펫 자동 줍기 켜기/끄기 · Tab 가까운 적 · Alt 바닥 아이템 이름 · ESC 창 닫기
+<h4>강화</h4>무기는 +6, 방어구는 +4까지 안전하게 강화됩니다. 그 이상은 확률이고 실패하면 아이템이 증발합니다. +9 이상에서는 "아무 일도 일어나지 않음"이 나올 수 있습니다.
+축복받은 주문서는 낮은 단계에서 +1~3, 저주받은 주문서는 -1입니다.
+<h4>물약과 버프</h4>빨간/주홍/맑은 물약(HP 회복), 초록 물약(가속), 용기의 물약·숲의 정수(공격 속도), 파란 물약(MP 회복 속도).
+<h4>무게</h4>무게가 50%를 넘으면 HP·MP가 회복되지 않고, 82%를 넘으면 공격할 수 없습니다.
+<h4>텔레포트 · 지하 장터</h4>T 키(또는 마을의 차원술사 세렌)로 모든 사냥터에 바로 갈 수 있습니다. 지하 장터의 그림자 상인 루스는 게임의 모든 물품을 비싼 값에 팝니다.
+<h4>이벤트 · 자동 사냥 · 보스</h4>몇 분마다 경험치 2배, 드롭 2배, 황금 몬스터, 보스 각성 이벤트가 열립니다. A 키 자동 사냥은 물약·버프를 알아서 쓰고, 물약이 떨어지면 귀환합니다. B 키 보스 창에서 위치와 리젠 시간을 확인하세요. 화면 가장자리 화살표가 보스 방향을 가리킵니다.
+<h4>사냥터</h4>바람섬 해안(1~6) · 바람언덕 평원(1~7) · 붉은 개미굴(6~18) · 고블린 요새(8~16) · 흐느끼는 늪(14~21) · 황금 모래 사막(16~27) · 상아빛 마탑 1~4층(18~42) · 거인의 협곡(22~33) · 서리바람 설원(24~35) · 용의 계곡(30~38) · 화룡의 둥지(36~50) · 잊힌 지저 신전(40~52)<br>기존: 은빛여울 마을 → 바람언덕 평원(1~7) → 안개 숲(5~11) / 잿빛 황무지(9~16, 보스) → 망각의 지하묘지 1~5층(10~45, 최종 보스) · 안개 숲 깊은 곳에 수정 동굴(16~28, 보스).
+</div></div>
+
+<div id="death" class="screen hidden"><div class="box frame"><h2>사망하였습니다</h2><div class="dim" style="margin-bottom:14px">은빛여울 마을에서 다시 시작합니다.</div><button id="btn-revive">마을에서 부활</button></div></div>
+<div id="tip" class="frame hidden"></div>
+<div id="ctxmenu" class="frame hidden"></div>
+
+<script>
+// 로딩 진단: 파일 누락/스크립트 오류를 로딩 화면에 표시 (첫 오류를 지우지 않고 모두 누적)
+(function(){
+  var errs=[];
+  function esc(x){return String(x).replace(/[<>&]/g,function(c){return {'<':'&lt;','>':'&gt;','&':'&amp;'}[c];});}
+  function render(){
+    var t=document.getElementById('loadtxt'); if(!t||window.__EC_READY) return;
+    var ad=typeof ASSET_DATA!=='undefined', gj=typeof boot==='function', ver=(typeof GAME_VER!=='undefined')?GAME_VER:'없음';
+    var ok='<span style="color:#8f8">O</span>', no='<span style="color:#f66">X</span>';
+    t.innerHTML='<div style="text-align:left;font-size:13px;line-height:1.6;background:rgba(0,0,0,.6);padding:10px 14px;border:1px solid #a33">'+
+      '<b style="color:#ff8060">⚠ 게임이 시작되지 않았습니다 — 아래 화면을 캡처해서 보내 주세요</b><br>'+
+      (ad?ok:no)+' assets_data.js<br>'+(gj?ok:no)+' game.js (버전: '+esc(ver)+', 필요: 7.3)<br>'+
+      (window.__EC_BOOT?ok:no)+' 게임 시작 함수 실행<br>'+
+      '주소: '+esc(decodeURI(location.href))+'<br>'+
+      (errs.length?'<span style="color:#f99">오류: '+errs.map(esc).join('<br>오류: ')+'</span>':'오류 메시지 없음')+'</div>';
+  }
+  window.__EC_SHOW=function(m){ if(m) errs.push(m); render(); };
+  window.addEventListener('error',function(e){
+    var el=e.target;
+    if(el && el.tagName==='SCRIPT'){ errs.push('파일을 찾을 수 없음: '+decodeURI(String(el.src).split('/').pop())); return; }
+    if(el && el!==window && el.tagName) return;
+    errs.push((e.message||'')+(e.filename?' ('+String(e.filename).split('/').pop()+':'+e.lineno+')':''));
+    if(window.__EC_BOOT) render();
+  },true);
+  window.addEventListener('unhandledrejection',function(e){ errs.push(String(e.reason&&e.reason.message||e.reason)); });
+  setTimeout(function(){ if(!window.__EC_BOOT || errs.length) render(); },6000);
+})();
+</script>
+<script src="assets_data.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

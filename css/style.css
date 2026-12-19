@@ -796,24 +796,10 @@ figure.motion.mo-dark .mo-tex{color:#e5e7eb}
 .learn-panel{border-left:4px solid var(--acc);margin:10px 0}
 .grade-note{max-width:1100px;margin:10px auto 0;padding:10px 14px;border:1px solid var(--acc);border-radius:12px;background:rgba(47,111,237,.08);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 
-/* 은빛 대륙(#/rpg) */
-#rpg-wrap{position:relative;height:calc(100vh - 140px);min-height:480px;margin:-10px -6px 0;border-radius:14px;overflow:hidden;background:#0a0e14;user-select:none;-webkit-user-select:none}
-#rpg-wrap:fullscreen{height:100vh;margin:0;border-radius:0}
-#rpg{display:block;width:100%;height:100%;cursor:pointer;touch-action:none}
-#rpg-bar{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:96%}
-#rpg-bar .rk{position:relative;width:54px;height:54px;border-radius:12px;border:2px solid #8a7040;background:linear-gradient(180deg,#2a2418,#14100a);color:#fff;cursor:pointer;overflow:hidden;padding:0}
-#rpg-bar .rk.wide{width:64px}#rpg-bar .rk.on{border-color:#5aff8a;box-shadow:0 0 12px rgba(90,255,138,.5)}
-#rpg-bar .rk i{font-style:normal;font-size:22px;display:block;line-height:32px}#rpg-bar .rk small{font-size:10px;color:#d8c8a0}#rpg-bar .rk em{position:absolute;right:3px;top:1px;font-style:normal;font-size:11px;color:#ffe9a0}
-#rpg-bar .cd{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);pointer-events:none}
-#rpg-panel{display:none;position:absolute;right:14px;top:200px;width:min(440px,92%);max-height:calc(100% - 290px);overflow:auto;background:rgba(14,18,28,.95);border:2px solid #b8902e;border-radius:14px;padding:14px 16px;color:#eef2f8;box-shadow:0 14px 40px rgba(0,0,0,.6)}
-#rpg-panel h3{margin:0 0 8px;color:#ffd23f}#rpg-panel h4{margin:10px 0 4px;color:#ffe9a0}#rpg-panel .mut{color:#a8b4c8;font-size:.86rem}#rpg-panel .it{margin:6px 0;font-size:.92rem}
-#rpg-panel button{background:#2a3450;color:#fff;border:1px solid #4a5a80;border-radius:8px;padding:4px 10px;cursor:pointer;margin-left:4px}#rpg-panel button:disabled{opacity:.5}
-#rpg-panel .rx{position:absolute;right:8px;top:8px;margin:0}
-#rpg-panel .qz .qq{font-size:1.05rem;line-height:1.6}#rpg-panel .qo{display:block;width:100%;text-align:left;margin:5px 0;padding:8px 10px}#rpg-panel .qo.ok{border-color:#5aff8a;background:rgba(90,255,138,.18)}#rpg-panel .qo.no{border-color:#ff6a5a;background:rgba(255,106,90,.18)}
-#rpg-panel p.ok{color:#7dff8a}#rpg-panel p.no{color:#ff9a8a}
-#rpg-panel table.ench{width:100%;border-collapse:collapse;font-size:.75rem;text-align:center}#rpg-panel table.ench td{border:1px solid #3a4a6a;padding:3px}
-.ench-anim{margin-top:8px;padding:10px;border-radius:10px;background:radial-gradient(circle,rgba(255,210,63,.35),transparent);text-align:center;animation:enchPulse .7s ease-in-out}
-@keyframes enchPulse{0%{transform:scale(.9);opacity:.4}50%{transform:scale(1.06);opacity:1}100%{transform:scale(1)}}
-.ench-res{margin-top:8px;padding:10px;border-radius:10px;text-align:center;font-size:1.1rem}.ench-res.ok{background:rgba(255,210,63,.2);color:#ffd23f}.ench-res.no{background:rgba(160,160,160,.15);color:#ccc}
-#rpg-exit,#rpg-full{position:absolute;top:58px;left:14px;background:rgba(8,12,20,.8);color:#ffe9a0;border:1px solid #8a7040;border-radius:8px;padding:4px 10px;cursor:pointer}#rpg-full{left:auto;right:160px;top:12px}#rpg-exit{top:110px}
-.rpg-cls{text-align:left;cursor:pointer}
+/* 에델란 연대기(#/rpg) — 게임은 edelan/ 을 화면 전체 iframe 으로 */
+#ed-wrap{position:fixed;inset:0;z-index:9000;background:#000}
+#ed-frame{width:100%;height:100%;border:0;display:block}
+#ed-bar{position:absolute;top:8px;left:50%;transform:translateX(-50%);display:flex;gap:6px;align-items:center;background:rgba(14,11,8,.85);border:1px solid #8a6a32;border-radius:999px;padding:4px 6px 4px 12px;color:#ffe2a0;font-size:13px;z-index:2}
+#ed-bar b.low{color:#ff8a7a;animation:edBlink 1s infinite}@keyframes edBlink{50%{opacity:.45}}
+#ed-bar button{background:#2a2014;color:#ffe2a0;border:1px solid #8a6a32;border-radius:999px;padding:3px 10px;cursor:pointer;font:inherit}
+body.ed-on{overflow:hidden}
