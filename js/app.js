@@ -973,10 +973,11 @@
       <div class="row" style="margin:10px 0"><a class="btn" href="#/patterns/game">🎮 패턴 알아맞히기</a><span class="muted">익힘 ${Object.keys(seen).length}/${SU.patterns.length}</span></div>
       <div class="pill-row">${SU.subjects.map(x=>`<a class="pill ${x.id===subj?"on":""}" href="#/patterns?s=${x.id}">${x.name} <span class="muted">${SU.patterns.filter(p=>p.subject===x.id).length}</span></a>`).join("")}</div>
       <p class="muted">${SU.subjects.find(x=>x.id===subj).desc}</p>
-      <div class="grid wide">${list.map(x=>`<a class="card link pat ${seen[x.id]?"done":""}" href="#/patterns/${x.id}"><div class="pat-h"><span class="pat-emoji">${x.emoji}</span><div><h3>${x.name}</h3><div class="muted" style="font-size:.82rem">${x.slot}</div></div></div><div class="freq" title="10년 중 출제 학년도 수">${"●".repeat(x.freq)}${"○".repeat(10-x.freq)} <span class="muted">${x.freq}/10년</span></div><div class="chain">${x.signal.slice(0,2).map(t=>`<span class="chip sm">${md(t)}</span>`).join("")}</div>${seen[x.id]?'<div class="eyebrow" style="color:var(--ok)">✓ 익힘</div>':""}</a>`).join("")}</div>`);
+      <div class="grid wide">${list.map(x=>`<a class="card link pat ${seen[x.id]?"done":""}" href="#/patterns/${x.id}"><div class="pat-h"><span class="pat-emoji">${x.emoji}</span><div><h3>${x.name}</h3><div class="muted" style="font-size:.82rem">${x.slot}</div></div></div>${x.scope==="out"?`<span class="tag">2028 수능 범위 밖</span>`:`<span class="tag ok">🎯 2028 범위</span>`}<div class="freq" title="10년 중 출제 학년도 수">${"●".repeat(x.freq)}${"○".repeat(10-x.freq)} <span class="muted">${x.freq}/10년</span></div><div class="chain">${x.signal.slice(0,2).map(t=>`<span class="chip sm">${md(t)}</span>`).join("")}</div>${seen[x.id]?'<div class="eyebrow" style="color:var(--ok)">✓ 익힘</div>':""}</a>`).join("")}</div>`);
     }
     const x=SU.patterns.find(p=>p.id===id); if(!x) return notFound(); const subjName=SU.subjects.find(s=>s.id===x.subject).name; const ls=byLesson(x.lesson);
     render(`<div class="lhead ${GCOL(x.subject==="m1"?"h2a":x.subject==="m2"?"h2c":x.subject==="pr"?"h2p":x.subject==="ca"?"h3c":"h3g")}"><div class="crumb"><a href="#/">홈</a> › <a href="#/patterns?s=${x.subject}">수능 패턴 도감</a> › ${subjName}</div><span class="tag">${subjName}</span> <span class="tag">${x.slot}</span><h1>${x.emoji} ${x.name}</h1><p class="lead">출제: ${x.years} · <span class="freq">${"●".repeat(x.freq)}${"○".repeat(10-x.freq)}</span></p></div>
+    ${x.csat?`<div class="box ok">🎯 <b>2028 체제 기준 패턴</b>: <a href="#/csat/p/${x.csat}">수능 전략 센터 › ${esc(((D.csatPatterns||[]).find(c=>c.id===x.csat)||{}).name||x.csat)}</a> — 동형 문제 · 판서 해설 · 간격 복습이 이어집니다.</div>`:`<div class="box warn">이 패턴의 과목은 <b>2028학년도 이후 수능 범위 밖</b>입니다(심화수학 제외 확정). 내신·수리논술 대비용으로 보세요.</div>`}
     <div class="grid"><div class="card"><h3>👀 알아보는 신호</h3><ul>${x.signal.map(t=>`<li>${md(t)}</li>`).join("")}</ul></div><div class="card first-move"><h3>♟ 첫 수</h3><p>${md(x.first)}</p></div></div>
     <h2>동형 문제 <span class="muted" style="font-size:.9rem">실제 기출과 같은 구조, 다른 숫자</span></h2>
     <div class="card"><div class="qrow"><p style="font-size:1.08rem">${md(x.q)}</p>${figAny(x,"qfig")}</div>
@@ -1266,7 +1267,7 @@
     if(r==="advisor") return advisor(qs);
     if(r==="admissions") return admissions(qs);
     if(r==="lectures"&&window.LECTURE){ render(window.LECTURE.hub()); return; }
-    if(r==="study") return p[2]?lesson(p[1],p[2]):p[1]?unit(p[1]):study();
+    if(r==="study") return p[2]?lesson(p[1],p[2]):p[1]?unit(p[1]):location.replace("#/s/math"+(qs?"?"+qs:""));   // B안 4단계: 수학 입구는 #/s/math 하나
     if(r==="roadmap") return roadmap(p[1]);
     if(r==="formulas") return p[1]?formula(p[1]):formulas(qs);
     if(r==="ecosystem") return ecosystem();

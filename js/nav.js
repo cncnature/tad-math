@@ -19,8 +19,7 @@ const SECTIONS=[
   { id:"subj", icon:"📚", name:"과목", desc:"6과목 모두 과목 홈 → 단원 → 차시 같은 순서로 공부합니다.", items:[
     ["#/s/kor","📖","국어",""],["#/s/eng","🔤","영어",""],["#/s/math","🧮","수학",""],["#/s/sci","🔬","과학",""],["#/s/soc","🌏","사회",""],["#/s/his","🏛","역사 · 한국사",""],
     { group:"수학 도구" },
-    ["#/study","📘","수학 학습","소단원별 개념·공식·퀴즈"],
-    ["#/mathme","📊","수학 대시보드","수학 소단원 목표율·약점"],
+    ["#/mathme","📊","수학 학습 분석","소단원 목표율·약점·컨설팅"],
     ["#/lectures","🎓","개념 강의","판서·모션 강의 모음"],
     ["#/roadmap","🗺","개념 지도","중1~고3 개념 연결 지도"],
     ["#/formulas","📐","공식 사전","모든 공식과 유도"],
@@ -45,7 +44,7 @@ const SECTIONS=[
   { id:"csat", icon:"🎯", name:"수능", desc:"2031학년도 수능(대수·미적분Ⅰ·확률과 통계 공통)까지의 장기 트랙.", items:[
     ["#/csat","🎯","수능 전략 센터","전 영역 출제 패턴·고난도 해부·섞어 풀기"],
     ["#/hs","🚀","고교수학 선행","2022 개정 18단원 카드·수능 출제 확률"],
-    ["#/patterns","🧭","수능 패턴 도감","수학 30여 가지 구조 — 신호·첫 수"],
+    ["#/patterns","🧭","수능 패턴 도감","수학 31구조 · 10년 기출 빈도 · 알아맞히기 (전략 센터와 연결)"],
     ["#/track","🛤","선행·심화 트랙","학년을 넘는 진도 계획"],
     ["#/nonsul","🎓","대학별 수리논술","논술형 문제와 풀이"],
     ["#/olympiad","🏅","올림피아드 퀴즈","사고력 심화"]
@@ -72,7 +71,7 @@ const SECTIONS=[
 ];
 // 메뉴에 직접 나오지 않는 하위 화면 → 속한 메뉴(현재 위치 표시·검사용)
 const INTERNAL={ "":"today", go:null, setup:"today", start:"today", intro:"admin", search:null,
-  sub:"subj", subjects:"subj", practice:"subj", test:"subj",
+  sub:"subj", subjects:"subj", practice:"subj", test:"subj", study:"subj",
   mock:"naesin", paper:"naesin", print:"naesin" };
 
 const ext=h=>/^https?:/.test(h);
