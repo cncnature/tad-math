@@ -785,3 +785,11 @@ figure.motion.mo-dark .mo-tex{color:#e5e7eb}
 .hs-q .fb .ok{color:var(--ok)}.hs-q .fb .bad{color:var(--bad)}.hs-q .hs-sol{background:var(--bg);border-radius:10px;padding:10px 10px 10px 30px}
 .hs-gcard{text-align:center}.hs-gauge{width:100%;max-width:240px}
 .hs-share{margin:10px 0}.hs-sbar{display:flex;gap:3px;margin-top:4px}.hs-sbar a{color:#fff;font-size:.78rem;padding:6px 6px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:none}
+
+/* 메뉴 등록부 (js/nav.js) */
+.nav .nav-sec>summary{border-bottom:2px solid transparent}.nav .nav-sec.on>summary{color:var(--acc);border-bottom-color:var(--acc);border-radius:8px 8px 0 0}
+.nav .nav-side{margin-left:auto}.nav .nav-side .menu{left:auto;right:0}
+.more .menu .nav-hub{grid-column:1/-1;font-weight:700;color:var(--acc);border-bottom:1px solid var(--line);border-radius:8px 8px 0 0;margin-bottom:4px}
+.more .menu .nav-grp{grid-column:1/-1;font-size:.78rem;color:var(--muted);padding:8px 10px 2px;border-top:1px dashed var(--line);margin-top:4px}
+.hub-card{display:flex;flex-direction:column;gap:2px}.hub-card h3{margin:.2em 0 0;font-size:1.02rem}.hub-card p{margin:0}.hub-ico{font-size:1.7rem;line-height:1}
+@media (max-width:860px){.nav .nav-side{margin-left:0}}

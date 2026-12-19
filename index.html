@@ -26,77 +26,8 @@
 <header class="topbar">
   <a class="brand" href="#/"><em>TAD</em> 공부방 <small>중1~고3 · 전 과목</small></a>
   <button class="icon navtoggle" id="navtoggle" aria-label="메뉴">☰</button>
-  <nav class="nav" id="nav">
-    <a href="#/me">🏠 내 공부방</a>
-    <details class="more">
-      <summary>📚 과목 ▾</summary>
-      <div class="menu">
-        <a href="#/s/kor">📖 국어</a>
-        <a href="#/s/eng">🔤 영어</a>
-        <a href="#/s/math">🧮 수학</a>
-        <a href="#/s/sci">🔬 과학</a>
-        <a href="#/s/soc">🌏 사회</a>
-        <a href="#/s/his">🏛 역사 · 한국사</a>
-      </div>
-    </details>
-    <a href="#/today">📬 오늘의 5줄</a>
-    <a href="#/exam-prep">🧭 시험 대비</a>
-    <a href="#/exam-loop">🔄 시험 피드백</a>
-    <a href="#/csat">🎯 수능 전략</a>
-    <a href="#/hs">🚀 고교수학 선행</a>
-    <a href="#/rq">🔁 복습 큐</a>
-    <details class="more">
-      <summary>🧮 수학 도구 ▾</summary>
-      <div class="menu">
-        <a href="#/mathme">🏠 수학 대시보드</a>
-        <a href="#/study">📘 수학 학습</a>
-        <a href="#/hs">🚀 고교수학 선행</a>
-        <a href="#/lectures">🎓 개념 강의</a>
-        <a href="#/roadmap">🗺 개념 지도</a>
-        <a href="#/formulas">📐 공식 사전</a>
-        <a href="#/bridge">🔗 개념 연결</a>
-        <a href="#/daily">⏱ 하루 10분</a>
-        <a href="#/mix">🔀 섞어 풀기</a>
-        <a href="#/essay">✍️ 서술형·증명</a>
-        <a href="#/spot">🔍 틀린 풀이 찾기</a>
-        <a href="#/ecosystem">🌐 수학의 생태계</a>
-        <a href="#/diagnostic">🧭 진단</a>
-        <a href="#/lab">🔬 매스랩</a>
-        <a href="#/slides">🎞 슬라이드</a>
-        <a href="#/play">🎮 플레이</a>
-        <a href="#/forge">🔥 공식 유도 공방</a>
-        <a href="#/concepts">📖 개념 사전</a>
-        <a href="#/recall">🧠 공식 암기법</a>
-        <a href="#/schooltest">🏫 학교 시험 필수 문제</a>
-        <a href="#/patterns">🧭 수능 패턴 도감</a>
-        <a href="#/olympiad">🏅 올림피아드 퀴즈</a>
-        <a href="#/nonsul">🎓 대학별 수리논술</a>
-        <a href="#/exam">📝 중간·기말 전 훑기</a>
-        <a href="#/life">🌍 생활 속 수학</a>
-        <a href="#/people">👤 수학 인물</a>
-      </div>
-    </details>
-    <details class="more">
-      <summary>더보기 ▾</summary>
-      <div class="menu">
-        <a href="#/advisor">👩‍🏫 전담 AI 선생님</a>
-        <a href="#/admissions">🎓 입시 컨설팅</a>
-        <a href="#/schedule">📅 일정·스케줄</a>
-        <a href="#/textbooks">📘 교과서 고르기</a>
-        <a href="#/weekly">🏫 주간 테스트</a>
-        <a href="#/survival">🔥 서바이벌 모의고사</a>
-        <a href="#/types">🗂 유형 히트맵</a>
-        <a href="#/track">🛤 선행·심화 트랙</a>
-        <a href="#/report">📄 학부모 리포트</a>
-        <a href="#/review">🪞 주간 돌아보기</a>
-        <a href="#/clinic">🩺 오답 클리닉</a>
-        <a href="#/tokens">🎟 게임 시간 지갑</a>
-        <a href="#/notes">📒 내 오답 노트</a>
-        <a href="#/teacher">🏫 교사 대시보드</a>
-        <a href="#/about">ℹ️ 소개 · 수정 기록</a>
-        <a href="https://cncnature.github.io/onepyeong-empire/" target="_blank" rel="noopener" class="ext">🏰 일평제국</a>
-      </div>
-    </details>
+  <nav class="nav" id="nav"><!-- js/nav.js 가 화면 등록부에서 메뉴를 만든다 -->
+    <a href="#/go/today">🏠 오늘</a> <a href="#/go/subj">📚 과목</a> <a href="#/go/naesin">📝 내신</a> <a href="#/go/csat">🎯 수능</a> <a href="#/go/lab">🧪 탐구실</a> <a href="#/go/admin">⚙️ 보호자·운영</a>
   </nav>
   <div class="tools">
     <input id="q" class="search" type="search" placeholder="전 과목 검색 (예: 광합성, 관계대명사)" aria-label="검색">
@@ -282,6 +213,7 @@
 <script src="js/room.js"></script>
 <script src="js/plan-extract.js"></script>
 <script src="js/examloop.js"></script>
+<script src="js/nav.js"></script>
 <script src="js/app.js"></script>
 <script src="js/sync.js"></script>
 <script>if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.__pwaPrompt=e;document.documentElement.classList.add("can-install");});</script>

@@ -1246,6 +1246,7 @@
     const r=p[0]||"";
     if(window.CSAT&&window.CSAT.route(r,p,qs)) return;
     if(window.HSPREP&&window.HSPREP.route(r,p,qs)) return;
+    if(window.NAV&&window.NAV.route(r,p,qs)) return;
     if(window.ROOM&&window.ROOM.route(r,p,qs)) return;
     if(r==="") return home();
     if(r==="me") return me(qs);
@@ -1312,6 +1313,7 @@
   window.APP={D,main,store,render,esc,md,tag,G,quizHtml,mastery,STATUS,profile,setup,lessonsAll,byLesson,byUnit,subLesson,subScore,SUBJ,todayKey,dayDiff,nextExam,schedGet,earnTok,logQ,calStats,typeset,aiPanel,aiBind,aiCall,notFound,activeDays};
   if(window.ROOM_INIT) try{ window.ROOM_INIT(window.APP); }catch(e){ console.error("ROOM init",e); }
   if(window.CSAT_INIT) try{ window.CSAT_INIT(window.APP); }catch(e){ console.error("CSAT init",e); }
+  if(window.NAV_INIT) try{ window.NAV_INIT(window.APP); }catch(e){ console.error("NAV init",e); }
   if(window.HSPREP_INIT) try{ window.HSPREP_INIT(window.APP); }catch(e){ console.error("HSPREP init",e); }
   route();
 })();
