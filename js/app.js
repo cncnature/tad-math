@@ -220,7 +220,7 @@
     <div class="card" style="margin-top:12px"><div class="row"><label>이름(선택) <input id="me-name" value="${esc(p.name||"")}" placeholder="예: 민준" style="width:120px"></label><label>시험일(선택) <input id="me-exam" type="date" value="${p.examDate||""}"></label><label>로컬 AI 주소(선택) <input id="me-ai" value="${esc(aiCfg().url)}" placeholder="http://localhost:5100" style="width:200px"></label></div><p class="muted small">🤖 같은 PC 에서 STUDYGOD(공부의신)을 켜고 <code>studygod_tad.py</code> 를 등록하면 소단원 AI 튜터·서술형/논술 첨삭·오답 설명이 자동으로 켜집니다. 현재: <b id="ai-state">${AI_OK===true?"연결됨":AI_OK===false?"연결 안 됨":"확인 중"}</b> <a href="https://github.com/cncnature/tad-math/blob/main/integrations/studygod_tad.py" target="_blank" rel="noopener">설치 파일</a></p><p class="install-row"><button class="btn sm" id="pwa-install">📲 태블릿·폰에 앱으로 설치</button> <span class="muted small">설치하면 홈 화면 아이콘으로 열리고 오프라인에서도 동작합니다. 안드로이드 APK: <a href="https://github.com/cncnature/tad-math/releases/tag/apk-latest" target="_blank" rel="noopener">최신 APK</a></span></p><p class="muted">학기를 누르면 바로 시작됩니다. 기록은 이 브라우저(로그인하면 계정)에만 저장됩니다. <a href="#/intro">사이트 소개 · $x^2-x-6=0$ 이야기 보기</a></p></div>`);
     const pi=$("#pwa-install"); if(pi) pi.onclick=async()=>{ const e=window.__pwaPrompt; if(!e){ alert("브라우저 메뉴(⋮) → '홈 화면에 추가' 또는 '앱 설치' 를 누르세요. 이미 설치되어 있으면 이 버튼은 동작하지 않습니다."); return; } e.prompt(); await e.userChoice; window.__pwaPrompt=null; };
     const aiIn=$("#me-ai"); if(aiIn) aiIn.onchange=()=>{ store.set("ai",{url:aiIn.value.trim().replace(/\/$/,"")||"http://localhost:5100"}); AI_OK=null; aiPing(true).then(ok=>{ const el=$("#ai-state"); if(el) el.textContent=ok?"연결됨":"연결 안 됨"; }); };
-    main.querySelectorAll(".gsel").forEach(b=>b.onclick=()=>{ const np={...p,grade:b.dataset.g,name:$("#me-name").value.trim(),examDate:$("#me-exam").value,since:p.since||Date.now()}; store.set("me",np); const back=/^#\/(?!$|me\b|setup\b|start\b)./.test(location.hash)?location.hash:"#/me"; /* 처음 방문 때 누른 과목·페이지로 돌아간다 */ if(location.hash===back) route(); else location.hash=back; });
+    main.querySelectorAll(".gsel").forEach(b=>b.onclick=()=>{ const np={...p,grade:b.dataset.g,gradeSince:p.grade===b.dataset.g&&p.gradeSince?p.gradeSince:todayKey(),name:$("#me-name").value.trim(),examDate:$("#me-exam").value,since:p.since||Date.now()}; store.set("me",np); const back=/^#\/(?!$|me\b|setup\b|start\b)./.test(location.hash)?location.hash:"#/me"; /* 처음 방문 때 누른 과목·페이지로 돌아간다 */ if(location.hash===back) route(); else location.hash=back; });
   }
   function me(qs){
     const p=profile(); if(!p) return setup();
@@ -1241,6 +1241,21 @@
     <h3>이미지 출처</h3><p>아이콘·일러스트는 <a href="https://openmoji.org" target="_blank" rel="noopener">OpenMoji</a> (CC BY-SA 4.0) 를 사용했습니다. 원본 파일과 라이선스는 <code>assets/openmoji/</code> 에 있습니다. 수학 인물의 초상은 퍼블릭 도메인 이미지를 <code>scripts/fetch-portraits.md</code> 의 안내대로 추가할 수 있습니다.</p><h3>검증</h3><p>모든 문항의 정답·풀이는 작성 후 재검산했고, 위젯의 기하(원주각 = 중심각의 절반, 무게중심 2:1, 합차 공식의 넓이 보존, 상대도수의 수렴 등)는 수치 판독값으로 확인됩니다. 오류를 발견하면 GitHub 이슈로 알려 주세요.</p><h3>기여</h3><p>오류 제보와 문항·위젯 추가는 GitHub 이슈/PR 로 환영합니다. README 의 "콘텐츠 추가 방법" 을 참고하세요.</p></div>`); }
   function notFound(){ render(`<h1>페이지를 찾을 수 없습니다</h1><a href="#/">홈으로</a>`); }
 
+  // ---------- 학년 자동 전환 (B안 6단계, 2026-12-19) ----------
+  // 서버 브리핑(scripts/auto-update.js)과 같은 날짜 규칙: 3/1·9/1 에 다음 학기 키로. 고2부터는 학교마다 과목 순서가 달라 자동 전환하지 않고 안내만 한다.
+  // gradeSince 가 없으면(예전 프로필) 오늘을 기록만 하고 바꾸지 않는다. 바뀌면 안내 띠에 '되돌리기'를 둔다.
+  const GNEXT={m11:["m12","09-01"],m12:["m21","03-01"],m21:["g22","09-01"],g22:["g31","03-01"],g31:["g32","09-01"],g32:["h11","03-01"],h11:["h12","09-01"],h12:["h2a","03-01"]};
+  function autoGrade(){ const p=store.get("me",null); if(!p||!p.grade) return; const today=todayKey();
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(p.gradeSince||"")){ store.set("me",{...p,gradeSince:today}); return; }
+    let g=p.grade, since=p.gradeSince; const from=g; let moved=false;
+    for(let k=0;k<12&&GNEXT[g];k++){ const [ng,when]=GNEXT[g]; let y=+since.slice(0,4); let next=`${y}-${when}`; if(next<=since) next=`${y+1}-${when}`; if(today<next) break; g=ng; since=next; moved=true; }
+    if(moved){ store.set("me",{...p,grade:g,gradeSince:since,gradeLog:[...(p.gradeLog||[]),{from,to:g,date:since}].slice(-10)}); store.set("gradeNote",{from,to:g,date:since,hi:g==="h2a"}); } }
+  function gradeBanner(){ const n=store.get("gradeNote",null); const old=document.getElementById("grade-note"); if(old) old.remove(); if(!n) return;
+    const el=document.createElement("div"); el.id="grade-note"; el.className="grade-note";
+    el.innerHTML=`📅 <b>학년이 바뀌었습니다</b> — ${esc(G[n.from]||n.from)} → <b>${esc(G[n.to]||n.to)}</b> (${esc(n.date)}). 홈·과목·브리핑이 새 학기 단원으로 바뀝니다.${n.hi?" 고2 수학 과목 순서는 학교마다 다르니 내 공부방에서 맞게 고르세요.":""} <button class="btn sm" data-a="ok">확인</button> <button class="btn sm ghost" data-a="undo">되돌리기</button> <a class="btn sm ghost" href="#/setup">학년 고르기</a>`;
+    el.addEventListener("click",e=>{ const a=e.target.dataset&&e.target.dataset.a; if(!a) return; if(a==="undo"){ const p=store.get("me",{}); store.set("me",{...p,grade:n.from,gradeSince:todayKey()}); } store.set("gradeNote",null); el.remove(); if(a==="undo") route(); });
+    const hd=document.querySelector("header.topbar"); if(hd) hd.after(el); else document.body.prepend(el); }
+
   // ---------- 라우터 ----------
   function route(){
     const h=location.hash.replace(/^#\/?/,""); const [path,qs]=h.split("?"); const p=path.split("/").filter(Boolean);
@@ -1318,6 +1333,7 @@
   if(window.CSAT_INIT) try{ window.CSAT_INIT(window.APP); }catch(e){ console.error("CSAT init",e); }
   if(window.NAV_INIT) try{ window.NAV_INIT(window.APP); }catch(e){ console.error("NAV init",e); }
   if(window.HSPREP_INIT) try{ window.HSPREP_INIT(window.APP); }catch(e){ console.error("HSPREP init",e); }
+  autoGrade(); gradeBanner();
   route();
   if(window.PACKS) window.PACKS.prefetch();
 })();
