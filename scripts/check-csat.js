@@ -3,7 +3,9 @@
 const vm=require("vm"),fs=require("fs"),path=require("path");const root=path.join(__dirname,"..");
 const w={DATA:{}};const ctx=vm.createContext({window:w});
 const run=f=>vm.runInContext(fs.readFileSync(path.join(root,f),"utf8"),ctx,{filename:f});
-const html=fs.readFileSync(path.join(root,"index.html"),"utf8");
+// 수능·강의 데이터는 지연 로딩 묶음(js/packs.js PACK_FILES)에 있으므로 index.html 태그와 묶음 목록을 함께 본다
+const PF=(()=>{ const w2={}; vm.runInContext(fs.readFileSync(path.join(root,"js/packs.js"),"utf8"),vm.createContext({window:w2,document:{},navigator:{}})); return w2.PACKS.PACK_FILES; })();
+const html=fs.readFileSync(path.join(root,"index.html"),"utf8")+Object.values(PF).flat().map(f=>`<script src="${f}"></script>\n`).join("");
 const files=[...html.matchAll(/<script src="(data\/csat\/[^"]+\.js)"><\/script>/g)].map(m=>m[1]);
 files.forEach(run);
 const C=w.DATA.csat,P=w.DATA.csatPatterns||[],T=w.DATA.csatTree||{};const err=[];

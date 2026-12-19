@@ -1245,6 +1245,8 @@
   function route(){
     const h=location.hash.replace(/^#\/?/,""); const [path,qs]=h.split("?"); const p=path.split("/").filter(Boolean);
     const r=p[0]||"";
+    // B안 5단계: 이 화면에 필요한 묶음(수능·시각 자료·강의)이 아직이면 먼저 불러온 뒤 다시 그린다
+    if(window.PACKS&&!window.PACKS.ready(r,p)){ const want=location.hash; main.innerHTML=`<div class="box" style="margin:30px 0">⏳ 불러오는 중…</div>`; window.PACKS.load(r,p).then(()=>{ if(location.hash===want) route(); }).catch(e=>{ main.innerHTML=`<div class="box warn">자료를 불러오지 못했습니다. 인터넷 연결을 확인하고 <a href="javascript:location.reload()">새로고침</a>하세요.<br><span class="muted small">${esc(e.message)}</span></div>`; }); return; }
     if(window.CSAT&&window.CSAT.route(r,p,qs)) return;
     if(window.HSPREP&&window.HSPREP.route(r,p,qs)) return;
     if(window.NAV&&window.NAV.route(r,p,qs)) return;
@@ -1317,4 +1319,5 @@
   if(window.NAV_INIT) try{ window.NAV_INIT(window.APP); }catch(e){ console.error("NAV init",e); }
   if(window.HSPREP_INIT) try{ window.HSPREP_INIT(window.APP); }catch(e){ console.error("HSPREP init",e); }
   route();
+  if(window.PACKS) window.PACKS.prefetch();
 })();

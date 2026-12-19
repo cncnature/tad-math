@@ -21,6 +21,11 @@
     D.hiddenLessons=hiddenLessons;
     return D;
   }
-  const api={apply};
+  // 지연 로딩(js/packs.js)으로 시각 자료 묶음이 나중에 들어왔을 때: 새 visualsAdd 만 합쳐 차시에 붙인다(여러 번 불러도 중복 없음).
+  function attachVisuals(D,extra){ const V={}; (D.visualsAdd||[]).forEach(obj=>{ Object.entries(obj).forEach(([id,list])=>{ (V[id]=V[id]||[]).push(...list); }); }); D.visualsAdd=[]; if(!Object.keys(V).length) return D;
+    D.visuals=D.visuals||{}; Object.entries(V).forEach(([id,list])=>{ (D.visuals[id]=D.visuals[id]||[]).push(...list); });
+    const attach=l=>{ if(V[l.id]) l.visuals=[...(l.visuals||[]),...V[l.id]]; };
+    if(D.curriculum) D.curriculum.units.forEach(u=>u.lessons.forEach(attach)); Object.values(D.subjects||{}).forEach(s=>s.units.forEach(u=>u.lessons.forEach(attach))); (extra||[]).forEach(list=>(list||[]).forEach(attach)); return D; }  // extra: app.js lessonsAll 처럼 차시를 복사해 둔 목록
+  const api={apply,attachVisuals};
   if(typeof module!=="undefined"&&module.exports) module.exports=api; else root.MERGE=api;
 })(typeof window!=="undefined"?window:globalThis);

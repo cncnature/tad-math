@@ -10,15 +10,19 @@ let esb=null; try{ esb=require("esbuild"); }catch(e){ console.warn("esbuild 없�
 const htmlP=path.join(out,"index.html"); let html=fs.readFileSync(htmlP,"utf8");
 const re=/<script src="((?:data|js)\/[^"]+\.js)"><\/script>\n?/g; const files=[...html.matchAll(re)].map(m=>m[1]);
 if(files.length<10){ console.error("묶을 스크립트가 너무 적습니다:",files.length); process.exit(1); }
-let raw=0; const parts=files.map(f=>{ let code=fs.readFileSync(path.join(out,f),"utf8"); raw+=Buffer.byteLength(code);
+let raw=0; const pack=list=>list.map(f=>{ let code=fs.readFileSync(path.join(out,f),"utf8"); raw+=Buffer.byteLength(code);
   if(esb){ try{ code=esb.transformSync(code,{minify:true,target:"es2020",charset:"utf8",legalComments:"none",loader:"js",sourcefile:f}).code; }catch(e){ console.error("압축 실패 "+f+"\n"+e.message); process.exit(1); } }
-  return `/* ${f} */\n${code}\n;`; });
+  return `/* ${f} */\n${code}\n;`; }).join("\n");
+const parts=[pack(files)];
 const bundle=parts.join("\n"); const hash=crypto.createHash("sha256").update(bundle).digest("hex").slice(0,10);
 const rel=`assets/build/app.${hash}.js`; fs.mkdirSync(path.join(out,"assets/build"),{recursive:true});
-for(const f of fs.readdirSync(path.join(out,"assets/build"))) if(/^app\.[0-9a-f]+\.js$/.test(f)) fs.rmSync(path.join(out,"assets/build",f));
+for(const f of fs.readdirSync(path.join(out,"assets/build"))) if(/^(app|pack-[a-z]+)\.[0-9a-f]+\.js$/.test(f)) fs.rmSync(path.join(out,"assets/build",f));
+// B안 5단계: 지연 로딩 묶음(js/packs.js PACK_FILES) — 묶음마다 해시 이름 파일 1개, 위치는 window.PACK_BUILT 로 알려 준다
+const vm=require("vm"); const PW={}; vm.runInContext(fs.readFileSync(path.join(out,"js/packs.js"),"utf8"),vm.createContext({window:PW,document:{},navigator:{}}));
+const built={}; let packBytes=0; Object.entries(PW.PACKS.PACK_FILES).forEach(([name,list])=>{ const code=pack(list); const h=crypto.createHash("sha256").update(code).digest("hex").slice(0,10); const r=`assets/build/pack-${name}.${h}.js`; fs.writeFileSync(path.join(out,r),code); built[name]=r; packBytes+=Buffer.byteLength(code); });
 fs.writeFileSync(path.join(out,rel),bundle);
-let first=true; html=html.replace(re,()=>{ if(first){ first=false; return `<script src="${rel}"></script>\n`; } return ""; });
+let first=true; html=html.replace(re,()=>{ if(first){ first=false; return `<script>window.PACK_BUILT=${JSON.stringify(built)};</script>\n<script src="${rel}"></script>\n`; } return ""; });
 html=html.replace(/<html([^>]*)>/,`<html$1 data-build="${hash}">`);
 fs.writeFileSync(htmlP,html);
 const swP=path.join(out,"sw.js"); if(fs.existsSync(swP)) fs.writeFileSync(swP,fs.readFileSync(swP,"utf8").replace(/const CACHE="[^"]*"/,`const CACHE="tad-${hash}"`));  // 배포마다 캐시 이름이 바뀌어 옛 묶음이 정리된다
-console.log(`build: ${files.length}개 → ${rel}  ${(raw/1e6).toFixed(2)}MB → ${(Buffer.byteLength(bundle)/1e6).toFixed(2)}MB${esb?" (압축)":""}`);
+console.log(`build: 공통 ${files.length}개 → ${rel} · 지연 묶음 ${Object.keys(built).join("·")} ${(packBytes/1e6).toFixed(2)}MB · 원본 ${(raw/1e6).toFixed(2)}MB → ${(Buffer.byteLength(bundle)/1e6).toFixed(2)}MB${esb?" (압축)":""}`);
