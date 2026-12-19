@@ -18,7 +18,7 @@ const bundle=parts.join("\n"); const hash=crypto.createHash("sha256").update(bun
 const rel=`assets/build/app.${hash}.js`; fs.mkdirSync(path.join(out,"assets/build"),{recursive:true});
 for(const f of fs.readdirSync(path.join(out,"assets/build"))) if(/^(app|pack-[a-z]+)\.[0-9a-f]+\.js$/.test(f)) fs.rmSync(path.join(out,"assets/build",f));
 // B안 5단계: 지연 로딩 묶음(js/packs.js PACK_FILES) — 묶음마다 해시 이름 파일 1개, 위치는 window.PACK_BUILT 로 알려 준다
-const vm=require("vm"); const PW={}; vm.runInContext(fs.readFileSync(path.join(out,"js/packs.js"),"utf8"),vm.createContext({window:PW,document:{},navigator:{}}));
+const vm=require("vm"); const PW={}; const pctx=vm.createContext({window:PW,document:{},navigator:{}}); vm.runInContext(fs.readFileSync(path.join(out,"data/subject-index.js"),"utf8"),pctx); vm.runInContext(fs.readFileSync(path.join(out,"js/packs.js"),"utf8"),pctx);
 const built={}; let packBytes=0; Object.entries(PW.PACKS.PACK_FILES).forEach(([name,list])=>{ const code=pack(list); const h=crypto.createHash("sha256").update(code).digest("hex").slice(0,10); const r=`assets/build/pack-${name}.${h}.js`; fs.writeFileSync(path.join(out,r),code); built[name]=r; packBytes+=Buffer.byteLength(code); });
 fs.writeFileSync(path.join(out,rel),bundle);
 let first=true; html=html.replace(re,()=>{ if(first){ first=false; return `<script>window.PACK_BUILT=${JSON.stringify(built)};</script>\n<script src="${rel}"></script>\n`; } return ""; });

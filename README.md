@@ -77,6 +77,8 @@ python3 -m http.server 8000   # 또는 npx serve
 
 ## 콘텐츠 추가 방법 (코드 수정 없이)
 
+> 새 데이터 파일의 등록 위치는 [docs/LOADING.md](docs/LOADING.md) 를 따른다. 과목 본문·문제 파일은 등록이 필요 없고 `node scripts/build-index.js` 만 실행하면 된다(배포 때 자동).
+
 모든 내용은 `data/` 폴더의 JS 파일에 있습니다. 파일을 열어 항목을 하나 더 붙이면 사이트 전체(목록·검색·지도·생태계)에 자동 반영됩니다.
 
 | 파일 | 추가할 것 | 핵심 필드 |

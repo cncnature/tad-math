@@ -1,6 +1,6 @@
 # 모션 풀이 형식 (motion 필드)
 
-모션은 영역별 파일 `data/csat/motion-<영역>.js` 에 `(window.DATA.csatMotion = window.DATA.csatMotion || {})["<패턴 또는 고난도 id>"] = { ... };` 형식으로 등록한다(index.html 에 실림). 이렇게 등록하면 수능 전략 패턴이나 고난도 해부의 해당 페이지에 '🎬 모션으로 이해하기'가 나타난다. 그리는 쪽은 js/motion.js 다. 무대는 640×360 SVG이고, 단계(steps)마다 요소가 그려지거나 나타나고 강조된다. 화면 아래에는 그 단계의 설명이 함께 나온다.
+모션은 영역별 파일 `data/csat/motion-<영역>.js` 에 `(window.DATA.csatMotion = window.DATA.csatMotion || {})["<패턴 또는 고난도 id>"] = { ... };` 형식으로 등록한다(js/packs.js 의 motion 묶음에 등록 — docs/LOADING.md). 이렇게 등록하면 수능 전략 패턴이나 고난도 해부의 해당 페이지에 '🎬 모션으로 이해하기'가 나타난다. 그리는 쪽은 js/motion.js 다. 무대는 640×360 SVG이고, 단계(steps)마다 요소가 그려지거나 나타나고 강조된다. 화면 아래에는 그 단계의 설명이 함께 나온다.
 
 ## 차시 단계별 풀이 판서 (data/lesson-motion)
 

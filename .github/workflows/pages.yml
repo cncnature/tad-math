@@ -21,6 +21,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: 데이터 무결성 검사 (실패하면 배포하지 않음)
         run: |
+          node scripts/build-index.js   # 과목 요약 색인을 원본에서 다시 만든다(새 과목 파일이 추가돼도 자동 반영)
           node scripts/check.js
           node scripts/send-telegram.js --dry > /dev/null
           node scripts/send-kakao.js --dry > /dev/null
