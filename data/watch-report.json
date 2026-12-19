@@ -1,5 +1,5 @@
 {
- "date": "2026-12-18",
+ "date": "2026-12-19",
  "sources": [
   {
    "id": "kice-suneung",
@@ -11,8 +11,9 @@
   {
    "id": "moe-press",
    "name": "교육부 보도자료",
-   "ok": false,
-   "error": "fetch failed"
+   "ok": true,
+   "found": 14,
+   "fresh": 0
   },
   {
    "id": "adiga",
