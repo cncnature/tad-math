@@ -24,7 +24,7 @@ window.DATA.dailyConfig = {
  ],
  "exams": [
   {
-   "name": "3월 전국연합학력평가(고1)",
+   "name": "3월 전국연합학력평가(고1 문제 연습)",
    "date": "2027-03-24",
    "type": "mock",
    "subjects": [
