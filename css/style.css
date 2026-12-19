@@ -803,3 +803,4 @@ figure.motion.mo-dark .mo-tex{color:#e5e7eb}
 #ed-bar b.low{color:#ff8a7a;animation:edBlink 1s infinite}@keyframes edBlink{50%{opacity:.45}}
 #ed-bar button{background:#2a2014;color:#ffe2a0;border:1px solid #8a6a32;border-radius:999px;padding:3px 10px;cursor:pointer;font:inherit}
 body.ed-on{overflow:hidden}
+@media (max-width:950px),(max-height:540px){#ed-bar{top:2px;font-size:11px;padding:2px 4px 2px 8px;left:auto;right:4px;transform:none}#ed-bar button{padding:1px 7px;font-size:11px}#ed-exit{font-size:0!important}#ed-exit::before{content:"✕ 나가기";font-size:11px}}

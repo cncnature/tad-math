@@ -1917,9 +1917,11 @@ function R_init() {
   window.addEventListener('resize', R_resize); R_resize();
 }
 function R_resize() {
-  ZOOM = window.innerWidth >= 1500 ? 1.3 : window.innerWidth >= 1100 ? 1.15 : 1;
+  // 공개판: 핸드폰(작은 화면)은 HUD 를 104px 로 줄이고(edelan/mobile.js), 화면을 조금 축소해 더 넓게 보이게 한다
+  const small = window.innerWidth <= 950 || window.innerHeight <= 540;
+  ZOOM = small ? Math.max(0.62, Math.min(1, window.innerHeight / 560)) : window.innerWidth >= 1500 ? 1.3 : window.innerWidth >= 1100 ? 1.15 : 1;
   W = cv.width = Math.round(window.innerWidth / ZOOM); H = cv.height = Math.round(window.innerHeight / ZOOM);
-  cv.style.width = window.innerWidth + 'px'; cv.style.height = window.innerHeight + 'px'; HUD_H = 168 / ZOOM;
+  cv.style.width = window.innerWidth + 'px'; cv.style.height = window.innerHeight + 'px'; HUD_H = (small ? 104 : 168) / ZOOM;
   light.c.width = Math.ceil(W / 3); light.c.height = Math.ceil(H / 3);
   ctx.imageSmoothingEnabled = true;
 }

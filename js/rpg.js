@@ -27,7 +27,7 @@ window.RPG_INIT=function(A){
         ${t.bal<10&&!freeOk&&timeLeft<=0?'<p class="mut">지갑이 비었어요. 퀴즈·복습으로 게임 시간을 모아 오세요.</p>':''}</div>
       <div class="row" style="margin:12px 0;gap:8px;flex-wrap:wrap"><button class="btn" id="rpg-go" ${timeLeft>0?'':'disabled'}>⚔️ ${hasSave()?'이어서 모험하기':'모험 시작'}</button><a class="btn ghost" href="#/tokens">🎟 게임 시간 모으기</a></div>
       <div class="card"><h3>조작</h3><p class="mut">왼쪽 클릭: 이동·공격·줍기·대화 (누르고 있으면 계속 이동) · F5~F12 / 1~8 단축키 · I 인벤 · C 캐릭터 · S 마법 · Q 의뢰 · T 텔레포트 · B 보스 · A 자동 사냥 · M 지도 · Esc 창 닫기</p>
-        <p class="mut">처음 열 때 그림·소리(약 100MB)를 내려받아 1~2분 걸릴 수 있어요. 컴퓨터(가로 화면)에 맞춰 만든 게임입니다.</p>
+        <p class="mut">📱 핸드폰: 가로로 돌려서 하세요. 화면 누르기 = 이동·공격, 누른 채 끌기 = 계속 이동, 아이템 누르기 = 메뉴, 마법·아이템을 누른 뒤 아래 단축칸을 누르면 등록. 처음 열 때 그림·소리(약 100MB)를 내려받아 1~2분 걸릴 수 있어요(와이파이 권장).</p>
         <p class="mut">그래픽·음악: Flare: Empyrean Campaign 외 OpenGameArt 작가들 (CC-BY-SA 3.0 / CC-BY 3.0 / CC0) · <a href="edelan/CREDITS.txt" target="_blank" rel="noopener">크레딧</a></p></div>`);
     document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ const n=+b.dataset.m; if(spend(n)){ timeLeft+=n*60; store.set('rpgTime',timeLeft); lobby(); } });
     const fb=document.querySelector('[data-free]'); if(fb) fb.onclick=()=>{ store.set('rpgMeta',Object.assign(meta(),{freeDay:today()})); timeLeft+=FREE_MIN*60; store.set('rpgTime',timeLeft); lobby(); };
@@ -40,7 +40,9 @@ window.RPG_INIT=function(A){
     document.body.appendChild(wrap); document.body.classList.add('ed-on');
     const fr=$('#ed-frame'); fr.onload=()=>{ try{ fr.contentWindow.focus(); }catch(e){} };
     $('#ed-exit').onclick=()=>{ close(); location.hash='#/rpg'; lobby(); };
-    $('#ed-full').onclick=()=>{ const el=wrap; if(document.fullscreenElement) document.exitFullscreen(); else if(el.requestFullscreen) el.requestFullscreen().catch(()=>{}); };
+    $('#ed-full').onclick=()=>{ const el=wrap; if(document.fullscreenElement) document.exitFullscreen(); else if(el.requestFullscreen) el.requestFullscreen().then(()=>{ try{ screen.orientation.lock('landscape').catch(()=>{}); }catch(e){} }).catch(()=>{}); };
+    // 핸드폰: '모험 시작'을 누른 순간 전체 화면 + 가로 고정(브라우저가 허용하는 경우. 아이폰 사파리는 전체 화면 대신 가로로 돌리라는 안내만)
+    if(matchMedia('(pointer:coarse)').matches){ try{ const q=wrap.requestFullscreen?wrap.requestFullscreen():null; if(q&&q.then) q.then(()=>{ try{ screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{}); }catch(e){} }).catch(()=>{}); }catch(e){} }
     tick(); timer=setInterval(tick,1000); }
 
   function tick(){ if(!wrap) return; if(!document.hidden){ timeLeft=Math.max(0,timeLeft-1); if(timeLeft%5===0) store.set('rpgTime',timeLeft); }
