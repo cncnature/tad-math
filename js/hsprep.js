@@ -12,7 +12,7 @@ window.HSPREP_INIT=function(A){
   const H=D.hsPrep; if(!H) return;
   const U=H.units, C=Object.fromEntries(H.courses.map(c=>[c.id,c])), byId=Object.fromEntries(U.map(u=>[u.id,u]));
   const M=s=>md(String(s==null?"":s));
-  const DAY=864e5, GAPS=[1,3,7];
+  const DAY=864e5, GAPS=(window.LEARN&&window.LEARN.GAPS)||[1,3,7,14,30];
 
   // ---------- 기록 ----------
   const get=()=>store.get("hsprep",{p:{},c:{}}); const put=v=>store.set("hsprep",v);

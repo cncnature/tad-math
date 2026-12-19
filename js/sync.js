@@ -37,7 +37,7 @@
       const code=localStorage.getItem("imm:class"); if(code){ const c=JSON.parse(code); if(c) await db.ref(`classes/${String(c).replace(/[.#$\[\]\/]/g,"_")}/${user.uid}`).set(summary()); } }catch(e){ status="저장 실패"; renderBtn(); console.warn(e); } }
   async function pull(){ if(!user) return; try{ const snap=await db.ref(`users/${user.uid}/data`).get(); const d=snap.val();
       if(d){ // 원격 기록을 이 기기에 적용 (원격 우선)
-        Object.keys(d).forEach(k=>{ if(k!=="_updated") localStorage.setItem("imm:"+k, d[k]); });
+        Object.keys(d).forEach(k=>{ if(k!=="_updated") localStorage.setItem("imm:"+k, d[k]); }); if(window.LEARN) window.LEARN._reload();
         status="불러옴"; renderBtn(); window.dispatchEvent(new HashChangeEvent("hashchange"));
       } else { await push(); } }catch(e){ status="불러오기 실패"; renderBtn(); console.warn(e); } }
 

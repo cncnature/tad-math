@@ -793,3 +793,4 @@ figure.motion.mo-dark .mo-tex{color:#e5e7eb}
 .more .menu .nav-grp{grid-column:1/-1;font-size:.78rem;color:var(--muted);padding:8px 10px 2px;border-top:1px dashed var(--line);margin-top:4px}
 .hub-card{display:flex;flex-direction:column;gap:2px}.hub-card h3{margin:.2em 0 0;font-size:1.02rem}.hub-card p{margin:0}.hub-ico{font-size:1.7rem;line-height:1}
 @media (max-width:860px){.nav .nav-side{margin-left:0}}
+.learn-panel{border-left:4px solid var(--acc);margin:10px 0}

@@ -24,8 +24,8 @@
 
   // ---------- 저장소 (브라우저 로컬) ----------
   const store = {
-    get(k,d){ try{ return JSON.parse(localStorage.getItem("imm:"+k)) ?? d; }catch(e){ return d; } },
-    set(k,v){ try{ localStorage.setItem("imm:"+k, JSON.stringify(v)); if(k!=="theme"&&window.SYNC) window.SYNC.onChange(); }catch(e){} }
+    get(k,d){ if(window.LEARN&&window.LEARN.owns(k)) return window.LEARN.legacyGet(k,d); try{ return JSON.parse(localStorage.getItem("imm:"+k)) ?? d; }catch(e){ return d; } },
+    set(k,v){ if(window.LEARN&&window.LEARN.owns(k)) return window.LEARN.legacySet(k,v); try{ localStorage.setItem("imm:"+k, JSON.stringify(v)); if(k!=="theme"&&window.SYNC) window.SYNC.onChange(); }catch(e){} }
   };
 
   // ---------- 유틸 ----------
