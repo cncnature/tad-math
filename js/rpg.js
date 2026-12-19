@@ -12,14 +12,16 @@ window.RPG_INIT=function(A){
   let timeLeft=0, timer=null, wrap=null;
   const tok=()=>store.get('tok',{bal:0,earned:0,spent:0,day:{},log:[]});
   function spend(min){ const t=tok(); if(t.bal<min) return false; t.bal-=min; t.spent=(t.spent||0)+min; t.log=t.log||[]; t.log.unshift({m:-min,w:'에델란 연대기',t:Date.now()}); t.log=t.log.slice(0,100); store.set('tok',t); return true; }
-  const meta=()=>store.get('rpgMeta',{freeDay:''});
+  const meta=()=>store.get('rpgMeta',{freeDay:'',firstBonus:0});
   const fmt=s=>`${Math.floor(s/60)}분 ${String(Math.floor(s%60)).padStart(2,'0')}초`;
   const hasSave=()=>{ try{ return !!localStorage.getItem('edelan_chronicle_save_v2'); }catch(e){ return false; } };
 
+  const FIRST_MIN=60;   // 첫 입장 보너스(한 번만)
   function lobby(){ close(true); const t=tok(), m=meta(); timeLeft=store.get('rpgTime',0); const freeOk=m.freeDay!==today();
+    let firstMsg=''; if(!m.firstBonus){ m.firstBonus=Date.now(); store.set('rpgMeta',m); timeLeft+=FIRST_MIN*60; store.set('rpgTime',timeLeft); firstMsg=`<p style="color:#2a8a3a;font-weight:700">🎁 첫 모험 보너스 ${FIRST_MIN}분이 들어왔어요!</p>`; }
     render(`<div class="lhead"><div class="eyebrow">탐구실 · 쿼터뷰 RPG</div><h1>⚔️ 에델란 연대기</h1>
       <p class="lead">기사·요정·마법사·다크엘프로 에델란 대륙을 모험하는 쿼터뷰 RPG. 공부로 번 🎟 게임 시간만큼 플레이합니다.</p></div>
-      <div class="card"><h3>⏱ 플레이 시간</h3><p>남은 시간 <b>${fmt(timeLeft)}</b> · 지갑 <b>${t.bal}분</b></p>
+      <div class="card"><h3>⏱ 플레이 시간</h3>${firstMsg}<p>남은 시간 <b>${fmt(timeLeft)}</b> · 지갑 <b>${t.bal}분</b></p>
         <div class="row" style="gap:6px;flex-wrap:wrap">${freeOk?`<button class="btn sm" data-free>🎁 오늘의 무료 ${FREE_MIN}분 받기</button>`:''}
         ${[10,20,30].filter(n=>n<=t.bal).map(n=>`<button class="btn sm ghost" data-m="${n}">지갑에서 ${n}분 꺼내기</button>`).join("")}</div>
         ${t.bal<10&&!freeOk&&timeLeft<=0?'<p class="mut">지갑이 비었어요. 퀴즈·복습으로 게임 시간을 모아 오세요.</p>':''}</div>
