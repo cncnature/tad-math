@@ -974,14 +974,17 @@ function loadImage(path) {
     const done = ok => { if (fin) return; fin = true; IMG[path] = ok ? im : null; if (!ok) { LOAD_FAIL.push(path); console.warn('이미지 로드 실패', path); } res(ok ? im : null); };
     im.onload = () => done(true);
     im.onerror = () => done(false);
-    setTimeout(() => done(im.complete && im.naturalWidth > 0), 15000); // 응답 없는 파일 때문에 멈추지 않도록
+    setTimeout(() => done(im.complete && im.naturalWidth > 0), 180000); // 공개판: 느린 인터넷에서도 기다린다(3분)
     im.src = path;
   });
 }
 const LOAD_FAIL = [];
 async function loadAll(paths, onProgress) {
-  let done = 0; const uniq = [...new Set(paths.filter(Boolean))];
-  await Promise.all(uniq.map(p => loadImage(p).then(() => { done++; try { onProgress && onProgress(done, uniq.length); } catch (e) { } })));
+  // 공개판: 한꺼번에 183개를 받으면 느린 인터넷에서 모두 늦어진다 → 6개씩 차례로 받고, 실패한 파일은 2번 더 시도
+  let done = 0; const uniq = [...new Set(paths.filter(Boolean))]; let i = 0;
+  const one = async p => { for (let k = 0; k < 3; k++) { if (k) { delete IMG[p]; const at = LOAD_FAIL.indexOf(p); if (at >= 0) LOAD_FAIL.splice(at, 1); await new Promise(r => setTimeout(r, 800 * k)); } const im = await loadImage(p); if (im) break; } done++; try { onProgress && onProgress(done, uniq.length); } catch (e) { } };
+  const worker = async () => { while (i < uniq.length) await one(uniq[i++]); };
+  await Promise.all(Array.from({ length: 6 }, worker));
   return { total: uniq.length, fail: LOAD_FAIL.length };
 }
 // 필터를 미리 적용한 아틀라스 사본 (프레임마다 filter 쓰지 않도록)
@@ -2908,9 +2911,9 @@ async function bootInner() {
   for (const k in ASSET_DATA.fx) paths.push(ASSET_DATA.fx[k].img);
   for (const k in ASSET_DATA.tiles) paths.push(ASSET_DATA.tiles[k].img);
   paths.push(ASSET_DATA.lootImg, 'assets/ui/icons.webp');
-  $('#loadtxt').textContent = `리소스 불러오는 중... 0/${paths.length}`;
-  const lr = await loadAll(paths, (d, n) => { $('#loadbar').style.width = (100 * d / n) + '%'; $('#loadtxt').textContent = `리소스 불러오는 중... ${d}/${n}`; });
-  if (lr.fail >= lr.total * 0.5) throw new Error(`그림 파일 ${lr.fail}/${lr.total}개를 읽지 못했습니다 (assets 폴더 없음). 압축을 푼 EdelanChronicle 폴더 안의 Play.bat 로 실행하세요`);
+  $('#loadtxt').textContent = `리소스 불러오는 중... 0/${paths.length}`; const t0 = Date.now();
+  const lr = await loadAll(paths, (d, n) => { $('#loadbar').style.width = (100 * d / n) + '%'; const sec = Math.round((Date.now() - t0) / 1000); $('#loadtxt').textContent = `리소스 불러오는 중... ${d}/${n}` + (sec > 20 ? ` · 처음 한 번만 오래 걸려요(${sec}초)` : ''); });
+  if (lr.fail >= lr.total * 0.5) throw new Error(`그림 파일 ${lr.fail}/${lr.total}개를 받지 못했습니다. 인터넷 연결을 확인하고 새로고침(F5) 해 주세요`);
   if (lr.fail) console.warn('일부 그림 로드 실패', LOAD_FAIL);
   G.maps = buildWorld();
   $('#loading').classList.add('hidden');
