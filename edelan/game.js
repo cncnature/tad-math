@@ -2930,6 +2930,8 @@ async function bootInner() {
   $('#btn-start').onclick = () => {
     const name = ($('#cname').value || '').trim() || '모험가';
     const p = newPlayer(name.slice(0, 12), CREATE.cls, CREATE.stats, createGender(CREATE.cls));
+    // 공개판 새 캐릭터 시작 선물: 골드 1,000,000 · 영웅/펫 소환권 각 100장 (compInit 이 나머지 칸을 채운다)
+    p.gold = 1000000; p.comp = Object.assign(p.comp || {}, { tix: { hero: 100, pet: 100 } });
     $('#create').classList.add('hidden'); $('#hud').classList.remove('hidden');
     startGame(p, true); UI.dirty();
   };
