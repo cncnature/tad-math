@@ -9,7 +9,7 @@ const app=fs.readFileSync(path.join(root,"js/app.js"),"utf8"); const a=app.index
 const room=fs.readFileSync(path.join(root,"js/room.js"),"utf8"); const ra=room.indexOf("function route(r,p,qs){");
 const code=app.slice(a,b)+room.slice(ra,ra+4000);
 const routes=new Set([...code.matchAll(/r==="([a-z-]*)"/g)].map(m=>m[1]));
-["csat","hs","go"].forEach(r=>routes.add(r));
+["csat","hs","go","rpg"].forEach(r=>routes.add(r));
 const menu=new Set(); N.SECTIONS.forEach(s=>s.items.forEach(it=>{ if(Array.isArray(it)){ const r=N.routeOf(it[0]); if(r) menu.add(r.split("/")[0]); } }));
 routes.forEach(r=>{ if(!menu.has(r)&&!(r in N.INTERNAL)) err.push("메뉴에 없는 화면: #/"+r+" → js/nav.js SECTIONS 또는 INTERNAL 에 등록"); });
 menu.forEach(r=>{ if(!routes.has(r)) err.push("처리되지 않는 메뉴 링크: #/"+r); });
