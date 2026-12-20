@@ -1923,7 +1923,7 @@ function R_resize() {
   W = cv.width = Math.round(window.innerWidth / ZOOM); H = cv.height = Math.round(window.innerHeight / ZOOM);
   cv.style.width = window.innerWidth + 'px'; cv.style.height = window.innerHeight + 'px'; HUD_H = (small ? 104 : 168) / ZOOM;
   light.c.width = Math.ceil(W / 3); light.c.height = Math.ceil(H / 3);
-  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
 }
 function R_invalidateMinimap() { mini.mapId = null; }
 function toScreen(x, y) { return { x: (x - y) * TW / 2 - camX + W / 2, y: (x + y) * TH / 2 - camY + (H - HUD_H) / 2 }; }
@@ -2051,7 +2051,7 @@ function drawGroundItem(it, sx, sy) {
 }
 function drawNpc(n, sx, sy) {
   const def = NPCS[n.key]; const key = n.key === 'guard' && ASSET_DATA.spr.en_hd_knight ? 'en_hd_knight' : 'npc_' + (n.spr || { smith: 'guild_man', grocer: 'peasant_woman1', sage: 'wandering_trader', guard: 'knight', teleporter: 'peasant_woman2', broker: 'peasant_man2' }[n.key]);
-  drawSprite(ctx, key, 'stance', G.now + sx, n.dir === undefined ? 7 : n.dir, sx, sy, 1);
+  drawSprite(ctx, key, 'stance', G.now + sx, n.dir === undefined ? 7 : n.dir, sx, sy, CHAR_SCALE);
 }
 function drawMonster(mo, sx, sy) {
   const an = actAnim(mo); let alpha;
@@ -2065,10 +2065,10 @@ function drawPlayer(p, sx, sy) {
   const an = actAnim(p); const { L, F } = avatarLayers(p);
   if (!p.dead && p.buffs.veil > G.now) ctx.globalAlpha = 0.6;
   if (!p.dead && p.invis) ctx.globalAlpha = 0.35 + 0.08 * Math.sin(G.now / 200);
-  if (!p.dead) { const a = CLASS_AURA[p.cls] || '255,255,255'; ctx.save(); ctx.globalCompositeOperation = 'lighter'; const gr = ctx.createRadialGradient(sx, sy, 2, sx, sy, 34); gr.addColorStop(0, `rgba(${a},0.32)`); gr.addColorStop(1, `rgba(${a},0)`); ctx.fillStyle = gr; ctx.beginPath(); ctx.ellipse(sx, sy, 34, 17, 0, 0, 7); ctx.fill(); ctx.restore(); }
+  if (!p.dead) { const a = CLASS_AURA[p.cls] || '255,255,255'; ctx.save(); ctx.globalCompositeOperation = 'lighter'; const gr = ctx.createRadialGradient(sx, sy, 2, sx, sy, 34 * CHAR_SCALE); gr.addColorStop(0, `rgba(${a},0.32)`); gr.addColorStop(1, `rgba(${a},0)`); ctx.fillStyle = gr; ctx.beginPath(); ctx.ellipse(sx, sy, 34 * CHAR_SCALE, 17 * CHAR_SCALE, 0, 0, 7); ctx.fill(); ctx.restore(); }
   const hk = hdLook(p);
-  if (hk) drawSprite(ctx, hk, an.name, an.t, p.dir, sx, sy, 1.2, undefined, ctx.globalAlpha, an.hold || an.once);
-  else drawAvatar(ctx, bodyOf(p), L, F, an.name, an.t, p.dir, sx, sy, undefined, an.hold || an.once, 1.12);
+  if (hk) drawSprite(ctx, hk, an.name, an.t, p.dir, sx, sy, 1.2 * CHAR_SCALE, undefined, ctx.globalAlpha, an.hold || an.once);
+  else drawAvatar(ctx, bodyOf(p), L, F, an.name, an.t, p.dir, sx, sy, undefined, an.hold || an.once, 1.12 * CHAR_SCALE);
   ctx.globalAlpha = 1;
 }
 
@@ -2113,19 +2113,19 @@ function drawOverlays(m, p, pss) {
     if (mo === p.target || (hv && hv.mon === mo) || mo.boss) label(`${mo.def.name}`, s.x, s.y - h - 8, mo.boss ? '#ff8a6a' : (mo.def.aggro ? '#ffb0a0' : '#e8e8e8'), mo.boss ? 14 : 12);
     hpBar(s.x, s.y - h, mo.boss ? 90 : 46, mo.hp / mo.maxHp, mo === p.target ? '#e33' : '#b22');
   }
-  for (const n of m.npcs) { const s = toScreen(n.x, n.y); label(NPCS[n.key].name, s.x, s.y - 100, '#9fd2ff'); }
+  for (const n of m.npcs) { const s = toScreen(n.x, n.y); label(NPCS[n.key].name, s.x, s.y - 100 * CHAR_SCALE, '#9fd2ff'); }
   for (const it of m.items) {
     if (!(hv && hv.item === it) && !G.keys.Alt) continue; const s = toScreen(it.x, it.y); const d = ITEMS[it.key];
     label(itemName(it), s.x, s.y - 18, d.unique ? '#ffb347' : d.tier >= 3 ? '#ffe680' : '#fff', 12);
   }
   R_allyOverlays();
-  label(p.name, pss.x, pss.y - 104, '#fff', 13);
-  hpBar(pss.x, pss.y - 98, 50, p.hp / p.maxHp, '#3c3');
+  label(p.name, pss.x, pss.y - 104 * CHAR_SCALE, '#fff', 13);
+  hpBar(pss.x, pss.y - 98 * CHAR_SCALE, 50, p.hp / p.maxHp, '#3c3');
   // 숫자
   ctx.font = 'bold 16px "Malgun Gothic",sans-serif';
   for (const f of G.floaters) {
     const e = f.e; const s = toScreen(e.x, e.y); const k = (G.now - f.t0) / 900;
-    ctx.globalAlpha = 1 - k * k; label(String(f.v), s.x + (f.ox || 0), s.y - 75 - k * 45, f.col, f.v === 'MISS' ? 13 : 17); ctx.globalAlpha = 1;
+    ctx.globalAlpha = 1 - k * k; label(String(f.v), s.x + (f.ox || 0), s.y - 75 * CHAR_SCALE - k * 45, f.col, f.v === 'MISS' ? 13 : 17); ctx.globalAlpha = 1;
   }
   // 목표 표시
   if (p.target && !p.target.dead) { const s = toScreen(p.target.x, p.target.y); ctx.strokeStyle = 'rgba(255,60,40,0.8)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(s.x, s.y, 26 * monScale(p.target), 13 * monScale(p.target), 0, 0, 7); ctx.stroke(); }
@@ -2142,7 +2142,7 @@ function R_pick(mx, my) {
     if (d < 1 && d < bd) { bd = d; best = { mon: mo }; }
   }
   if (best) return best;
-  for (const n of m.npcs) { const s = toScreen(n.x, n.y); if (Math.abs(mx - s.x) < 26 && my < s.y + 8 && my > s.y - 95) return { npc: n }; }
+  for (const n of m.npcs) { const s = toScreen(n.x, n.y); if (Math.abs(mx - s.x) < 26 * CHAR_SCALE && my < s.y + 8 && my > s.y - 95 * CHAR_SCALE) return { npc: n }; }
   for (const it of m.items) { const s = toScreen(it.x, it.y); if (Math.abs(mx - s.x) < 22 && Math.abs(my - s.y + 4) < 16) return { item: it }; }
   return null;
 }
@@ -2182,7 +2182,8 @@ function R_minimap(m, p) {
 // ============================================================
 //  EXTRA — 텔레포트 · 지하 장터 · 이벤트 · 자동 사냥 · 보스 추적 · 외형
 // ============================================================
-const MON_SCALE = 1.35;            // 몬스터 표시 배율 (요청: 더 크게)
+const CHAR_SCALE = 1.4;            // 캐릭터·NPC·동료 표시 배율 (요청: 더 크게)
+const MON_SCALE = 1.35 * CHAR_SCALE; // 몬스터 표시 배율
 function monScale(mo) { return (mo.def.sc || 1) * MON_SCALE * (mo.golden ? 1.15 : 1); }
 
 // ---- 성별 / 외형 ----
@@ -3316,17 +3317,17 @@ function drawAlly(a, sx, sy) {
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   const pulse = 0.18 + (gi >= S_IDX ? 0.08 * Math.sin(G.now / 220) : 0);
   ctx.strokeStyle = gi >= 10 ? `hsla(${(G.now / 8) % 360},100%,70%,0.7)` : col; ctx.globalAlpha = gi >= 3 ? 0.55 : 0.3; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.ellipse(sx, sy, 22, 11, 0, 0, 7); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(sx, sy, 22 * CHAR_SCALE, 11 * CHAR_SCALE, 0, 0, 7); ctx.stroke();
   if (gi >= S_IDX) { const g = ctx.createRadialGradient(sx, sy - 30, 4, sx, sy - 30, 46); g.addColorStop(0, `rgba(255,220,120,${pulse})`); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.fillRect(sx - 50, sy - 80, 100, 100); }
   ctx.restore();
-  if (a.ref.kind === 'pet') drawSprite(ctx, a.sprKey, an.name, an.t, a.dir, sx, sy, a.ref.sp.sc || 0.9, a.ref.sp.tint, undefined, an.hold || an.once);
-  else if (a.sprKey) drawSprite(ctx, a.sprKey, an.name, an.t, a.dir, sx, sy, 1.12, undefined, undefined, an.hold || an.once);
-  else drawAvatar(ctx, bodyOf(a.fake), a.layers.L, a.layers.F, an.name, an.t, a.dir, sx, sy, undefined, an.hold || an.once, 1.06);
+  if (a.ref.kind === 'pet') drawSprite(ctx, a.sprKey, an.name, an.t, a.dir, sx, sy, (a.ref.sp.sc || 0.9) * CHAR_SCALE, a.ref.sp.tint, undefined, an.hold || an.once);
+  else if (a.sprKey) drawSprite(ctx, a.sprKey, an.name, an.t, a.dir, sx, sy, 1.12 * CHAR_SCALE, undefined, undefined, an.hold || an.once);
+  else drawAvatar(ctx, bodyOf(a.fake), a.layers.L, a.layers.F, an.name, an.t, a.dir, sx, sy, undefined, an.hold || an.once, 1.06 * CHAR_SCALE);
 }
 function R_allyOverlays() {
   for (const a of G.allies) {
     if (a.dead) continue; const s = toScreen(a.x, a.y); if (s.x < -60 || s.x > W + 60 || s.y < -60 || s.y > H) continue;
-    const h = a.ref.kind === 'pet' ? 70 : 100;
+    const h = (a.ref.kind === 'pet' ? 70 : 100) * CHAR_SCALE;
     label(`[${GRADES[a.ref.gi]}${a.ref.star > 1 ? ' ' + a.ref.star + '성' : ''}] ${a.ref.name.split(' ').pop()}`, s.x, s.y - h - 6, GRADE_COL[a.ref.gi], 11);
     hpBar(s.x, s.y - h, 40, a.hp / a.maxHp, '#3bc6c6');
   }
