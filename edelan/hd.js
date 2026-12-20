@@ -234,8 +234,9 @@
     if (!magic && a && a.hp < hp && Math.hypot(a.x - mo.x, a.y - mo.y) < 2.2) slashAt(mo, a, 'hd_claw'); return r;
   };
   // 시작 화면 배경음악 (첫 클릭 뒤 — 브라우저 자동재생 제한)
+  setTimeout(() => { try { if (typeof G !== 'undefined' && !G.started && SND.on) playMusic('title_theme'); } catch (e) { } }, 300);
   document.addEventListener('pointerdown', function t() {
-    if (typeof G !== 'undefined' && !G.started && SND.on) playMusic('title_theme');
+    if (typeof G !== 'undefined' && !G.started && SND.on) { SND.musicName = null; playMusic('title_theme'); }
     document.removeEventListener('pointerdown', t);
   });
 })();

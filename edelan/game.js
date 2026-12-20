@@ -1822,6 +1822,7 @@ function checkPortal(p) {
 }
 function musicFor(m) {
   if (m.mons && m.mons.some(x => x.boss && !x.dead && x.target === G.p)) return 'boss_theme';
+  if (['canyon', 'valley', 'snow', 'orcwood', 'lair'].includes(G.p && G.p.map)) return 'battle_theme';   // 격전지는 전투 곡
   return m.type === 'town' ? 'town_theme' : m.gen === 'forest' ? 'forest_theme' : m.gen === 'ash' ? 'unrest_theme' : m.gen === 'cave' ? 'cave_theme' : m.type === 'dungeon' ? 'dungeon_theme' : 'overworld_theme';
 }
 function changeMap(id, pos) {
