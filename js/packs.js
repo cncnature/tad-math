@@ -61,6 +61,7 @@ const PACK_FILES_BASE={
  ]
 };
 PACK_FILES_BASE.rpg=["js/rpg.js"];
+PACK_FILES_BASE.parent=["data/parent-guide.js","js/parent.js"];
 PACK_FILES_BASE.notes=["data/unit-notes/g22.js", "data/unit-notes/g3-h.js", "data/unit-notes/g1-h3.js", "data/unit-notes/his-h2.js", "data/unit-notes/soc-h2.js", "data/unit-notes/sci-h2.js"];
 // 과목 본문 묶음 'subj-<과목>' 의 파일 목록은 생성된 색인(data/subject-index.js, scripts/build-index.js)에 있다
 const SUBJ=["kor","eng","sci","soc","his"];
@@ -77,6 +78,7 @@ function need(r,p){ p=p||[];
   if(r==="sub") return [...sj(p[1]),"notes","visuals","motion"];
   if(r==="lectures") return ["motion"];
   if(r==="rpg") return ["rpg"];
+  if(r==="parent") return ["parent"];
   if(r==="s") return p[2]?[...sj(p[1]),"notes","visuals"]:["notes"];          // 과목 홈은 색인 + 단원 노트로 충분
   if(r==="test"||r==="mock") return [...sj(p[1]),"notes","visuals"];
   if(r==="print") return [...sj(p[2]),"notes","visuals"];
@@ -95,6 +97,7 @@ function subjAfter(sid,code,pre){ const D=window.DATA, SW={DATA:pre||{}}; if(cod
 function after(name){ const D=window.DATA||{};
   if(name==="notes"){ (D.unitNotesAdd||[]).forEach(obj=>Object.entries(obj).forEach(([id,n])=>{ D.unitNotes=D.unitNotes||{}; D.unitNotes[id]=Object.assign(D.unitNotes[id]||{},n); })); D.unitNotesAdd=[]; }
   if(name==="visuals"&&window.MERGE&&window.MERGE.attachVisuals) window.MERGE.attachVisuals(D,[window.APP&&window.APP.lessonsAll]);
+  if(name==="parent"&&window.PARENT_INIT&&!window.PARENT&&window.APP){ try{ window.PARENT_INIT(window.APP); }catch(e){ console.error("PARENT init",e); } }
   if(name==="rpg"&&window.RPG_INIT&&!window.RPG&&window.APP){ try{ window.RPG_INIT(window.APP); }catch(e){ console.error("RPG init",e); } }
   if(name==="csat"&&window.CSAT_INIT&&!window.CSAT&&window.APP){ try{ window.CSAT_INIT(window.APP); }catch(e){ console.error("CSAT init",e); } } }
 function loadPack(name){ if(loaded[name]) return Promise.resolve(); if(pending[name]) return pending[name];

@@ -1266,6 +1266,7 @@
     if(window.HSPREP&&window.HSPREP.route(r,p,qs)) return;
     if(window.NAV&&window.NAV.route(r,p,qs)) return;
     if(window.RPG&&window.RPG.route(r,p,qs)) return;
+    if(window.PARENT&&window.PARENT.route(r,p,qs)) return;
     if(window.ROOM&&window.ROOM.route(r,p,qs)) return;
     if(r==="") return home();
     if(r==="me") return me(qs);
