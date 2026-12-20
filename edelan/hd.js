@@ -89,7 +89,7 @@
   drawMonster = function (mo, sx, sy) {
     const m3 = window.HD3D_MON && window.HD3D_MON(mo);
     if (m3 && sheet3d(m3[0])) { let an3 = actAnim(mo); let al3; if (mo.dead && G.now > mo.removeAt - 1500) al3 = Math.max(0, (mo.removeAt - G.now) / 1500); if (mo.stunUntil > G.now) al3 = 0.85;
-      const gold = mo.golden ? 'sepia(1) saturate(4) hue-rotate(5deg) brightness(1.35)' : null; const H3h = Math.max(48 * CHAR_SCALE, baseHeight(mo.sprKey) * monScale(mo) * 1.1) * (mo.boss ? 1.08 : 1);
+      const gold = mo.golden ? 'sepia(1) saturate(4) hue-rotate(5deg) brightness(1.35)' : null; const H3h = 92 * CHAR_SCALE * Math.min(1.3, (mo.def.sc || 1) * (mo.boss ? 1.1 : 1)) * ({ m_spider: 0.42, m_dragon: 0.6, m_wolf: 0.7 }[m3[0]] || 1) * (mo.golden ? 1.15 : 1);
       draw3d(m3[0], mo, sx, sy, H3h, gold || [m3[1], (mo.def.spr0 || '').startsWith('hd_') ? null : mo.def.tint].filter(Boolean).join(' ') || null, al3, an3.name === 'hit' ? 0.35 * (1 - Math.min(1, an3.t / 140)) : 0);
       if (mo.boss && !mo.dead) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(255,40,20,0.12)'; ctx.beginPath(); ctx.ellipse(sx, sy, 60 * monScale(mo) / 1.3, 28 * monScale(mo) / 1.3, 0, 0, 7); ctx.fill(); ctx.restore(); }
       return; }
@@ -307,13 +307,13 @@
     skeleton_knight_boss: ['m_dknight', 'grayscale(0.6) brightness(0.85)'],
     spider: ['m_spider', null], spider_large: ['m_spider', null], spider_giant: ['m_spider', null],
     antlion_small: ['m_spider', 'sepia(1) hue-rotate(-25deg) saturate(2.5) brightness(1.3)'], antlion: ['m_spider', 'sepia(1) hue-rotate(-25deg) saturate(2.2) brightness(1.2)'], antlion_armored: ['m_spider', 'sepia(1) hue-rotate(-30deg) saturate(2.5) brightness(1.1)'], fire_ant: ['m_spider', 'sepia(1) hue-rotate(-40deg) saturate(3.5) brightness(1.4)'], ice_ant: ['m_spider', 'sepia(1) hue-rotate(170deg) saturate(2) brightness(1.6)'],
-    wyvern: ['m_dragon', 'grayscale(0.85) brightness(0.8)'], wyvern_air: ['m_dragon', 'hue-rotate(190deg) saturate(0.7) brightness(1.15)'], wyvern_water: ['m_dragon', 'hue-rotate(170deg) saturate(1.2)'], wyvern_fire: ['m_dragon', 'saturate(1.3) brightness(0.8) contrast(1.2)'],
+    wyvern: ['m_dragon', 'grayscale(0.85) brightness(0.8)'], wyvern_air: ['m_dragon', 'grayscale(1) sepia(0.6) hue-rotate(170deg) saturate(1.4) brightness(1.25)'], wyvern_water: ['m_dragon', 'grayscale(1) sepia(1) hue-rotate(150deg) saturate(2) brightness(1.1)'], wyvern_fire: ['m_dragon', 'saturate(1.3) brightness(0.8) contrast(1.2)'],
     orc: ['m_orcboss', null], orc_archer: ['m_orcboss', 'brightness(0.95)'], orc_elite: ['m_orcboss', null], orc_heavy: ['m_orcboss', 'brightness(0.8) contrast(1.1)'],
     goblin: ['m_orcboss', 'hue-rotate(20deg) saturate(1.3)'], goblin_runner: ['m_orcboss', 'hue-rotate(20deg) saturate(1.3)'], goblin_elite: ['m_orcboss', 'hue-rotate(15deg)'], goblin_elite_runner: ['m_orcboss', 'hue-rotate(15deg)'],
     hobgoblin: ['m_orcboss', 'sepia(0.5) hue-rotate(-20deg) saturate(1.4)'], hobgoblin_archer: ['m_orcboss', 'sepia(0.5) hue-rotate(-20deg) saturate(1.4)'],
     minotaur: ['m_orcboss', 'grayscale(0.85) brightness(0.9) contrast(1.15)'],
     skeleton_mage: ['m_lich', null], skeleton_mage_boss: ['m_lich', null], skeleton_mage_high_boss: ['m_lich', 'hue-rotate(-40deg) saturate(1.4)'] };
-  const MON3D_KEY = { sand_raider: ['m_bandit', null], fire_dragon: ['m_dragon', 'saturate(1.4) brightness(0.75) contrast(1.25)'], frost_wyrm: ['m_dragon', 'hue-rotate(185deg) saturate(1.1) brightness(1.1)'], virga: ['m_dragon', 'hue-rotate(250deg) saturate(1.2) brightness(0.8)'] };
+  const MON3D_KEY = { sand_raider: ['m_bandit', null], fire_dragon: ['m_dragon', 'saturate(1.4) brightness(0.75) contrast(1.25)'], frost_wyrm: ['m_dragon', 'grayscale(1) sepia(1) hue-rotate(165deg) saturate(2.2) brightness(1.3)'], virga: ['m_dragon', 'hue-rotate(250deg) saturate(1.2) brightness(0.8)'] };
   window.HD3D_MON = function (mo) { const e = MON3D_KEY[mo.key] || MON3D_SPR[mo.def.spr0] || MON3D_SPR[mo.def.spr]; return e && window.HD3D_META && window.HD3D_META[e[0]] ? e : null; };
 
   // ---------- 플레이어·영웅 동료: 고화질 캐릭터 + 강화 오라 ----------
