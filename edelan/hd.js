@@ -210,6 +210,7 @@
   // 근접 타격 효과: 칼질(플레이어·동료) / 할퀴기(몬스터)
   function slashAt(from, to, key) {
     const a = toScreen(from.x, from.y), b = toScreen(to.x, to.y); const ang = Math.atan2(b.y - a.y, b.x - a.x);
+    try { sfx(key === 'hd_claw' ? 'hd_claw' : 'hd_sword', key === 'hd_claw' ? 0.45 : 0.4); } catch (e) { }
     G.fx.push({ key, x: to.x, y: to.y, t0: G.now, dur: key === 'hd_claw' ? 320 : 280, scale: 1, dir: 0, ang: key === 'hd_claw' ? ang * 0.3 : ang, flip: Math.random() < 0.5 });
   }
   const _rph = resolvePlayerHit;
@@ -232,4 +233,9 @@
     const hp = a && a.hp; const r = _as.apply(this, arguments);
     if (!magic && a && a.hp < hp && Math.hypot(a.x - mo.x, a.y - mo.y) < 2.2) slashAt(mo, a, 'hd_claw'); return r;
   };
+  // 시작 화면 배경음악 (첫 클릭 뒤 — 브라우저 자동재생 제한)
+  document.addEventListener('pointerdown', function t() {
+    if (typeof G !== 'undefined' && !G.started && SND.on) playMusic('title_theme');
+    document.removeEventListener('pointerdown', t);
+  });
 })();

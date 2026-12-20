@@ -60,3 +60,8 @@ CC-BY-SA 3.0 자산과 그 변경본은 동일하게 CC-BY-SA 3.0 으로 배포�
   (모델 Google Nano Banana)로 이 프로젝트를 위해 새로 만든 그림입니다. https://www.magnific.com
 - 배경 제거·자르기·이음매 처리는 rembg(MIT)와 직접 작성한 스크립트로 했습니다.
 - 이 그림들은 Magnific 이용약관을 따르며, 그림만 따로 모아 재배포(스톡·컬렉션)하는 것은 허용되지 않습니다.
+
+[효과음·배경음악 (v8) - Suno AI로 제작]
+- assets/sfx 의 hd_sword, hd_claw, powers_shoot/fireball/freeze/thunder/shock/heal/shield/potion/teleport/quake,
+  level_up, inventory_inventory_coins 와 assets/music 의 title/battle/dungeon/cave/unrest_theme 는
+  Suno(https://suno.com, Premier 요금제)로 이 프로젝트를 위해 새로 만든 소리입니다. 길이 다듬기·음량 맞춤은 ffmpeg.
