@@ -87,6 +87,12 @@
   }
   const _drawMonster = drawMonster;
   drawMonster = function (mo, sx, sy) {
+    const m3 = window.HD3D_MON && window.HD3D_MON(mo);
+    if (m3 && sheet3d(m3[0])) { let an3 = actAnim(mo); let al3; if (mo.dead && G.now > mo.removeAt - 1500) al3 = Math.max(0, (mo.removeAt - G.now) / 1500); if (mo.stunUntil > G.now) al3 = 0.85;
+      const gold = mo.golden ? 'sepia(1) saturate(4) hue-rotate(5deg) brightness(1.35)' : null; const H3h = Math.max(48 * CHAR_SCALE, baseHeight(mo.sprKey) * monScale(mo) * 1.1) * (mo.boss ? 1.08 : 1);
+      draw3d(m3[0], mo, sx, sy, H3h, gold || [m3[1], (mo.def.spr0 || '').startsWith('hd_') ? null : mo.def.tint].filter(Boolean).join(' ') || null, al3, an3.name === 'hit' ? 0.35 * (1 - Math.min(1, an3.t / 140)) : 0);
+      if (mo.boss && !mo.dead) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(255,40,20,0.12)'; ctx.beginPath(); ctx.ellipse(sx, sy, 60 * monScale(mo) / 1.3, 28 * monScale(mo) / 1.3, 0, 0, 7); ctx.fill(); ctx.restore(); }
+      return; }
     const hd = monHd(mo.def.spr0, mo.def.spr, mo.def.tint); if (!hd) return _drawMonster(mo, sx, sy);
     let an = actAnim(mo); if (mo.hsT && G.now < mo.hsT + 90) { if (!mo.hsF || mo.hsF.k !== mo.hsT) mo.hsF = { k: mo.hsT, an }; an = mo.hsF.an; } let alpha;
     if (mo.dead && G.now > mo.removeAt - 1500) alpha = Math.max(0, (mo.removeAt - G.now) / 1500);
@@ -171,8 +177,23 @@
     cleave: ['slash', 'slash', 150], hd_slash: ['slash', 'slash', 105], hd_claw: ['claw', 'claw', 85],
   };
   const TINTFX = { spark_red: 'hue-rotate(-40deg) saturate(1.6)', spark_orange: 'hue-rotate(-15deg)', runes: 'hue-rotate(-150deg) saturate(1.2)', spark_green: null, hd_portal: 'hue-rotate(60deg)', icicle: null };
+  const SXI = {}, SXT = {};
+  function sxSheet(n) { let r = SXI[n]; if (!r) { r = SXI[n] = { el: new Image(), ok: false }; r.el.onload = () => r.ok = true; r.el.src = 'assets/hd3d/' + n + '.webp'; } return r.ok ? r.el : null; }
+  function tintSX(n, el, f) { const k = n + f; if (SXT[k]) return SXT[k]; const c = document.createElement('canvas'); c.width = el.width; c.height = el.height; const x = c.getContext('2d'); x.filter = f; x.drawImage(el, 0, 0); return (SXT[k] = c); }
+  ['sx_explode', 'sx_frost', 'sx_shadow', 'sx_lightning', 'sx_heal', 'sx_buff', 'sx_levelup', 'sx_slash', 'sx_claw'].forEach(sxSheet);
   window.HDFX_fx = function (f, s) {
     const d = FXMAP[f.key]; if (!d) return false;
+    const SXN = { explode: 'sx_explode', frost: 'sx_frost', shadow: 'sx_shadow', lightning: 'sx_lightning', heal: 'sx_heal', buff: 'sx_buff', levelup: 'sx_levelup', slash: 'sx_slash', claw: 'sx_claw' }[d[0]];
+    const SX = SXN && sxSheet(SXN);
+    if (SX) {
+      const k = Math.min(0.999, (G.now - f.t0) / (f.dur || 500)); if ((G.now - f.t0) >= (f.dur || 500)) return true;
+      const fi = Math.floor(k * 10), sc = (f.scale || 1) * S(), sz = d[2] * sc * (d[1] === 'ground' ? 1.5 : 1.35);
+      const el = f.tint ? tintSX(SXN, SX, f.tint) : SX; const c = ctx; c.save(); c.globalCompositeOperation = 'lighter';
+      let y = s.y - (f.dz || 0) - (d[1] === 'ground' ? sz * 0.32 : 38 * S());
+      c.translate(s.x, y); if (d[1] === 'slash') c.rotate((f.ang === undefined ? 0 : f.ang) + (f.flip ? Math.PI : 0) * 0);
+      if (d[1] === 'slash' && f.flip) c.scale(1, -1);
+      c.drawImage(el, fi * 192, 0, 192, 192, -sz / 2, -sz / 2, sz, sz); c.restore(); return true;
+    }
     const el = filtered('fx_' + d[0], f.tint || TINTFX[f.key] || null); if (!el) return false;
     const k = Math.min(1, (G.now - f.t0) / (f.dur || 500)); if (k >= 1) return true;
     const sc = (f.scale || 1) * S(); const base = d[2] * sc; const asp = el.width / el.height;
@@ -238,6 +259,63 @@
     if (!magic && a && a.hp < hp && Math.hypot(a.x - mo.x, a.y - mo.y) < 2.2) slashAt(mo, a, 'hd_claw'); return r;
   };
 
+
+  // ---------- 3D 렌더 8방향 시트 (assets/hd3d, meta.js) ----------
+  const H3 = {};
+  function sheet3d(key) {
+    const M = window.HD3D_META && window.HD3D_META[key]; if (!M) return null;
+    let r = H3[key]; if (!r) { r = H3[key] = { el: new Image(), ok: false }; r.el.onload = () => r.ok = true; r.el.src = 'assets/hd3d/' + key + '.webp'; }
+    return r.ok ? { M, el: r.el } : null;
+  }
+  const TC3 = {};
+  function tinted3(key, el, filter) {
+    if (!filter) return el; const k = key + '|' + filter; if (TC3[k]) return TC3[k];
+    const c = document.createElement('canvas'); c.width = el.naturalWidth; c.height = el.naturalHeight; const x = c.getContext('2d'); x.filter = filter; x.drawImage(el, 0, 0); return (TC3[k] = c);
+  }
+  // 동작 이름 → [애니, 프레임]
+  function frame3d(M, ent, an) {
+    const A = M.anims, nm = an.name, t = an.t;
+    const pick = (a, f) => { const r = A[a] || A.idle; return r[0] + Math.max(0, Math.min(r[1] - 1, f)); };
+    if (nm === 'run') { const n = A.walk ? A.walk[1] : 8; return pick('walk', Math.floor(t / 105) % n); }
+    if (nm === 'swing' || nm === 'shoot' || nm === 'cast' || nm === 'power') {
+      let now = G.now; if (ent.hsT && now < ent.hsT + 90) now = ent.hsT;
+      const k = ent.actDur ? (now - ent.actT) / ent.actDur : t / 400;
+      const n = A.attack ? A.attack[1] : 8; return pick('attack', Math.floor(Math.min(0.999, Math.max(0, k)) * n));
+    }
+    if (nm === 'hit') { const n = A.hit ? A.hit[1] : 4; const k = ent.actDur ? (G.now - ent.actT) / ent.actDur : t / 140; return pick('hit', Math.floor(Math.min(0.999, Math.max(0, k)) * n)); }
+    if (nm === 'die') { const n = A.die ? A.die[1] : 8; return pick('die', Math.floor(t / 95)); }
+    const n = A.idle ? A.idle[1] : 4; return pick('idle', Math.floor((t + (ent.uid || 0) * 97) / 260) % n);
+  }
+  function draw3d(key, ent, sx, sy, bodyH, filter, alpha, flash) {
+    const S = sheet3d(key); if (!S) return false;
+    const M = S.M, an = actAnim(ent), row = frame3d(M, ent, an), dir = ent.dir < 0 ? 7 : (ent.dir | 0);
+    const k = bodyH / M.px, el = tinted3(key, S.el, filter);
+    const c = ctx, A = alpha === undefined ? 1 : alpha;
+    c.save(); c.globalAlpha = A * 0.3; c.fillStyle = '#000'; c.beginPath(); c.ellipse(sx, sy + 1, bodyH * 0.2, bodyH * 0.07, 0, 0, 7); c.fill(); c.restore();
+    c.save(); c.globalAlpha = A;
+    const dx = sx - M.ax * k, dy = sy - M.ay * k, dw = M.cw * k, dh = M.ch * k;
+    c.drawImage(el, dir * M.cw, row * M.ch, M.cw, M.ch, dx, dy, dw, dh);
+    if (flash > 0) { const w = tinted3(key, S.el, 'brightness(0) invert(1)'); c.globalAlpha = A * flash; c.globalCompositeOperation = 'lighter'; c.drawImage(w, dir * M.cw, row * M.ch, M.cw, M.ch, dx, dy, dw, dh); }
+    c.restore(); return true;
+  }
+  window.HD3D = { draw3d, sheet3d };
+  function MON3D_KEY_TINT(mo) { const t = mo.def.tint; return (mo.def.spr0 === 'zombie' || mo.def.spr === 'zombie') ? (t || null) : null; }
+  // 몬스터 → 3D 시트 (키 우선, 없으면 스프라이트 이름)
+  const MON3D_SPR = { hd_wolf: ['m_wolf', null], hd_wolf_brown: ['m_wolf', 'sepia(0.8) saturate(1.4) brightness(0.85)'], hd_wolf_black: ['m_wolf', 'brightness(0.4) saturate(0.4)'], hd_wolf_red: ['m_wolf', 'sepia(1) hue-rotate(-30deg) saturate(3) brightness(0.85)'], hd_wolf_arctic: ['m_wolf', 'brightness(1.35) saturate(0.3)'],
+    zombie: ['m_zombie', null], zombie_dark: ['m_zombie', 'brightness(0.45) saturate(0.5) hue-rotate(220deg)'],
+    hd_knight_green: ['m_dknight', 'sepia(0.6) hue-rotate(50deg) saturate(2) brightness(0.9)'], hd_knight_red: ['m_dknight', 'sepia(0.6) hue-rotate(-30deg) saturate(2.2) brightness(0.9)'], hd_knight_black: ['m_dknight', null], hd_knight_gold: ['m_dknight', 'sepia(1) saturate(3) brightness(1.2)'],
+    skeleton_knight_boss: ['m_dknight', 'grayscale(0.6) brightness(0.85)'],
+    spider: ['m_spider', null], spider_large: ['m_spider', null], spider_giant: ['m_spider', null],
+    antlion_small: ['m_spider', 'sepia(1) hue-rotate(-25deg) saturate(2.5) brightness(1.3)'], antlion: ['m_spider', 'sepia(1) hue-rotate(-25deg) saturate(2.2) brightness(1.2)'], antlion_armored: ['m_spider', 'sepia(1) hue-rotate(-30deg) saturate(2.5) brightness(1.1)'], fire_ant: ['m_spider', 'sepia(1) hue-rotate(-40deg) saturate(3.5) brightness(1.4)'], ice_ant: ['m_spider', 'sepia(1) hue-rotate(170deg) saturate(2) brightness(1.6)'],
+    wyvern: ['m_dragon', 'grayscale(0.85) brightness(0.8)'], wyvern_air: ['m_dragon', 'hue-rotate(190deg) saturate(0.7) brightness(1.15)'], wyvern_water: ['m_dragon', 'hue-rotate(170deg) saturate(1.2)'], wyvern_fire: ['m_dragon', 'saturate(1.3) brightness(0.8) contrast(1.2)'],
+    orc: ['m_orcboss', null], orc_archer: ['m_orcboss', 'brightness(0.95)'], orc_elite: ['m_orcboss', null], orc_heavy: ['m_orcboss', 'brightness(0.8) contrast(1.1)'],
+    goblin: ['m_orcboss', 'hue-rotate(20deg) saturate(1.3)'], goblin_runner: ['m_orcboss', 'hue-rotate(20deg) saturate(1.3)'], goblin_elite: ['m_orcboss', 'hue-rotate(15deg)'], goblin_elite_runner: ['m_orcboss', 'hue-rotate(15deg)'],
+    hobgoblin: ['m_orcboss', 'sepia(0.5) hue-rotate(-20deg) saturate(1.4)'], hobgoblin_archer: ['m_orcboss', 'sepia(0.5) hue-rotate(-20deg) saturate(1.4)'],
+    minotaur: ['m_orcboss', 'grayscale(0.85) brightness(0.9) contrast(1.15)'],
+    skeleton_mage: ['m_lich', null], skeleton_mage_boss: ['m_lich', null], skeleton_mage_high_boss: ['m_lich', 'hue-rotate(-40deg) saturate(1.4)'] };
+  const MON3D_KEY = { sand_raider: ['m_bandit', null], fire_dragon: ['m_dragon', 'saturate(1.4) brightness(0.75) contrast(1.25)'], frost_wyrm: ['m_dragon', 'hue-rotate(185deg) saturate(1.1) brightness(1.1)'], virga: ['m_dragon', 'hue-rotate(250deg) saturate(1.2) brightness(0.8)'] };
+  window.HD3D_MON = function (mo) { const e = MON3D_KEY[mo.key] || MON3D_SPR[mo.def.spr0] || MON3D_SPR[mo.def.spr]; return e && window.HD3D_META && window.HD3D_META[e[0]] ? e : null; };
+
   // ---------- 플레이어·영웅 동료: 고화질 캐릭터 + 강화 오라 ----------
   ['knight', 'elf', 'wizard', 'darkelf'].forEach(c => ['m', 'f'].forEach(g => { img('hero_' + c + '_' + g); img('herosheet_' + c + '_' + g); }));
   ['blue', 'purple', 'gold', 'red'].forEach(n => img('aura_' + n));
@@ -250,6 +328,7 @@
   // 방향: dir 0=SW 1=W 2=NW 3=N 4=NE 5=E 6=SE 7=S → [열, 좌우반전]
   const POSE = { 0: [0, 0], 1: [0, 0], 2: [1, 0], 3: [3, 0], 4: [1, 1], 5: [0, 1], 6: [0, 1], 7: [2, 0] };
   function drawHero(ent, cls, g, sx, sy, scale, wEnch, aEnch, alpha) {
+    if (window.HD3D_META && window.HD3D_META[cls + '_' + g] && sheet3d(cls + '_' + g)) return drawHero3d(ent, cls + '_' + g, sx, sy, scale, wEnch, aEnch, alpha);
     const sheet = img('herosheet_' + cls + '_' + g);
     const name = sheet ? 'herosheet_' + cls + '_' + g : 'hero_' + cls + '_' + g; const el = sheet || img(name); if (!el) return false;
     const an = actAnim(ent); const pose = POSE[ent.dir < 0 ? 7 : ent.dir] || [0, 0];
@@ -292,6 +371,18 @@
         c.globalAlpha = A * (1 - ph) * 0.9; c.fillStyle = 'rgb(' + rgb + ')'; c.beginPath(); c.arc(px, py, 1.6 + (wEnch >= 9 ? 1 : 0), 0, 7); c.fill(); }
     }
     c.restore(); return true;
+  }
+
+  function drawHero3d(ent, key, sx, sy, scale, wEnch, aEnch, alpha) {
+    const an = actAnim(ent), A = alpha === undefined ? (ctx.globalAlpha || 1) : alpha, bodyH = 96 * scale, c = ctx;
+    const au = auraOf(wEnch), dead = an.name === 'die';
+    if (aEnch >= 10 && !dead) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = A * Math.min(0.7, 0.25 + aEnch / 80) * (0.8 + 0.2 * Math.sin(G.now / 300)); c.strokeStyle = 'rgb(' + (au ? AURA_RGB[au] : '200,220,255') + ')'; c.lineWidth = 2; c.beginPath(); c.ellipse(sx, sy + 2, bodyH * 0.3, bodyH * 0.1, 0, 0, 7); c.stroke(); c.restore(); }
+    if (au && !dead) { const ae = img('aura_' + au); if (ae) { const ah = bodyH * 1.3, aw = ah * ae.width / ae.height; c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = A * (0.5 + 0.2 * Math.sin(G.now / 220)); c.drawImage(ae, sx - aw / 2, sy + 10 - ah, aw, ah); c.restore(); } }
+    const flash = an.name === 'hit' ? 0.3 * (1 - Math.min(1, an.t / 140)) : 0;
+    draw3d(key, ent, sx, sy, bodyH, null, A, flash);
+    if (wEnch >= 4 && !dead) { const rgb = au ? AURA_RGB[au] : '230,240,255'; c.save(); c.globalCompositeOperation = 'lighter'; const n = Math.min(10, wEnch);
+      for (let i = 0; i < n; i++) { const ph = (G.now / 900 + i / n) % 1; c.globalAlpha = A * (1 - ph) * 0.9; c.fillStyle = 'rgb(' + rgb + ')'; c.beginPath(); c.arc(sx + Math.sin(i * 2.4 + G.now / 700) * bodyH * 0.18, sy - bodyH * (0.15 + ph * 0.85), 1.6 + (wEnch >= 9 ? 1 : 0), 0, 7); c.fill(); } c.restore(); }
+    return true;
   }
   function genderOf(p) { return p.gender || (typeof bodyOf === 'function' && bodyOf(p) === 'male' ? 'm' : 'f'); }
   const _drawPlayer = drawPlayer;

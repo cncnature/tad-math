@@ -66,3 +66,11 @@ CC-BY-SA 3.0 자산과 그 변경본은 동일하게 CC-BY-SA 3.0 으로 배포�
   level_up, inventory_inventory_coins, enemies_zombie_die 와 assets/music 의 모든 곡(title/town/overworld/forest/
   dungeon/cave/boss/battle/unrest_theme)은
   Suno(https://suno.com, Premier 요금제)로 이 프로젝트를 위해 새로 만든 소리입니다. 길이 다듬기·음량 맞춤은 ffmpeg.
+
+[3D 렌더 캐릭터·몬스터 (v9) - CC0]
+- assets/hd3d/*.webp 는 아래 CC0(퍼블릭 도메인) 3D 자산을 Blender 로 8방향 렌더한 그림입니다.
+  · Quaternius: Universal Base Characters, Universal Animation Library 1·2, Modular Character Outfits - Fantasy(Standard),
+    Animals(Wolf) — https://quaternius.com (CC0)
+  · Kay Lousberg: KayKit Character Pack Adventures(무기) — https://kaylousberg.com (CC0)
+  · Mesh2Motion: 용·거미 리그와 동작 — https://github.com/Mesh2Motion/mesh2motion-assets (CC0)
+- 연속 효과 시트(sx_*.webp)는 Magnific 효과 그림에 코드로 만든 파티클을 합성했습니다.
