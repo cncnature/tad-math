@@ -88,7 +88,7 @@
   const _drawMonster = drawMonster;
   drawMonster = function (mo, sx, sy) {
     const hd = monHd(mo.def.spr0, mo.def.spr, mo.def.tint); if (!hd) return _drawMonster(mo, sx, sy);
-    const an = actAnim(mo); let alpha;
+    let an = actAnim(mo); if (mo.hsT && G.now < mo.hsT + 90) { if (!mo.hsF || mo.hsF.k !== mo.hsT) mo.hsF = { k: mo.hsT, an }; an = mo.hsF.an; } let alpha;
     if (mo.dead && G.now > mo.removeAt - 1500) alpha = Math.max(0, (mo.removeAt - G.now) / 1500);
     if (mo.stunUntil > G.now) alpha = 0.85;
     const gold = mo.golden ? 'sepia(1) saturate(4) hue-rotate(5deg) brightness(1.35)' : null;
@@ -217,7 +217,10 @@
   const _rph = resolvePlayerHit;
   resolvePlayerHit = function (p, mo, arrow, mult, forceHit) {
     const hp = mo && mo.hp; const r = _rph.apply(this, arguments);
-    if (!arrow && mo && mo.hp < hp) slashAt(p, mo, 'hd_slash'); return r;
+    if (mo && mo.hp < hp) { if (!arrow) slashAt(p, mo, 'hd_slash');
+      const an = actAnim(p); p.hsT = G.now; p.hsA = an.t; mo.hsT = G.now;
+      const big = (hp - mo.hp) > (mo.maxHp || 100) * 0.15 || mo.dead; try { SHAKE = Math.max(SHAKE || 0, big ? 7 : 3); } catch (e) { } }
+    return r;
   };
   const _rmh = resolveMonHit;
   resolveMonHit = function (mo, p, magic) {
@@ -252,21 +255,30 @@
     const an = actAnim(ent); const pose = POSE[ent.dir < 0 ? 7 : ent.dir] || [0, 0];
     let col = pose[0], right = sheet ? !!pose[1] : faceRight(ent, ent.dir);
     const walking = an.name === 'run';
-    if (sheet && walking) { const back = col === 1 || col === 3; col = (back ? 8 : 4) + (Math.floor(an.t / 140) % 4); }
-    const CW = 200, CHh = 260;
+    const back = col === 1 || col === 3;
+    const attacking = an.name === 'swing' || an.name === 'shoot' || an.name === 'cast';
+    if (sheet && walking) col = (back ? 8 : 4) + (Math.floor(an.t / 140) % 4);
+    if (sheet && attacking) {
+      // 준비(예비 동작) → 타격(번짐) → 따라가기 → 회복 : 타격 순간 정지(히트스톱) 반영
+      let ta = an.t; if (ent.hsT && G.now < ent.hsT + 90) ta = Math.min(ta, (ent.hsA || ta));
+      const kk = Math.min(0.999, Math.max(0, ta / 400));
+      const ph = kk < 0.3 ? 0 : kk < 0.5 ? 1 : kk < 0.78 ? 2 : 3;
+      col = (back ? 16 : 12) + ph;
+    }
+    const CW = 300, CHh = 260;
     const H = 92 * scale * (sheet ? 260 / 236 : 1), Wd = sheet ? H * CW / CHh : H * el.width / el.height; const t = an.t, nm = an.name;
     let ox = 0, oy = 0, rot = 0, sxk = 1, syk = 1, flash = 0;
     const k = Math.min(1, Math.max(0, t / 420));
     if (nm === 'run') { if (!sheet) { const ph = t / 90; oy = -Math.abs(Math.sin(ph)) * 4; rot = Math.sin(ph) * 0.04; } else { oy = -Math.abs(Math.sin(t / 140 * Math.PI / 2)) * 2; } }
-    else if (nm === 'swing' || nm === 'shoot' || nm === 'cast') { const l = Math.sin(k * Math.PI); if (nm === 'cast') syk = 1 + l * 0.05; else { ox = (right ? 1 : -1) * l * 10; rot = (right ? 1 : -1) * l * 0.08; } }
+    else if ((nm === 'swing' || nm === 'shoot' || nm === 'cast') && !sheet) { const l = Math.sin(k * Math.PI); if (nm === 'cast') syk = 1 + l * 0.05; else { ox = (right ? 1 : -1) * l * 10; rot = (right ? 1 : -1) * l * 0.08; } }
     else if (nm === 'hit') { ox = Math.sin(t * 0.09) * 3 * (1 - k); flash = 0.3 * (1 - k); }
     else if (nm === 'die') { const d = Math.min(1, t / 500); rot = (right ? 1 : -1) * d * 1.3; oy = d * H * 0.18; }
     else { const b = Math.sin(t / 480); syk = 1 + b * 0.015; }
     const c = ctx, A = alpha === undefined ? (c.globalAlpha || 1) : alpha;
     const au = auraOf(wEnch);
     // 바닥 고리: 방어구 강화 합이 높을수록 진하게
-    c.save(); c.globalAlpha = A * 0.3; c.fillStyle = '#000'; c.beginPath(); c.ellipse(sx, sy + 2, Wd * 0.3, Wd * 0.1, 0, 0, 7); c.fill(); c.restore();
-    if (aEnch >= 10) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = A * Math.min(0.7, 0.25 + aEnch / 80) * (0.8 + 0.2 * Math.sin(G.now / 300)); c.strokeStyle = 'rgb(' + (au ? AURA_RGB[au] : '200,220,255') + ')'; c.lineWidth = 2; c.beginPath(); c.ellipse(sx, sy + 2, Wd * 0.42, Wd * 0.14, 0, 0, 7); c.stroke(); c.restore(); }
+    c.save(); c.globalAlpha = A * 0.3; c.fillStyle = '#000'; c.beginPath(); const bw = sheet ? H * 0.45 : Wd; c.ellipse(sx, sy + 2, bw * 0.3, bw * 0.1, 0, 0, 7); c.fill(); c.restore();
+    if (aEnch >= 10) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = A * Math.min(0.7, 0.25 + aEnch / 80) * (0.8 + 0.2 * Math.sin(G.now / 300)); c.strokeStyle = 'rgb(' + (au ? AURA_RGB[au] : '200,220,255') + ')'; c.lineWidth = 2; c.beginPath(); c.ellipse(sx, sy + 2, (sheet ? H * 0.45 : Wd) * 0.42, (sheet ? H * 0.45 : Wd) * 0.14, 0, 0, 7); c.stroke(); c.restore(); }
     // 뒤쪽 오라
     if (au && nm !== 'die') { const ae = img('aura_' + au); if (ae) { const ah = H * 1.25, aw = ah * ae.width / ae.height; c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = A * (0.55 + 0.2 * Math.sin(G.now / 220)); c.drawImage(ae, sx - aw / 2, sy + 10 - ah, aw, ah); c.restore(); } }
     c.save(); c.globalAlpha = A; c.translate(sx + ox, sy + 4 + oy); c.rotate(rot); c.scale((right ? -1 : 1), syk);
@@ -276,7 +288,7 @@
     // 강화 +4 이상: 몸 둘레 반짝임 / +7 이상은 오라 색
     if (wEnch >= 4 && nm !== 'die') {
       const rgb = au ? AURA_RGB[au] : '230,240,255'; c.globalCompositeOperation = 'lighter';
-      const n = Math.min(10, wEnch); for (let i = 0; i < n; i++) { const ph = (G.now / 900 + i / n) % 1; const px = Math.sin(i * 2.4 + G.now / 700) * Wd * 0.35, py = -H * (0.15 + ph * 0.85);
+      const n = Math.min(10, wEnch); for (let i = 0; i < n; i++) { const ph = (G.now / 900 + i / n) % 1; const px = Math.sin(i * 2.4 + G.now / 700) * (sheet ? H * 0.45 : Wd) * 0.35, py = -H * (0.15 + ph * 0.85);
         c.globalAlpha = A * (1 - ph) * 0.9; c.fillStyle = 'rgb(' + rgb + ')'; c.beginPath(); c.arc(px, py, 1.6 + (wEnch >= 9 ? 1 : 0), 0, 7); c.fill(); }
     }
     c.restore(); return true;
