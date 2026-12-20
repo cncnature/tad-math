@@ -63,5 +63,6 @@ CC-BY-SA 3.0 자산과 그 변경본은 동일하게 CC-BY-SA 3.0 으로 배포�
 
 [효과음·배경음악 (v8) - Suno AI로 제작]
 - assets/sfx 의 hd_sword, hd_claw, powers_shoot/fireball/freeze/thunder/shock/heal/shield/potion/teleport/quake,
-  level_up, inventory_inventory_coins 와 assets/music 의 title/battle/dungeon/cave/unrest_theme 는
+  level_up, inventory_inventory_coins, enemies_zombie_die 와 assets/music 의 모든 곡(title/town/overworld/forest/
+  dungeon/cave/boss/battle/unrest_theme)은
   Suno(https://suno.com, Premier 요금제)로 이 프로젝트를 위해 새로 만든 소리입니다. 길이 다듬기·음량 맞춤은 ffmpeg.
