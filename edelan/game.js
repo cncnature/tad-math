@@ -3481,3 +3481,25 @@ function compShop(w) {
   // 예전 저장(펫 등)에 남은 HD 키도 공개 그림으로 그린다
   const _ds = drawSprite; drawSprite = function (ctx, key, ...rest) { if (key && key.startsWith('en_hd_')) { const w = W[key.slice(3)]; if (w) key = 'en_' + w[0]; } return _ds(ctx, key, ...rest); };
 })();
+
+// ============================================================
+//  보호자 지급(TAD 공부방 부모 대시보드 ⚙️ → localStorage 'imm:gameGrants', 공부방 동기화 키)
+//  같은 사이트라 2초마다 확인해, 아직 받지 않은 지급(id 기준, 'edelan_grant_done')을 게임 중인 캐릭터에 더한다.
+//  캐릭터가 아직 없으면(제목 화면) 다음에 게임을 시작할 때 들어간다.
+// ============================================================
+setInterval(function applyParentGrant() {
+  try {
+    if (typeof G === 'undefined' || !G.started || !G.p) return;
+    const L = JSON.parse(localStorage.getItem('imm:gameGrants') || '[]') || []; if (!L.length) return;
+    const done = JSON.parse(localStorage.getItem('edelan_grant_done') || '[]');
+    const todo = L.filter(g => g && g.game === 'ed' && g.id && !done.includes(g.id)).reverse(); if (!todo.length) return;
+    const p = G.p; p.comp = p.comp || {}; p.comp.tix = p.comp.tix || { hero: 0, pet: 0 };
+    for (const g of todo) {
+      const gold = Math.max(0, +g.gold || 0), hero = Math.max(0, +g.hero || 0), pet = Math.max(0, +g.pet || 0);
+      p.gold = (p.gold || 0) + gold; p.comp.tix.hero = (p.comp.tix.hero || 0) + hero; p.comp.tix.pet = (p.comp.tix.pet || 0) + pet;
+      done.push(g.id); UI.log(`🎁 보호자 지급: 골드 +${gold.toLocaleString()} · 영웅 소환권 +${hero} · 펫 소환권 +${pet}`, 'rare');
+    }
+    localStorage.setItem('edelan_grant_done', JSON.stringify(done.slice(-300)));
+    UI.dirty(); if (typeof saveGame === 'function') saveGame();
+  } catch (e) { }
+}, 2000);

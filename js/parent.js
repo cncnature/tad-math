@@ -86,14 +86,29 @@ window.PARENT_INIT=function(A){
   function set(){ const c=cfg(); const saved=store.get('parentAuth',null);
     shell('set',`<div class="card"><h3>🎮 게임 시간 제한</h3><p>에델란 연대기·일평제국의 플레이 시간 제한입니다. 지금: <b>${c.gameLimit?'제한 있음(공부로 번 시간만큼)':'제한 없음'}</b></p>
         <label class="pa-ck"><input type="checkbox" id="pa-lim" ${c.gameLimit?'checked':''}> 게임 시간 제한 켜기 (끄면 시간 제한 없이 플레이)</label><p class="muted small">이 설정은 아이 계정과 동기화되어 모든 기기에 적용됩니다(로그인해 둔 경우).</p></div>
+      <div class="card"><h3>🎁 게임 아이템 지급</h3><p class="muted small">지급은 게임이 열려 있으면 2초 안에, 아니면 다음에 게임을 열 때 들어갑니다. 아이가 공부방에 로그인(동기화)해 두면 다른 기기에서 지급해도 아이 기기에 들어갑니다. 지급 하나는 기기마다 한 번만 들어갑니다.</p>
+        <h4>⚔️ 에델란 연대기</h4><div class="pa-grant"><label>골드<input type="number" min="0" id="pg-gold" value="0"></label><label>영웅 소환권<input type="number" min="0" id="pg-hero" value="0"></label><label>펫 소환권<input type="number" min="0" id="pg-pet" value="0"></label></div>
+        <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm ghost" data-pre="ed">빠른 입력: 골드 1,000,000 · 소환권 각 100</button><button class="btn sm" id="pg-ed">에델란에 지급</button></div>
+        <h4>🏰 일평제국</h4><div class="pa-grant"><label>코인(골드)<input type="number" min="0" id="pg-coin" value="0"></label><label>뽑기권<input type="number" min="0" id="pg-tix" value="0"></label></div>
+        <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm ghost" data-pre="op">빠른 입력: 코인 100,000 · 뽑기권 100</button><button class="btn sm" id="pg-op">일평제국에 지급</button></div>
+        <p id="pg-msg"></p>${pendHtml()}</div>
       <div class="card"><h3>🔑 비밀번호 바꾸기</h3>${saved?'':'<p class="bad">아직 처음 비밀번호(admin)를 쓰고 있습니다. 바꿔 주세요.</p>'}
         <label>아이디<input id="pa-nid" value="${esc(saved?saved.id:DEF_ID)}"></label><label>새 비밀번호<input id="pa-npw" type="password" autocomplete="new-password"></label><label>새 비밀번호 확인<input id="pa-npw2" type="password" autocomplete="new-password"></label>
         <div class="row"><button class="btn" id="pa-save">저장</button></div><p id="pa-smsg"></p></div>`);
+    const num=id=>Math.max(0,Math.min(1e9,Math.floor(+$(id).value||0)));
+    document.querySelectorAll('[data-pre]').forEach(b=>b.onclick=()=>{ if(b.dataset.pre==='ed'){ $('#pg-gold').value=1000000; $('#pg-hero').value=100; $('#pg-pet').value=100; } else { $('#pg-coin').value=100000; $('#pg-tix').value=100; } });
+    // 지급 목록은 imm:gameGrants(공부방 로그인 시 동기화) — 게임은 지급 id 로 한 번만 받는다
+    const addGrant=(game,add,txt)=>{ const L=store.get('gameGrants',[])||[]; L.unshift(Object.assign({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),game,t:Date.now(),txt},add)); store.set('gameGrants',L.slice(0,100)); };
+    $('#pg-ed').onclick=()=>{ const g={gold:num('#pg-gold'),hero:num('#pg-hero'),pet:num('#pg-pet')}; if(!g.gold&&!g.hero&&!g.pet) return; addGrant('ed',g,`골드 ${g.gold.toLocaleString()} · 영웅 ${g.hero} · 펫 ${g.pet}`); set(); $('#pg-msg').textContent='에델란 연대기에 지급했습니다. 게임에서 몇 초 안에 들어갑니다.'; $('#pg-msg').className='ok'; };
+    $('#pg-op').onclick=()=>{ const g={coin:num('#pg-coin'),tix:num('#pg-tix')}; if(!g.coin&&!g.tix) return; addGrant('op',g,`코인 ${g.coin.toLocaleString()} · 뽑기권 ${g.tix}`); set(); $('#pg-msg').textContent='일평제국에 지급했습니다. 게임에서 몇 초 안에 들어갑니다.'; $('#pg-msg').className='ok'; };
     $('#pa-lim').onchange=e=>{ store.set('parentCfg',Object.assign(cfg(),{gameLimit:e.target.checked,changed:Date.now()})); set(); };
     $('#pa-save').onclick=async()=>{ const id=$('#pa-nid').value.trim(), a=$('#pa-npw').value, b=$('#pa-npw2').value; const m=$('#pa-smsg');
       if(!id||a.length<4){ m.textContent='아이디와 4자 이상 비밀번호를 넣어 주세요.'; m.className='bad'; return; } if(a!==b){ m.textContent='비밀번호 확인이 다릅니다.'; m.className='bad'; return; }
       store.set('parentAuth',{id,h:await hashOf(id,a),when:Date.now()}); m.textContent='저장했습니다. 다음 로그인부터 새 비밀번호를 쓰세요.'; m.className='ok'; }; }
 
+  function pendHtml(){ const L=store.get('gameGrants',[])||[]; if(!L.length) return '';
+    let doneE=[],doneO=[]; try{ doneE=JSON.parse(localStorage.getItem('edelan_grant_done')||'[]'); doneO=JSON.parse(localStorage.getItem('op:grant_done')||'[]'); }catch(e){}
+    return `<details open><summary>지급 기록(최근 20개)</summary><ul class="bul">${L.slice(0,20).map(g=>{ const ok=(g.game==='ed'?doneE:doneO).includes(g.id); return `<li>${new Date(g.t).toLocaleString('ko')} · ${g.game==='ed'?'⚔️ 에델란':'🏰 일평제국'} · ${esc(g.txt||'')} · <span class="${ok?'ok':'muted'}">${ok?'이 기기 게임에 들어감':'게임을 열면 들어감'}</span></li>`; }).join('')}</ul></details>`; }
   function route(r,p){ if(r!=='parent') return false; if(!authed()){ login(); return true; }
     const tab=(p&&p[1])||'kid'; ({kid,road,info,check,set}[tab]||kid)(); return true; }
   window.PARENT={route};

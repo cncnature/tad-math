@@ -814,3 +814,4 @@ body.ed-on{overflow:hidden}
 .pa-road{list-style:none;padding:0;border-left:3px solid #c9d3ea;margin-left:8px}.pa-road li{position:relative;padding:6px 0 10px 16px}.pa-road li::before{content:"";position:absolute;left:-8px;top:10px;width:13px;height:13px;border-radius:50%;background:#fff;border:3px solid #3b6fd8}.pa-road li.past{opacity:.55}.pa-road li.now::before{background:#3b6fd8}.pa-road time{font-weight:700;color:#3b6fd8;font-size:.85rem}.pa-road p{margin:2px 0}
 .pa-st{font-size:.7rem;padding:2px 7px;border-radius:10px;background:#eee;vertical-align:middle}.pa-st.ok{background:#dff3e4;color:#1d6b33}.pa-st.warn{background:#fff1d0;color:#8a5a00}
 .pa-info p{line-height:1.55}.pa-ck{display:flex!important;gap:8px;align-items:flex-start;margin:6px 0;cursor:pointer}.pa-ck input{margin-top:4px}
+.pa-grant{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.pa-grant label{margin:4px 0}
