@@ -173,7 +173,7 @@
   const TINTFX = { spark_red: 'hue-rotate(-40deg) saturate(1.6)', spark_orange: 'hue-rotate(-15deg)', runes: 'hue-rotate(-150deg) saturate(1.2)', spark_green: null, hd_portal: 'hue-rotate(60deg)', icicle: null };
   window.HDFX_fx = function (f, s) {
     const d = FXMAP[f.key]; if (!d) return false;
-    const el = filtered('fx_' + d[0], TINTFX[f.key] || null); if (!el) return false;
+    const el = filtered('fx_' + d[0], f.tint || TINTFX[f.key] || null); if (!el) return false;
     const k = Math.min(1, (G.now - f.t0) / (f.dur || 500)); if (k >= 1) return true;
     const sc = (f.scale || 1) * S(); const base = d[2] * sc; const asp = el.width / el.height;
     const c = ctx; c.save(); c.globalCompositeOperation = 'lighter';
@@ -208,10 +208,11 @@
     c.restore(); return true;
   };
   // 근접 타격 효과: 칼질(플레이어·동료) / 할퀴기(몬스터)
+  const SLASH_TINT = { '': null, '90,170,255': null, '190,110,255': 'hue-rotate(60deg) saturate(1.4)', '255,210,90': 'hue-rotate(175deg) saturate(1.6) brightness(1.1)', '255,70,50': 'hue-rotate(140deg) saturate(2)' };
   function slashAt(from, to, key) {
     const a = toScreen(from.x, from.y), b = toScreen(to.x, to.y); const ang = Math.atan2(b.y - a.y, b.x - a.x);
     try { sfx(key === 'hd_claw' ? 'hd_claw' : 'hd_sword', key === 'hd_claw' ? 0.45 : 0.4); } catch (e) { }
-    G.fx.push({ key, x: to.x, y: to.y, t0: G.now, dur: key === 'hd_claw' ? 320 : 280, scale: 1, dir: 0, ang: key === 'hd_claw' ? ang * 0.3 : ang, flip: Math.random() < 0.5 });
+    G.fx.push({ key, x: to.x, y: to.y, t0: G.now, dur: key === 'hd_claw' ? 320 : 280, scale: 1, dir: 0, ang: key === 'hd_claw' ? ang * 0.3 : ang, flip: Math.random() < 0.5, tint: key === 'hd_slash' && from === G.p ? SLASH_TINT[(window.HD_ENCH_TINT && window.HD_ENCH_TINT(G.p)) || ''] : null, scale: key === 'hd_slash' && from === G.p && window.HD_ENCH_TINT && window.HD_ENCH_TINT(G.p) ? 1.25 : 1 });
   }
   const _rph = resolvePlayerHit;
   resolvePlayerHit = function (p, mo, arrow, mult, forceHit) {
@@ -233,6 +234,78 @@
     const hp = a && a.hp; const r = _as.apply(this, arguments);
     if (!magic && a && a.hp < hp && Math.hypot(a.x - mo.x, a.y - mo.y) < 2.2) slashAt(mo, a, 'hd_claw'); return r;
   };
+
+  // ---------- 플레이어·영웅 동료: 고화질 캐릭터 + 강화 오라 ----------
+  ['knight', 'elf', 'wizard', 'darkelf'].forEach(c => ['m', 'f'].forEach(g => img('hero_' + c + '_' + g)));
+  ['blue', 'purple', 'gold', 'red'].forEach(n => img('aura_' + n));
+  function itemOf(p, slot) { const u = p.equip && p.equip[slot]; return u ? (p.inv || []).find(i => i.uid === u) : null; }
+  // 무기 강화 단계 → 오라 (리니지식: +7 파랑, +9 보라, +10 금빛, +12 붉은빛)
+  function auraOf(ench) { return ench >= 12 ? 'red' : ench >= 10 ? 'gold' : ench >= 9 ? 'purple' : ench >= 7 ? 'blue' : null; }
+  const AURA_RGB = { blue: '90,170,255', purple: '190,110,255', gold: '255,210,90', red: '255,70,50' };
+  window.HD_ENCH_TINT = function (p) { const w = p && itemOf(p, 'weapon'); const a = auraOf((w && w.ench) || 0); return a ? AURA_RGB[a] : null; };
+  function armorEnch(p) { let t = 0; for (const k of ['armor', 'helm', 'shield', 'boots', 'gloves', 'cloak']) { const it = itemOf(p, k); if (it) t += it.ench || 0; } return t; }
+  function drawHero(ent, cls, g, sx, sy, scale, wEnch, aEnch, alpha) {
+    const name = 'hero_' + cls + '_' + g; const el = img(name); if (!el) return false;
+    const right = faceRight(ent, ent.dir); const an = actAnim(ent);
+    const H = 92 * scale, Wd = H * el.width / el.height; const t = an.t, nm = an.name;
+    let ox = 0, oy = 0, rot = 0, sxk = 1, syk = 1, flash = 0;
+    const k = Math.min(1, Math.max(0, t / 420));
+    if (nm === 'run') { const ph = t / 90; oy = -Math.abs(Math.sin(ph)) * 4; rot = Math.sin(ph) * 0.04; }
+    else if (nm === 'swing' || nm === 'shoot' || nm === 'cast') { const l = Math.sin(k * Math.PI); if (nm === 'cast') syk = 1 + l * 0.05; else { ox = (right ? 1 : -1) * l * 10; rot = (right ? 1 : -1) * l * 0.08; } }
+    else if (nm === 'hit') { ox = Math.sin(t * 0.09) * 3 * (1 - k); flash = 0.3 * (1 - k); }
+    else if (nm === 'die') { const d = Math.min(1, t / 500); rot = (right ? 1 : -1) * d * 1.3; oy = d * H * 0.18; }
+    else { const b = Math.sin(t / 480); syk = 1 + b * 0.015; }
+    const c = ctx, A = alpha === undefined ? (c.globalAlpha || 1) : alpha;
+    const au = auraOf(wEnch);
+    // 바닥 고리: 방어구 강화 합이 높을수록 진하게
+    c.save(); c.globalAlpha = A * 0.3; c.fillStyle = '#000'; c.beginPath(); c.ellipse(sx, sy + 2, Wd * 0.3, Wd * 0.1, 0, 0, 7); c.fill(); c.restore();
+    if (aEnch >= 10) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = A * Math.min(0.7, 0.25 + aEnch / 80) * (0.8 + 0.2 * Math.sin(G.now / 300)); c.strokeStyle = 'rgb(' + (au ? AURA_RGB[au] : '200,220,255') + ')'; c.lineWidth = 2; c.beginPath(); c.ellipse(sx, sy + 2, Wd * 0.42, Wd * 0.14, 0, 0, 7); c.stroke(); c.restore(); }
+    // 뒤쪽 오라
+    if (au && nm !== 'die') { const ae = img('aura_' + au); if (ae) { const ah = H * 1.25, aw = ah * ae.width / ae.height; c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = A * (0.55 + 0.2 * Math.sin(G.now / 220)); c.drawImage(ae, sx - aw / 2, sy + 10 - ah, aw, ah); c.restore(); } }
+    c.save(); c.globalAlpha = A; c.translate(sx + ox, sy + 4 + oy); c.rotate(rot); c.scale((right ? -1 : 1), syk);
+    c.drawImage(el, -Wd / 2, -H, Wd, H);
+    if (flash > 0) { const w = filtered(name, 'brightness(0) invert(1)'); if (w) { c.globalAlpha = A * flash; c.globalCompositeOperation = 'lighter'; c.drawImage(w, -Wd / 2, -H, Wd, H); } }
+    // 강화 +4 이상: 몸 둘레 반짝임 / +7 이상은 오라 색
+    if (wEnch >= 4 && nm !== 'die') {
+      const rgb = au ? AURA_RGB[au] : '230,240,255'; c.globalCompositeOperation = 'lighter';
+      const n = Math.min(10, wEnch); for (let i = 0; i < n; i++) { const ph = (G.now / 900 + i / n) % 1; const px = Math.sin(i * 2.4 + G.now / 700) * Wd * 0.35, py = -H * (0.15 + ph * 0.85);
+        c.globalAlpha = A * (1 - ph) * 0.9; c.fillStyle = 'rgb(' + rgb + ')'; c.beginPath(); c.arc(px, py, 1.6 + (wEnch >= 9 ? 1 : 0), 0, 7); c.fill(); }
+    }
+    c.restore(); return true;
+  }
+  function genderOf(p) { return p.gender || (typeof bodyOf === 'function' && bodyOf(p) === 'male' ? 'm' : 'f'); }
+  const _drawPlayer = drawPlayer;
+  drawPlayer = function (p, sx, sy) {
+    if (G.opts && G.opts.hdHero === false) return _drawPlayer(p, sx, sy);
+    let alpha; if (!p.dead && p.buffs && p.buffs.veil > G.now) alpha = 0.6; if (!p.dead && p.invis) alpha = 0.35 + 0.08 * Math.sin(G.now / 200);
+    const w = itemOf(p, 'weapon');
+    if (!drawHero(p, p.cls, genderOf(p), sx, sy, CHAR_SCALE, (w && w.ench) || 0, armorEnch(p), alpha)) return _drawPlayer(p, sx, sy);
+  };
+  const _drawAlly2 = drawAlly;
+  drawAlly = function (a, sx, sy) {
+    if (a.dead || !a.ref || a.ref.kind === 'pet' || !a.ref.cls) return _drawAlly2(a, sx, sy);
+    if (!img('hero_' + a.ref.cls + '_' + (a.ref.g || 'm'))) return _drawAlly2(a, sx, sy);
+    const keepS = a.sprKey, keepL = a.layers; a.sprKey = '__none__'; a.layers = { L: {}, F: {} }; _drawAlly2(a, sx, sy); a.sprKey = keepS; a.layers = keepL;
+    const gi = a.ref.gi || 0; drawHero(a, a.ref.cls, a.ref.g || 'm', sx, sy, CHAR_SCALE * 0.95, gi >= 9 ? 12 : gi >= 7 ? 10 : gi >= 5 ? 9 : gi >= 3 ? 7 : gi >= 1 ? 4 : 0, 0);
+  };
+
+
+  // 인벤토리·장비 칸: 강화 단계별 빛 테두리
+  (function () {
+    const st = document.createElement('style'); st.textContent = `
+      .ench-4{box-shadow:inset 0 0 6px rgba(230,240,255,.55)} .ench-4 .en{color:#e8f0ff}
+      .ench-7{box-shadow:inset 0 0 8px rgba(90,170,255,.9),0 0 6px rgba(90,170,255,.7)} .ench-7 .en{color:#7cc0ff;text-shadow:0 0 4px #39f}
+      .ench-9{box-shadow:inset 0 0 9px rgba(190,110,255,.95),0 0 8px rgba(190,110,255,.8)} .ench-9 .en{color:#d39bff;text-shadow:0 0 5px #a4f}
+      .ench-10{box-shadow:inset 0 0 10px rgba(255,210,90,1),0 0 10px rgba(255,200,60,.85);animation:enchp 1.6s infinite} .ench-10 .en{color:#ffd860;text-shadow:0 0 6px #fa0}
+      .ench-12{box-shadow:inset 0 0 12px rgba(255,70,50,1),0 0 12px rgba(255,60,40,.9);animation:enchp 1.1s infinite} .ench-12 .en{color:#ff7a5a;text-shadow:0 0 6px #f30}
+      @keyframes enchp{50%{filter:brightness(1.35)}}`;
+    document.head.appendChild(st);
+    const mark = () => { for (const en of document.querySelectorAll('.en')) { const c = en.parentElement; const v = parseInt(en.textContent.replace('+', '')) || 0;
+      const k = v >= 12 ? 12 : v >= 10 ? 10 : v >= 9 ? 9 : v >= 7 ? 7 : v >= 4 ? 4 : 0; const want = k ? 'ench-' + k : '';
+      if (c.dataset.ek !== want) { c.classList.remove('ench-4', 'ench-7', 'ench-9', 'ench-10', 'ench-12'); if (want) c.classList.add(want); c.dataset.ek = want; } } };
+    new MutationObserver(() => { clearTimeout(mark.t); mark.t = setTimeout(mark, 50); }).observe(document.body, { childList: true, subtree: true });
+  })();
+
   // 시작 화면 배경음악 (첫 클릭 뒤 — 브라우저 자동재생 제한)
   setTimeout(() => { try { if (typeof G !== 'undefined' && !G.started && SND.on) playMusic('title_theme'); } catch (e) { } }, 300);
   document.addEventListener('pointerdown', function t() {
