@@ -310,9 +310,13 @@
   // ---------- 고화질 아이템 아이콘 (icons_hd.webp: 128px 칸, 8열 — 기존 번호 그대로 + 새 칸 256~265) ----------
   (function () {
     const hi = new Image(); hi.onload = () => {
-      iconStyle = function (idx) { const x = (idx % 8) * 64, y = Math.floor(idx / 8) * 64; return `background-image:url(assets/ui/icons_hd.webp);background-size:512px 2176px;background-position:-${x}px -${y}px;`; };
+      iconStyle = function (idx) { const x = (idx % 8) * 64, y = Math.floor(idx / 8) * 64; return `background-image:url(assets/ui/icons_hd.webp);background-size:512px 2304px;background-position:-${x}px -${y}px;`; };
       const SET = { flame_sword: 259, thunder_staff: 260, holy_mace: 261, elven_bow: 262, crossbow: 263, abyss_blade: 264, drake_scale: 265, dragon_sword: 264 };
       for (const k in ITEMS) { const d = ITEMS[k]; if (SET[k]) d.icon = SET[k]; else if (d.slot === 'belt') d.icon = 256; else if (d.slot === 'earring') d.icon = 257; else if (d.slot === 'shirt') d.icon = 258; }
+      const SP = ['energy_bolt','heal','shield','ice_dagger','teleport','fireball','greater_heal','haste','chain_light','meteor','multi_shot','wind_grace','earth_ward','spirit_arrow','bash','iron_wall','whirlwind','shadow_strike','venom_blade','shadow_veil','blade_storm'];
+      const SPI = {}; SP.forEach((k, i) => SPI[k] = 266 + i);
+      const _si = spellIcon; spellIcon = function (id) { return SPI[id] !== undefined ? SPI[id] : _si(id); };
+      for (const k in ITEMS) { const d = ITEMS[k]; if (d.type === 'book' && SPI[d.spell] !== undefined) d.icon = SPI[d.spell]; }
       try { if (G.started) { renderHotbar(); UI.refresh && UI.refresh(); } } catch (e) { }
     }; hi.src = 'assets/ui/icons_hd.webp';
   })();
