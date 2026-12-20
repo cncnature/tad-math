@@ -236,7 +236,7 @@
   };
 
   // ---------- 플레이어·영웅 동료: 고화질 캐릭터 + 강화 오라 ----------
-  ['knight', 'elf', 'wizard', 'darkelf'].forEach(c => ['m', 'f'].forEach(g => img('hero_' + c + '_' + g)));
+  ['knight', 'elf', 'wizard', 'darkelf'].forEach(c => ['m', 'f'].forEach(g => { img('hero_' + c + '_' + g); img('herosheet_' + c + '_' + g); }));
   ['blue', 'purple', 'gold', 'red'].forEach(n => img('aura_' + n));
   function itemOf(p, slot) { const u = p.equip && p.equip[slot]; return u ? (p.inv || []).find(i => i.uid === u) : null; }
   // 무기 강화 단계 → 오라 (리니지식: +7 파랑, +9 보라, +10 금빛, +12 붉은빛)
@@ -244,13 +244,20 @@
   const AURA_RGB = { blue: '90,170,255', purple: '190,110,255', gold: '255,210,90', red: '255,70,50' };
   window.HD_ENCH_TINT = function (p) { const w = p && itemOf(p, 'weapon'); const a = auraOf((w && w.ench) || 0); return a ? AURA_RGB[a] : null; };
   function armorEnch(p) { let t = 0; for (const k of ['armor', 'helm', 'shield', 'boots', 'gloves', 'cloak']) { const it = itemOf(p, k); if (it) t += it.ench || 0; } return t; }
+  // 방향: dir 0=SW 1=W 2=NW 3=N 4=NE 5=E 6=SE 7=S → [열, 좌우반전]
+  const POSE = { 0: [0, 0], 1: [0, 0], 2: [1, 0], 3: [3, 0], 4: [1, 1], 5: [0, 1], 6: [0, 1], 7: [2, 0] };
   function drawHero(ent, cls, g, sx, sy, scale, wEnch, aEnch, alpha) {
-    const name = 'hero_' + cls + '_' + g; const el = img(name); if (!el) return false;
-    const right = faceRight(ent, ent.dir); const an = actAnim(ent);
-    const H = 92 * scale, Wd = H * el.width / el.height; const t = an.t, nm = an.name;
+    const sheet = img('herosheet_' + cls + '_' + g);
+    const name = sheet ? 'herosheet_' + cls + '_' + g : 'hero_' + cls + '_' + g; const el = sheet || img(name); if (!el) return false;
+    const an = actAnim(ent); const pose = POSE[ent.dir < 0 ? 7 : ent.dir] || [0, 0];
+    let col = pose[0], right = sheet ? !!pose[1] : faceRight(ent, ent.dir);
+    const walking = an.name === 'run';
+    if (sheet && walking) { const back = col === 1 || col === 3; col = (back ? 8 : 4) + (Math.floor(an.t / 140) % 4); }
+    const CW = 200, CHh = 260;
+    const H = 92 * scale * (sheet ? 260 / 236 : 1), Wd = sheet ? H * CW / CHh : H * el.width / el.height; const t = an.t, nm = an.name;
     let ox = 0, oy = 0, rot = 0, sxk = 1, syk = 1, flash = 0;
     const k = Math.min(1, Math.max(0, t / 420));
-    if (nm === 'run') { const ph = t / 90; oy = -Math.abs(Math.sin(ph)) * 4; rot = Math.sin(ph) * 0.04; }
+    if (nm === 'run') { if (!sheet) { const ph = t / 90; oy = -Math.abs(Math.sin(ph)) * 4; rot = Math.sin(ph) * 0.04; } else { oy = -Math.abs(Math.sin(t / 140 * Math.PI / 2)) * 2; } }
     else if (nm === 'swing' || nm === 'shoot' || nm === 'cast') { const l = Math.sin(k * Math.PI); if (nm === 'cast') syk = 1 + l * 0.05; else { ox = (right ? 1 : -1) * l * 10; rot = (right ? 1 : -1) * l * 0.08; } }
     else if (nm === 'hit') { ox = Math.sin(t * 0.09) * 3 * (1 - k); flash = 0.3 * (1 - k); }
     else if (nm === 'die') { const d = Math.min(1, t / 500); rot = (right ? 1 : -1) * d * 1.3; oy = d * H * 0.18; }
@@ -263,8 +270,9 @@
     // 뒤쪽 오라
     if (au && nm !== 'die') { const ae = img('aura_' + au); if (ae) { const ah = H * 1.25, aw = ah * ae.width / ae.height; c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = A * (0.55 + 0.2 * Math.sin(G.now / 220)); c.drawImage(ae, sx - aw / 2, sy + 10 - ah, aw, ah); c.restore(); } }
     c.save(); c.globalAlpha = A; c.translate(sx + ox, sy + 4 + oy); c.rotate(rot); c.scale((right ? -1 : 1), syk);
-    c.drawImage(el, -Wd / 2, -H, Wd, H);
-    if (flash > 0) { const w = filtered(name, 'brightness(0) invert(1)'); if (w) { c.globalAlpha = A * flash; c.globalCompositeOperation = 'lighter'; c.drawImage(w, -Wd / 2, -H, Wd, H); } }
+    const yo = sheet ? H * 10 / 260 : 0;
+    if (sheet) c.drawImage(el, col * CW, 0, CW, CHh, -Wd / 2, -H + yo, Wd, H); else c.drawImage(el, -Wd / 2, -H, Wd, H);
+    if (flash > 0) { const w = filtered(name, 'brightness(0) invert(1)'); if (w) { c.globalAlpha = A * flash; c.globalCompositeOperation = 'lighter'; if (sheet) c.drawImage(w, col * CW, 0, CW, CHh, -Wd / 2, -H + yo, Wd, H); else c.drawImage(w, -Wd / 2, -H, Wd, H); } }
     // 강화 +4 이상: 몸 둘레 반짝임 / +7 이상은 오라 색
     if (wEnch >= 4 && nm !== 'die') {
       const rgb = au ? AURA_RGB[au] : '230,240,255'; c.globalCompositeOperation = 'lighter';
@@ -284,7 +292,7 @@
   const _drawAlly2 = drawAlly;
   drawAlly = function (a, sx, sy) {
     if (a.dead || !a.ref || a.ref.kind === 'pet' || !a.ref.cls) return _drawAlly2(a, sx, sy);
-    if (!img('hero_' + a.ref.cls + '_' + (a.ref.g || 'm'))) return _drawAlly2(a, sx, sy);
+    if (!img('hero_' + a.ref.cls + '_' + (a.ref.g || 'm')) && !img('herosheet_' + a.ref.cls + '_' + (a.ref.g || 'm'))) return _drawAlly2(a, sx, sy);
     const keepS = a.sprKey, keepL = a.layers; a.sprKey = '__none__'; a.layers = { L: {}, F: {} }; _drawAlly2(a, sx, sy); a.sprKey = keepS; a.layers = keepL;
     const gi = a.ref.gi || 0; drawHero(a, a.ref.cls, a.ref.g || 'm', sx, sy, CHAR_SCALE * 0.95, gi >= 9 ? 12 : gi >= 7 ? 10 : gi >= 5 ? 9 : gi >= 3 ? 7 : gi >= 1 ? 4 : 0, 0);
   };
