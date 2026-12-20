@@ -55,7 +55,7 @@ CC-BY-SA 3.0 자산과 그 변경본은 동일하게 CC-BY-SA 3.0 으로 배포�
 캐릭터 관리 도구(admin.html)와 Play.bat 도 공개판에서는 뺐습니다.
 
 [고해상도 그림 (v8) - Magnific AI 이미지 생성기로 제작]
-- 시작·로딩·사망 배경(assets/ui/*_bg.webp), 직업·NPC 초상화(assets/ui/portraits/),
+- 시작·로딩·사망 배경(assets/ui/*_bg.webp), 직업·NPC 초상화(assets/ui/portraits/), 아이템 아이콘(assets/ui/icons_hd.webp),
   몬스터 그림·바닥 텍스처·공격/마법 효과(assets/hd/)는 Magnific(구 Freepik) AI 이미지 생성기
   (모델 Google Nano Banana)로 이 프로젝트를 위해 새로 만든 그림입니다. https://www.magnific.com
 - 배경 제거·자르기·이음매 처리는 rembg(MIT)와 직접 작성한 스크립트로 했습니다.

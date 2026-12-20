@@ -306,6 +306,17 @@
     new MutationObserver(() => { clearTimeout(mark.t); mark.t = setTimeout(mark, 50); }).observe(document.body, { childList: true, subtree: true });
   })();
 
+
+  // ---------- 고화질 아이템 아이콘 (icons_hd.webp: 128px 칸, 8열 — 기존 번호 그대로 + 새 칸 256~265) ----------
+  (function () {
+    const hi = new Image(); hi.onload = () => {
+      iconStyle = function (idx) { const x = (idx % 8) * 64, y = Math.floor(idx / 8) * 64; return `background-image:url(assets/ui/icons_hd.webp);background-size:512px 2176px;background-position:-${x}px -${y}px;`; };
+      const SET = { flame_sword: 259, thunder_staff: 260, holy_mace: 261, elven_bow: 262, crossbow: 263, abyss_blade: 264, drake_scale: 265, dragon_sword: 264 };
+      for (const k in ITEMS) { const d = ITEMS[k]; if (SET[k]) d.icon = SET[k]; else if (d.slot === 'belt') d.icon = 256; else if (d.slot === 'earring') d.icon = 257; else if (d.slot === 'shirt') d.icon = 258; }
+      try { if (G.started) { renderHotbar(); UI.refresh && UI.refresh(); } } catch (e) { }
+    }; hi.src = 'assets/ui/icons_hd.webp';
+  })();
+
   // 시작 화면 배경음악 (첫 클릭 뒤 — 브라우저 자동재생 제한)
   setTimeout(() => { try { if (typeof G !== 'undefined' && !G.started && SND.on) playMusic('title_theme'); } catch (e) { } }, 300);
   document.addEventListener('pointerdown', function t() {
