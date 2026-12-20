@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>에델란 연대기 — 캐릭터 관리</title>
+<style>
+body{margin:0;background:#120f0a url(assets/ui/load_bg.webp) center/cover fixed;color:#e8dcc0;font:13px "Malgun Gothic",sans-serif}
+#wrap{max-width:1180px;margin:16px auto;background:rgba(14,11,7,.93);border:1px solid #6a5430;box-shadow:0 0 30px #000;padding:14px 18px}
+h1{margin:0 0 6px;color:#f0d08a;font-size:22px;letter-spacing:3px}h3{color:#f0d9a0;margin:12px 0 6px;border-bottom:1px solid #4a3c22;padding-bottom:3px}
+button,select,input{background:#221c12;color:#e8dcc0;border:1px solid #6a5430;padding:3px 7px;font:inherit;border-radius:2px}
+button{cursor:pointer;background:linear-gradient(#3a2e1a,#241c10)}button:hover{border-color:#e8c870}button.pri{border-color:#e8c870;color:#ffe9a8;font-weight:bold}button.danger{border-color:#a33;color:#f99}
+input[type=number]{width:80px}.small{font-size:11px}.dim{color:#998}
+#bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;position:sticky;top:0;background:#120f0a;padding:6px 0;z-index:5;border-bottom:1px solid #4a3c22}
+#status{margin-left:auto;color:#9f9}#status.warn{color:#fc6}
+.tabs{display:flex;gap:4px;margin:10px 0}.tabs button.on{border-color:#e8c870;color:#ffe9a8;background:#3a2e1a}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px 14px}.grid label{display:flex;justify-content:space-between;align-items:center;gap:6px}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #2c2418;padding:3px 5px;text-align:left}th{color:#c9b27a;position:sticky;top:0;background:#17130c;z-index:1}
+tr:hover td{background:#1e1a12}.eq{color:#7fc;font-size:11px}
+.gb{display:inline-block;min-width:26px;text-align:center;font-weight:bold;font-size:11px;border-radius:3px;padding:0 3px;color:#111}
+.gF{background:#8a8a8a}.gE{background:#b0b0b0}.gD{background:#9fd08f}.gC{background:#7fc0ff}.gB{background:#6f8fff}.gA{background:#c08fff}.gS{background:#ffd060}.gSS{background:#ffa040}.gSSS{background:#ff6060}.gEX{background:#ff60d0}.gUX{background:linear-gradient(90deg,#f66,#fd6,#6f9,#6cf,#c6f)}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0}.spells{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+.note{background:#2a2410;border:1px solid #6a5a20;padding:6px 8px;color:#ffe9a8;margin:6px 0}
+.tbl{max-height:62vh;overflow:auto}
+</style></head>
+<body><div id="tad-lock" style="position:fixed;inset:0;z-index:99999;background:#0d0b09;color:#eee;display:flex;align-items:center;justify-content:center;font-family:'Malgun Gothic',sans-serif">
+<form id="tad-lock-f" style="background:#1c1814;border:1px solid #5a4630;border-radius:10px;padding:24px 28px;width:300px">
+<h2 style="margin:0 0 6px;color:#e8c27a;font-size:18px">🔒 캐릭터 관리 — 보호자 전용</h2>
+<p style="margin:0 0 14px;font-size:13px;color:#bba">공부방 부모 대시보드와 같은 아이디·비밀번호로 들어옵니다.</p>
+<input id="tad-id" placeholder="아이디" autocomplete="username" style="width:100%;box-sizing:border-box;margin-bottom:8px;padding:8px">
+<input id="tad-pw" type="password" placeholder="비밀번호" autocomplete="current-password" style="width:100%;box-sizing:border-box;margin-bottom:10px;padding:8px">
+<button style="width:100%;padding:9px;background:#8a6a30;color:#fff;border:0;border-radius:6px;font-weight:bold">들어가기</button>
+<div id="tad-msg" style="margin-top:8px;font-size:13px;color:#f88"></div></form></div>
+<script>
+// 보호자 잠금: 공부방 부모 계정(SHA-256 해시 비교, 바꾼 비밀번호는 imm:parentAuth)과 같은 방식
+(function () {
+  const lock = document.getElementById('tad-lock');
+  try { if (+sessionStorage.getItem('tad:parent') > Date.now()) { lock.remove(); return; } } catch (e) { }
+  const hashOf = async (id, pw) => { const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`tad-parent|${id}|${pw}`)); return [...new Uint8Array(h)].map(x => x.toString(16).padStart(2, '0')).join(''); };
+  document.getElementById('tad-lock-f').onsubmit = async (e) => {
+    e.preventDefault();
+    const id = document.getElementById('tad-id').value.trim(), pw = document.getElementById('tad-pw').value;
+    let saved = null; try { saved = JSON.parse(localStorage.getItem('imm:parentAuth') || 'null'); } catch (e) { }
+    const ok = saved && saved.h ? (id === saved.id && await hashOf(id, pw) === saved.h) : (id === 'admin' && await hashOf(id, pw) === await hashOf('admin', 'admin'));
+    if (!ok) { document.getElementById('tad-msg').textContent = '아이디 또는 비밀번호가 맞지 않습니다.'; return; }
+    try { sessionStorage.setItem('tad:parent', String(Date.now() + 12 * 3600e3)); } catch (e) { }
+    lock.remove();
+  };
+})();
+</script>
+<div id="wrap">
+<h1>캐릭터 관리</h1>
+<div class="dim small">에델란 연대기 세이브 편집기 · 저장하면 열려 있는 게임 창이 자동으로 다시 불러옵니다.</div>
+<div id="bar">
+  <button class="pri" onclick="save()">💾 저장</button><button onclick="loadSaveData();renderAdmin()">되돌리기</button>
+  <button onclick="backup()">백업 파일 받기</button><label class="dim small">백업 불러오기 <input type="file" accept=".json" onchange="restore(this)"></label>
+  <span id="status"></span>
+</div>
+<div id="tabs" class="tabs"></div>
+<div id="body"></div>
+</div>
+<script>window.ADMIN_PAGE = true;</script>
+<script src="assets_data.js"></script>
+<script src="game.js"></script>
+<script>
+(() => {
+'use strict';
+let S = null, TAB = 'base', dirty = false, Q = '';
+const H = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const B = document.getElementById('body');
+function status(t, warn) { const s = document.getElementById('status'); s.textContent = t; s.className = warn ? 'warn' : ''; }
+function mark() { dirty = true; status('저장하지 않은 변경 사항이 있습니다', true); }
+function loadSaveData() {
+  try { S = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) { S = null; }
+  if (S) { compInit(S); S.inv = S.inv || []; S.equip = S.equip || {}; S.spells = S.spells || []; S.warehouse = S.warehouse || []; dirty = false; status('불러옴: ' + S.name + ' (' + new Date(S.savedAt || Date.now()).toLocaleString() + ' 저장분)'); }
+}
+function save() {
+  if (!S) return;
+  S.savedAt = Date.now();
+  localStorage.setItem(SAVE_KEY, JSON.stringify(S)); localStorage.setItem('edelan_admin_stamp', String(Date.now()));
+  dirty = false; status('저장했습니다 — 게임 창은 자동으로 다시 불러옵니다');
+}
+function backup() { if (!S) return; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' })); a.download = `edelan_${S.name}_${new Date().toISOString().slice(0, 10)}.json`; a.click(); }
+function restore(inp) { const f = inp.files[0]; if (!f) return; f.text().then(t => { try { const o = JSON.parse(t); if (!o.cls || !o.stats) throw 0; S = o; compInit(S); mark(); render(); status('백업을 불러왔습니다. [저장]을 눌러야 적용됩니다', true); } catch (e) { alert('올바른 백업 파일이 아닙니다.'); } }); }
+window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+const nextUid = () => { let m = 1000; for (const it of [...S.inv, ...S.warehouse]) m = Math.max(m, it.uid || 0); S.uid = Math.max(S.uid || 0, m + 2); return m + 1; };
+function addInv(list, key, qty, ench) {
+  const d = ITEMS[key]; if (!d) return;
+  if (key === 'gold') { S.gold += qty; return; }
+  if (d.stack) { const ex = list.find(i => i.key === key); if (ex) ex.qty += qty; else list.push({ uid: nextUid(), key, qty, ench: 0 }); }
+  else for (let i = 0; i < Math.min(qty, 50); i++) list.push({ uid: nextUid(), key, qty: 1, ench: ench || 0 });
+}
+const TABS = [['base', '기본 정보·스탯'], ['inv', '인벤토리'], ['wh', '창고'], ['spell', '마법'], ['hero', '영웅'], ['pet', '펫'], ['comp', '소환권·정수']];
+function render() {
+  const t = document.getElementById('tabs'); t.innerHTML = '';
+  for (const [k, l] of TABS) { const b = document.createElement('button'); b.textContent = l; if (k === TAB) b.className = 'on'; b.onclick = () => { TAB = k; render(); }; t.appendChild(b); }
+  if (!S) { B.innerHTML = '<div class="note">저장된 캐릭터가 없습니다. 게임에서 캐릭터를 만든 뒤 다시 열어 주세요. (같은 브라우저로 열어야 합니다)</div>'; return; }
+  ({ base: rBase, inv: () => rInv('inv'), wh: () => rInv('warehouse'), spell: rSpell, hero: () => rComp('hero'), pet: () => rComp('pet'), comp: rTix })[TAB]();
+}
+function num(label, get, set, min, max, step) {
+  const l = document.createElement('label'); l.innerHTML = `<span>${label}</span>`; const i = document.createElement('input'); i.type = 'number'; i.value = get(); if (min !== undefined) i.min = min; if (max !== undefined) i.max = max; i.step = step || 1;
+  i.onchange = () => { let v = Math.round(+i.value || 0); if (min !== undefined) v = Math.max(min, v); if (max !== undefined) v = Math.min(max, v); i.value = v; set(v); mark(); }; l.appendChild(i); return l;
+}
+function rBase() {
+  B.innerHTML = '<h3>기본 정보</h3><div class="grid" id="g1"></div><h3>능력치</h3><div class="grid" id="g2"></div><h3>위치·기록</h3><div class="grid" id="g3"></div><div class="row" id="q1"></div>';
+  const g1 = document.getElementById('g1');
+  const nm = document.createElement('label'); nm.innerHTML = '<span>이름</span>'; const ni = document.createElement('input'); ni.value = S.name; ni.onchange = () => { S.name = ni.value.slice(0, 12) || S.name; mark(); }; nm.appendChild(ni); g1.appendChild(nm);
+  const cl = document.createElement('label'); cl.innerHTML = '<span>직업</span>'; const cs = document.createElement('select'); cs.innerHTML = Object.entries(CLASSES).map(([k, c]) => `<option value="${k}" ${k === S.cls ? 'selected' : ''}>${c.name}</option>`).join(''); cs.onchange = () => { S.cls = cs.value; mark(); }; cl.appendChild(cs); g1.appendChild(cl);
+  const gl = document.createElement('label'); gl.innerHTML = '<span>성별</span>'; const gs = document.createElement('select'); gs.innerHTML = `<option value="m" ${S.gender === 'm' ? 'selected' : ''}>남성</option><option value="f" ${S.gender === 'f' ? 'selected' : ''}>여성</option>`; gs.onchange = () => { S.gender = gs.value; mark(); }; gl.appendChild(gs); g1.appendChild(gl);
+  g1.appendChild(num('레벨', () => S.lvl, v => { S.lvl = v; S.exp = Math.min(S.exp, expNeed(v) - 1); }, 1, 99));
+  g1.appendChild(num('경험치', () => S.exp, v => S.exp = v, 0));
+  g1.appendChild(num('골드', () => S.gold, v => S.gold = v, 0, 2e9));
+  g1.appendChild(num('보너스 포인트', () => S.bonus || 0, v => S.bonus = v, 0, 999));
+  g1.appendChild(num('기본 최대 HP', () => S.baseHp, v => S.baseHp = v, 1, 99999));
+  g1.appendChild(num('기본 최대 MP', () => S.baseMp, v => S.baseMp = v, 0, 99999));
+  g1.appendChild(num('현재 HP', () => S.hp || 0, v => S.hp = v, 1, 99999));
+  g1.appendChild(num('현재 MP', () => S.mp || 0, v => S.mp = v, 0, 99999));
+  const g2 = document.getElementById('g2');
+  for (const k of STAT_KEYS) g2.appendChild(num(`${STAT_NAMES[k]} (${k})`, () => S.stats[k], v => S.stats[k] = v, 1, 99));
+  const g3 = document.getElementById('g3');
+  const ml = document.createElement('label'); ml.innerHTML = '<span>현재 맵</span>'; const ms = document.createElement('select'); ms.innerHTML = Object.entries(WORLD).map(([k, w]) => `<option value="${k}" ${k === S.map ? 'selected' : ''}>${w.name}</option>`).join(''); ms.onchange = () => { S.map = ms.value; S.x = 0; S.y = 0; mark(); }; ml.appendChild(ms); g3.appendChild(ml);
+  g3.appendChild(num('처치 수', () => S.kills || 0, v => S.kills = v, 0)); g3.appendChild(num('사망 수', () => S.deaths || 0, v => S.deaths = v, 0));
+  const q1 = document.getElementById('q1');
+  const btn = (t, f) => { const b = document.createElement('button'); b.textContent = t; b.onclick = () => { f(); mark(); render(); }; q1.appendChild(b); };
+  btn('HP·MP 가득', () => { S.hp = 99999; S.mp = 99999; });
+  btn('골드 +1억', () => S.gold += 1e8);
+  btn('레벨 +10', () => { S.lvl = Math.min(99, S.lvl + 10); S.exp = 0; S.baseHp += 10 * 12; S.baseMp += 10 * 4; });
+  btn('능력치 초기값으로', () => { S.stats = { ...CLASSES[S.cls].base }; });
+  btn('의뢰 진행 초기화', () => { S.quests = {}; });
+  q1.insertAdjacentHTML('beforeend', '<span class="dim small">레벨을 올려도 기본 HP/MP는 자동으로 늘지 않으니 필요하면 직접 조정하세요. (레벨 +10 버튼은 함께 올림)</span>');
+}
+function itemOpts() { return Object.entries(ITEMS).filter(([k]) => k !== 'gold').map(([k, d]) => `<option value="${H(d.name)} [${k}]">`).join(''); }
+function parseKey(v) { const m = /\[([a-z0-9_]+)\]\s*$/i.exec(v); if (m && ITEMS[m[1]]) return m[1]; const f = Object.entries(ITEMS).find(([k, d]) => d.name === v.trim() || k === v.trim()); return f ? f[0] : null; }
+function rInv(field) {
+  const list = S[field]; const eqUids = new Set(Object.values(S.equip || {}));
+  B.innerHTML = `<div class="row"><b>아이템 추가</b> <input id="ik" list="il" placeholder="이름 검색 (예: 투명 망토)" style="width:300px"><datalist id="il">${itemOpts()}</datalist>
+   수량 <input id="iq" type="number" value="1" min="1"> 강화 <input id="ie" type="number" value="0" min="-10" max="15"> <button id="ia" class="pri">추가</button>
+   <input id="flt" placeholder="목록 필터" value="${H(Q)}" style="margin-left:auto"></div><div class="dim small">${field === 'inv' ? '인벤토리' : '창고'} ${list.length}칸 · 장착 중인 아이템은 초록 표시</div><div class="tbl"><table><tr><th>아이템</th><th>종류</th><th>수량</th><th>강화</th><th></th></tr><tbody id="tb"></tbody></table></div>`;
+  document.getElementById('ia').onclick = () => { const k = parseKey(document.getElementById('ik').value); if (!k) { alert('아이템을 목록에서 골라 주세요.'); return; } addInv(list, k, Math.max(1, +document.getElementById('iq').value || 1), +document.getElementById('ie').value || 0); mark(); rInv(field); };
+  const flt = document.getElementById('flt'); flt.oninput = () => { Q = flt.value; draw(); };
+  const tb = document.getElementById('tb');
+  function draw() {
+    tb.innerHTML = '';
+    for (const it of list) {
+      const d = ITEMS[it.key]; if (!d) continue; if (Q && !d.name.includes(Q)) continue;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${H(d.name)} ${eqUids.has(it.uid) ? '<span class="eq">[장착 중]</span>' : ''}</td><td class="dim">${d.type}${d.slot ? '/' + d.slot : ''}</td>`;
+      const q = document.createElement('td'); const qi = document.createElement('input'); qi.type = 'number'; qi.min = 1; qi.value = it.qty || 1; qi.disabled = !d.stack; qi.onchange = () => { it.qty = Math.max(1, +qi.value || 1); mark(); }; q.appendChild(qi); tr.appendChild(q);
+      const e = document.createElement('td'); const ei = document.createElement('input'); ei.type = 'number'; ei.min = -10; ei.max = 15; ei.value = it.ench || 0; ei.disabled = !(d.type === 'weapon' || d.type === 'armor'); ei.onchange = () => { it.ench = Math.max(-10, Math.min(15, +ei.value || 0)); mark(); }; e.appendChild(ei); tr.appendChild(e);
+      const x = document.createElement('td'); const del = document.createElement('button'); del.className = 'danger'; del.textContent = '삭제';
+      del.onclick = () => { list.splice(list.indexOf(it), 1); for (const s in S.equip) if (S.equip[s] === it.uid) delete S.equip[s]; mark(); draw(); }; x.appendChild(del); tr.appendChild(x);
+      tb.appendChild(tr);
+    }
+  }
+  draw();
+}
+function rSpell() {
+  B.innerHTML = `<div class="row"><button id="sa">현재 직업 마법 전부 배우기</button><button id="sx">모든 마법 배우기</button><button id="sn" class="danger">전부 잊기</button></div><div class="spells" id="sp"></div>`;
+  const sp = document.getElementById('sp');
+  for (const [k, d] of Object.entries(SPELLS)) {
+    const l = document.createElement('label'); const c = document.createElement('input'); c.type = 'checkbox'; c.checked = S.spells.includes(k);
+    c.onchange = () => { if (c.checked) { if (!S.spells.includes(k)) S.spells.push(k); } else S.spells = S.spells.filter(x => x !== k); mark(); };
+    l.appendChild(c); l.insertAdjacentHTML('beforeend', ` ${d.name} <span class="dim small">(${d.cls.map(c => CLASSES[c].name).join('/')} Lv${d.lvl})</span>`); sp.appendChild(l);
+  }
+  document.getElementById('sa').onclick = () => { for (const [k, d] of Object.entries(SPELLS)) if (d.cls.includes(S.cls) && !S.spells.includes(k)) S.spells.push(k); mark(); rSpell(); };
+  document.getElementById('sx').onclick = () => { S.spells = Object.keys(SPELLS); mark(); rSpell(); };
+  document.getElementById('sn').onclick = () => { S.spells = []; mark(); rSpell(); };
+}
+const gb = gi => `<span class="gb g${GRADES[gi]}">${GRADES[gi]}</span>`;
+const PET_LIST = PET_SPECIES.flat();
+function rComp(kind) {
+  const c = S.comp, list = kind === 'hero' ? c.heroes : c.pets, act = kind === 'hero' ? c.act.h : c.act.p;
+  const addRow = kind === 'hero'
+    ? `직업 <select id="ac">${Object.entries(HERO_CLS).map(([k, h]) => `<option value="${k}">${h.noun}</option>`).join('')}</select> 성별 <select id="ag"><option value="m">남</option><option value="f">여</option></select>`
+    : `종족 <select id="as">${PET_LIST.map((s, i) => `<option value="${i}">${s[1]}</option>`).join('')}</select>`;
+  B.innerHTML = `<div class="row"><b>${kind === 'hero' ? '영웅' : '펫'} 추가</b> 등급 <select id="agr">${GRADES.map((g, i) => `<option value="${i}" ${i === 10 ? 'selected' : ''}>${g}</option>`).join('')}</select> ${addRow}
+   별 <input id="ast" type="number" value="1" min="1" max="10"> 레벨 <input id="alv" type="number" value="${S.lvl}" min="1" max="99"> <button id="aadd" class="pri">추가</button></div>
+   <div class="row">일괄: <button id="b10">전체 10성</button><button id="bmax">전체 레벨=내 레벨+5</button><button id="bup">전체 강화 50/50/50</button>
+   <select id="bdg">${GRADES.slice(0, 7).map((g, i) => `<option value="${i}">${g} 이하</option>`).join('')}</select><button id="bdel" class="danger">일괄 삭제(동행 제외)</button>
+   <span class="dim small">총 ${list.length}명 · 동행 ${act.length}/${kind === 'hero' ? HERO_MAX : PET_MAX}</span></div>
+   <div class="tbl"><table><tr><th>동행</th><th>등급</th><th>이름</th><th>별</th><th>레벨</th><th>공격강화</th><th>HP강화</th><th>방어강화</th><th>전투력</th><th>장비</th><th></th></tr><tbody id="tb"></tbody></table></div>`;
+  const mkNew = (gi) => { const tmpP = { lvl: S.lvl, comp: c }; if (kind === 'hero') return compNew(tmpP, 'hero', gi, { cls: ac.value, g: ag.value }); const s = PET_LIST[+document.getElementById('as').value]; return compNew(tmpP, 'pet', gi, { sp: { spr: s[0], name: s[1], sc: s[2], ranged: !!s[3], tint: s[4] } }); };
+  const ac = document.getElementById('ac'), ag = document.getElementById('ag');
+  document.getElementById('aadd').onclick = () => { const o = mkNew(+document.getElementById('agr').value); o.star = Math.max(1, Math.min(10, +document.getElementById('ast').value || 1)); o.lvl = Math.max(1, Math.min(99, +document.getElementById('alv').value || 1)); list.push(o); mark(); rComp(kind); };
+  document.getElementById('b10').onclick = () => { list.forEach(a => a.star = 10); mark(); rComp(kind); };
+  document.getElementById('bmax').onclick = () => { list.forEach(a => { a.lvl = Math.min(99, S.lvl + 5); a.exp = 0; }); mark(); rComp(kind); };
+  document.getElementById('bup').onclick = () => { list.forEach(a => a.up = { atk: 50, hp: 50, def: 50 }); mark(); rComp(kind); };
+  document.getElementById('bdel').onclick = () => { const lim = +document.getElementById('bdg').value; const n0 = list.length; for (let i = list.length - 1; i >= 0; i--) if (list[i].gi <= lim && !act.includes(list[i].id)) list.splice(i, 1); status(`${n0 - list.length}명 삭제 (저장 전)`, true); dirty = true; rComp(kind); };
+  const tb = document.getElementById('tb');
+  const arr = [...list].sort((a, b) => b.gi - a.gi || b.star - a.star || b.lvl - a.lvl);
+  for (const a of arr) {
+    const tr = document.createElement('tr');
+    const tdA = document.createElement('td'); const ch = document.createElement('input'); ch.type = 'checkbox'; ch.checked = act.includes(a.id);
+    ch.onchange = () => { const i = act.indexOf(a.id); if (ch.checked) { const max = kind === 'hero' ? HERO_MAX : PET_MAX; if (act.length >= max) { if (max === 1) act.length = 0; else { alert(`동행은 최대 ${max}명입니다.`); ch.checked = false; return; } } act.push(a.id); } else if (i >= 0) act.splice(i, 1); mark(); rComp(kind); };
+    tdA.appendChild(ch); tr.appendChild(tdA);
+    const tdG = document.createElement('td'); const gs = document.createElement('select'); gs.innerHTML = GRADES.map((g, i) => `<option value="${i}" ${i === a.gi ? 'selected' : ''}>${g}</option>`).join(''); gs.onchange = () => { a.gi = +gs.value; a.key = compKey(a); mark(); rComp(kind); }; tdG.appendChild(gs); tr.appendChild(tdG);
+    const tdN = document.createElement('td'); const ni = document.createElement('input'); ni.value = a.name; ni.style.width = '190px'; ni.onchange = () => { a.name = ni.value || a.name; mark(); }; tdN.appendChild(ni); tdN.insertAdjacentHTML('beforeend', ` <span class="dim small">${kind === 'hero' ? HERO_CLS[a.cls].noun + (a.g === 'm' ? '·남' : '·여') : (a.tamed ? '길들임' : '')}</span>`); tr.appendChild(tdN);
+    const cell = (get, set, mn, mx) => { const td = document.createElement('td'); const i = document.createElement('input'); i.type = 'number'; i.min = mn; i.max = mx; i.value = get(); i.style.width = '56px'; i.onchange = () => { const v = Math.max(mn, Math.min(mx, Math.round(+i.value || mn))); i.value = v; set(v); mark(); }; td.appendChild(i); tr.appendChild(td); };
+    cell(() => a.star || 1, v => a.star = v, 1, 10); cell(() => a.lvl, v => { a.lvl = v; a.exp = 0; }, 1, 99);
+    cell(() => a.up.atk, v => a.up.atk = v, 0, 50); cell(() => a.up.hp, v => a.up.hp = v, 0, 50); cell(() => a.up.def, v => a.up.def = v, 0, 50);
+    tr.insertAdjacentHTML('beforeend', `<td>${compStats(a).cp.toLocaleString()}</td><td class="small">${Object.values(a.eq).map(o => ITEMS[o.key] ? H(ITEMS[o.key].name) : '').join(', ') || '<span class="dim">없음</span>'}</td>`);
+    const tdX = document.createElement('td'); const del = document.createElement('button'); del.className = 'danger'; del.textContent = '삭제';
+    del.onclick = () => { list.splice(list.indexOf(a), 1); const i = act.indexOf(a.id); if (i >= 0) act.splice(i, 1); for (const s in a.eq) addInv(S.inv, a.eq[s].key, 1, a.eq[s].ench); mark(); rComp(kind); }; tdX.appendChild(del); tr.appendChild(tdX);
+    tb.appendChild(tr);
+  }
+}
+function rTix() {
+  const c = S.comp; B.innerHTML = '<h3>소환권·정수</h3><div class="grid" id="g"></div><h3>이벤트·설정</h3><div class="row" id="r"></div>';
+  const g = document.getElementById('g');
+  g.appendChild(num('영웅 소환권', () => c.tix.hero, v => c.tix.hero = v, 0, 1e7)); g.appendChild(num('펫 소환권', () => c.tix.pet, v => c.tix.pet = v, 0, 1e7));
+  g.appendChild(num('UX 확정 영웅권', () => c.tix.uxh, v => c.tix.uxh = v, 0, 1e7)); g.appendChild(num('UX 확정 펫권', () => c.tix.uxp, v => c.tix.uxp = v, 0, 1e7));
+  g.appendChild(num('정수', () => c.ess, v => c.ess = v, 0, 1e9));
+  g.appendChild(num('영웅 천장 카운트', () => c.pity.hero, v => c.pity.hero = v, 0, PITY)); g.appendChild(num('펫 천장 카운트', () => c.pity.pet, v => c.pity.pet = v, 0, PITY));
+  const r = document.getElementById('r');
+  const l = document.createElement('label'); const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !c.ev1; cb.onchange = () => { c.ev1 = !cb.checked; mark(); }; l.appendChild(cb); l.insertAdjacentHTML('beforeend', ' 소환 대축제 이벤트를 다시 받을 수 있게 하기'); r.appendChild(l);
+  const l2 = document.createElement('label'); const cb2 = document.createElement('input'); cb2.type = 'checkbox'; cb2.checked = c.autoMerge; cb2.onchange = () => { c.autoMerge = cb2.checked; mark(); }; l2.appendChild(cb2); l2.insertAdjacentHTML('beforeend', ' 같은 동료 자동 합성'); r.appendChild(l2);
+}
+loadSaveData(); render();
+Object.assign(window, { save, loadSaveData, renderAdmin: render, backup, restore, ADM: { get S() { return S; }, addInv, mark } });
+})();
+</script>
+</body></html>
