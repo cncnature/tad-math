@@ -1,0 +1,235 @@
+// ============================================================
+// 에델란 연대기 — 고해상도 그림 층 (Magnific AI로 만든 몬스터·바닥·효과)
+// game.js 다음에 읽힌다. 그림이 아직 안 왔으면 원래 그림으로 그린다.
+// ============================================================
+(function () {
+  const BASE = 'assets/hd/';
+  const IMGS = {};
+  function img(name) {
+    if (IMGS[name]) return IMGS[name].ok ? IMGS[name].el : null;
+    const el = new Image(); const rec = { el, ok: false }; IMGS[name] = rec;
+    el.onload = () => { rec.ok = true; }; el.src = BASE + name + '.webp';
+    return null;
+  }
+  // 필터 입힌 그림 캐시 (색 바꾼 몬스터, 맞을 때 흰 번쩍임)
+  const TC = {};
+  function filtered(name, filter) {
+    const el = img(name); if (!el) return null; if (!filter) return el;
+    const k = name + '|' + filter; if (TC[k]) return TC[k];
+    const c = document.createElement('canvas'); c.width = el.naturalWidth; c.height = el.naturalHeight;
+    const x = c.getContext('2d'); x.filter = filter; x.drawImage(el, 0, 0); TC[k] = c; return c;
+  }
+
+  // ---------- 몬스터 ----------
+  const MON = {
+    orc: 'orc', orc_archer: 'orc_archer', orc_elite: 'orc_elite', orc_heavy: 'orc_heavy',
+    spider: 'spider', spider_large: 'spider', spider_giant: 'spider_giant', slime: 'slime', troll: 'troll',
+    werebear: 'werebear', werebear_w: ['werebear', 'grayscale(0.7) brightness(1.35) hue-rotate(170deg) saturate(0.6)'], demon: 'demon',
+    antlion_small: 'ant', antlion: 'ant_soldier', antlion_armored: 'ant_queen', fire_ant: 'ant_fire',
+    ice_ant: ['ant', 'grayscale(0.4) sepia(0.4) hue-rotate(170deg) saturate(2.2) brightness(1.3)'],
+    goblin: 'goblin', goblin_runner: 'goblin_spear', goblin_elite_runner: 'goblin_elite', goblin_elite: 'goblin_elite',
+    zombie: 'zombie', zombie_dark: 'wraith', cursed_grave: 'grave', hobgoblin: 'hobgoblin', hobgoblin_archer: 'hob_archer',
+    minotaur: 'minotaur', skeleton: 'skeleton', skeleton_weak: 'skeleton', skeleton_archer: 'skel_archer',
+    skeleton_mage: 'skel_mage', skeleton_mage_boss: 'lich', skeleton_mage_high_boss: 'lich', skeleton_knight_boss: 'death_knight',
+    wyvern: 'wyvern', wyvern_air: 'wyvern', wyvern_water: ['wyvern', 'hue-rotate(150deg) saturate(1.3)'], wyvern_fire: 'dragon',
+    hd_wolf: 'wolf', hd_wolf_brown: ['wolf', 'sepia(0.8) saturate(1.4) brightness(0.9)'], hd_wolf_black: ['wolf', 'brightness(0.45) saturate(0.5)'],
+    hd_wolf_red: ['wolf', 'sepia(1) hue-rotate(-30deg) saturate(3) brightness(0.9)'], hd_wolf_arctic: ['wolf', 'brightness(1.3) saturate(0.4)'],
+    hd_knight_green: ['dark_knight', 'sepia(1) hue-rotate(50deg) saturate(2.5) brightness(0.8)'], hd_knight_red: 'dark_knight',
+    hd_knight_black: ['dark_knight', 'brightness(0.6) saturate(0.7)'], hd_knight_gold: ['dark_knight', 'sepia(1) saturate(3.5) brightness(1.15)'],
+    hd_skeleton: 'skeleton', hd_skeleton_ivory: ['skeleton', 'grayscale(0.6) sepia(0.35) brightness(1.4)'], hd_skeleton_ash: ['skeleton', 'grayscale(0.9) brightness(0.95)'],
+    hd_skeleton_charred: ['skeleton', 'brightness(0.6) saturate(0.7)'], hd_skeleton_jade: ['skeleton', 'sepia(1) hue-rotate(50deg) saturate(2.5) brightness(0.8)'],
+    hd_zombie: 'zombie',
+  };
+  // 원래 스프라이트 키 → [그림, 기본 색] (몬스터 정의의 tint는 hd 기본색이 있으면 그것을 쓴다)
+  function monHd(spr0, sprNow, tint) {
+    let e = MON[spr0] || MON[sprNow]; if (!e) return null;
+    if (typeof e === 'string') return { name: 'mon_' + e, tint: (spr0 && spr0.startsWith('hd_')) ? null : tint };
+    return { name: 'mon_' + e[0], tint: e[1] };
+  }
+  const FACE = {};   // 개체별 마지막 좌우 방향
+  function faceRight(ent, dir) {
+    if (dir === 4 || dir === 5 || dir === 6) FACE[ent.uid || ent.id || 0] = 1;
+    else if (dir === 0 || dir === 1 || dir === 2) FACE[ent.uid || ent.id || 0] = 0;
+    return FACE[ent.uid || ent.id || 0] === 1;
+  }
+  function baseHeight(sprKey) {
+    const sp = ASSET_DATA.spr[sprKey]; if (!sp) return 70;
+    const a = sp.anims.stance || Object.values(sp.anims)[0]; if (!a) return 70;
+    const fr = a.f[0][7] || a.f[0][0]; return fr ? fr[5] : 70;
+  }
+  function drawHd(ent, hd, an, sx, sy, scale, extraFilter, alpha) {
+    const el = filtered(hd.name, [hd.tint, extraFilter].filter(Boolean).join(' ') || null); if (!el) return false;
+    const right = faceRight(ent, ent.dir);
+    let H = Math.max(42 * CHAR_SCALE, baseHeight(ent.sprKey) * scale * 1.05);
+    if (ent.boss) H *= 1.08;
+    const Wd = H * el.width / el.height;
+    const t = an.t, nm = an.name;
+    let ox = 0, oy = 0, rot = 0, sxk = 1, syk = 1, flash = 0;
+    const dur = Math.max(120, animDuration(ent.sprKey, nm) || 400);
+    const k = Math.min(1, Math.max(0, t / dur));
+    if (nm === 'run') { const ph = t / 95; oy = -Math.abs(Math.sin(ph)) * 5; rot = Math.sin(ph) * 0.05; }
+    else if (nm === 'swing' || nm === 'shoot' || nm === 'cast' || nm === 'power') {
+      const lung = Math.sin(k * Math.PI); ox = (right ? 1 : -1) * lung * 12; oy = lung * 3; rot = (right ? 1 : -1) * lung * 0.1; sxk = 1 + lung * 0.06; syk = 1 - lung * 0.05;
+      if (nm === 'cast') { ox = 0; rot = 0; syk = 1 + lung * 0.06; }
+    } else if (nm === 'hit') { ox = Math.sin(t * 0.09) * 4 * (1 - k); flash = 0.35 * (1 - k); }
+    else if (nm === 'die') { const d = Math.min(1, t / 500); rot = (right ? 1 : -1) * d * 1.25; oy = d * H * 0.18; syk = 1 - d * 0.15; }
+    else { const b = Math.sin((t + (ent.uid || 0) * 131) / 420); syk = 1 + b * 0.018; sxk = 1 - b * 0.008; }
+    const c = ctx;
+    // 그림자
+    if (nm !== 'die' || t < 600) { c.save(); c.globalAlpha = (alpha === undefined ? 1 : alpha) * 0.28; c.fillStyle = "#000"; const shw = Math.min(Wd * 0.3, H * 0.42); c.beginPath(); c.ellipse(sx, sy + 2, shw, shw * 0.32, 0, 0, 7); c.fill(); c.restore(); }
+    c.save();
+    if (alpha !== undefined && alpha < 1) c.globalAlpha = alpha;
+    c.translate(sx + ox, sy + 4 + oy); c.rotate(rot); c.scale((right ? -1 : 1) * sxk, syk);
+    c.drawImage(el, -Wd / 2, -H, Wd, H);
+    if (flash > 0) { const w = filtered(hd.name, 'brightness(0) invert(1)'); if (w) { c.globalAlpha = flash * (alpha === undefined ? 1 : alpha); c.globalCompositeOperation = 'lighter'; c.drawImage(w, -Wd / 2, -H, Wd, H); } }
+    c.restore();
+    return true;
+  }
+  const _drawMonster = drawMonster;
+  drawMonster = function (mo, sx, sy) {
+    const hd = monHd(mo.def.spr0, mo.def.spr, mo.def.tint); if (!hd) return _drawMonster(mo, sx, sy);
+    const an = actAnim(mo); let alpha;
+    if (mo.dead && G.now > mo.removeAt - 1500) alpha = Math.max(0, (mo.removeAt - G.now) / 1500);
+    if (mo.stunUntil > G.now) alpha = 0.85;
+    const gold = mo.golden ? 'sepia(1) saturate(4) hue-rotate(5deg) brightness(1.35)' : null;
+    if (!drawHd(mo, gold ? { name: hd.name, tint: null } : hd, an, sx, sy, monScale(mo), gold, alpha)) return _drawMonster(mo, sx, sy);
+    if (mo.boss && !mo.dead) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(255,40,20,0.12)'; ctx.beginPath(); ctx.ellipse(sx, sy, 60 * monScale(mo) / 1.3, 28 * monScale(mo) / 1.3, 0, 0, 7); ctx.fill(); ctx.restore(); }
+    if (mo.golden && !mo.dead) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(255,200,40,${0.18 + 0.1 * Math.sin(G.now / 150)})`; ctx.beginPath(); ctx.ellipse(sx, sy, 50, 24, 0, 0, 7); ctx.fill(); ctx.restore(); }
+  };
+  // 펫도 같은 그림으로
+  const _drawAlly = drawAlly;
+  drawAlly = function (a, sx, sy) {
+    if (a.dead || !a.ref || a.ref.kind !== 'pet') return _drawAlly(a, sx, sy);
+    const sp = a.ref.sp; let key = sp.spr;
+    if (/늑대|흑랑/.test(sp.name || '')) key = { '흑랑': 'hd_wolf_black', '갈색 늑대': 'hd_wolf_brown', '붉은 늑대': 'hd_wolf_red', '설원 늑대': 'hd_wolf_arctic' }[sp.name] || 'hd_wolf';
+    const hd = monHd(key, sp.spr, sp.tint); if (!hd || !img(hd.name)) return _drawAlly(a, sx, sy);
+    // 등급 고리는 원래 함수로 (그림만 빼고)
+    const keep = a.sprKey; a.sprKey = '__none__'; _drawAlly(a, sx, sy); a.sprKey = keep;
+    drawHd(a, hd, actAnim(a), sx, sy, (sp.sc || 0.9) * CHAR_SCALE, null);
+  };
+  Object.keys(MON).forEach(k => { const e = MON[k]; img('mon_' + (typeof e === 'string' ? e : e[0])); });
+
+  // ---------- 바닥 ----------
+  const GTX = { 0: 'meadow', 1: 'meadow', 2: 'cavedirt', 4: 'cobble', 5: 'dungeon', 6: 'canyon', 7: 'cavedirt', 9: 'beach' };
+  const THEME_GT = {
+    forest: { 0: 'forest', 1: 'forest' }, orcwood: { 0: 'forest', 1: 'forest' }, valley: { 0: 'forest', 1: 'meadow' },
+    swamp: { 0: 'swamp', 1: 'swamp', 2: 'swamp' }, desert: { 0: 'dunes', 1: 'dunes', 2: 'dunes', 9: 'dunes', 6: 'canyon' },
+    canyon: { 0: 'canyon', 1: 'canyon', 2: 'canyon', 6: 'canyon', 9: 'dunes' }, snow: { 0: 'snow', 1: 'snow', 2: 'snow', 6: 'snow', 9: 'snow' },
+    ash: { 0: 'canyon', 1: 'canyon', 2: 'cavedirt' }, fort: { 0: 'canyon', 1: 'canyon', 2: 'cavedirt' },
+    lava: { 0: 'lava', 1: 'lava', 2: 'lava', 5: 'lava', 6: 'lava', 7: 'lava' }, abyss: { 2: 'lava', 5: 'lava', 6: 'lava', 7: 'lava' },
+    temple: { 4: 'marble', 5: 'marble', 7: 'marble' }, crypt: { 2: 'dungeon', 5: 'dungeon', 7: 'dungeon' }, tower: { 2: 'dungeon', 5: 'dungeon', 7: 'dungeon' },
+    cave: { 5: 'cavedirt' }, antnest: { 5: 'cavedirt' }, spider: { 5: 'cavedirt' }, isle: { 2: 'beach' },
+  };
+  ['meadow', 'forest', 'swamp', 'dunes', 'canyon', 'snow', 'lava', 'marble', 'dungeon', 'cavedirt', 'cobble', 'beach'].forEach(n => img('ground_' + n));
+  const PAT = {};
+  const GADJ = { dunes: 'saturate(0.7) brightness(0.82)', canyon: 'saturate(0.8) brightness(0.85)', beach: 'brightness(0.9)', snow: 'brightness(0.92)' };
+  function pattern(name, tint) {
+    const k = name + '|' + (tint || ''); if (PAT[k]) return PAT[k];
+    const el = filtered('ground_' + name, tint); if (!el) return null;
+    return (PAT[k] = ctx.createPattern(el, 'repeat'));
+  }
+  let paths = null;
+  window.HDG = {
+    begin(m) {
+      if (!window.HD_GROUND_ON) return null;
+      const over = THEME_GT[m.theme] || {}; paths = {};
+      const tint0 = (typeof THEME_TINT !== 'undefined' && THEME_TINT[m.theme]) || null;
+      return (i, x, y) => {
+        const g = m.g[i]; if (g === 3 || g === 8) return false;
+        const tx = over[g] || GTX[g]; if (!tx) return false;
+        const p = pattern(tx, [tint0, GADJ[tx]].filter(Boolean).join(' ') || null); if (!p) return false;
+        let P = paths[tx]; if (!P) P = paths[tx] = { p, path: new Path2D() };
+        const s = toScreen(x, y);   // 칸의 위쪽 꼭짓점
+        P.path.moveTo(s.x, s.y - 0.5); P.path.lineTo(s.x + TW / 2 + 0.5, s.y + TH / 2); P.path.lineTo(s.x, s.y + TH + 0.5); P.path.lineTo(s.x - TW / 2 - 0.5, s.y + TH / 2); P.path.closePath();
+        return true;
+      };
+    },
+    end() {
+      if (!paths) return; const o = toScreen(0, 0); const K = 128;   // 텍스처 512px = 4칸
+      for (const tx in paths) {
+        const P = paths[tx]; P.p.setTransform(new DOMMatrix([TW / 2 / K, TH / 2 / K, -TW / 2 / K, TH / 2 / K, o.x, o.y]));
+        ctx.fillStyle = P.p; ctx.fill(P.path);
+      }
+      paths = null;
+    },
+  };
+  window.HD_GROUND_ON = true;
+
+  // ---------- 효과 ----------
+  const FXN = ['slash', 'claw', 'arrow', 'fireball', 'explode', 'frost', 'lightning', 'shadow', 'heal', 'buff', 'rune', 'shield', 'icespear', 'orb_blue', 'orb_red', 'levelup'];
+  FXN.forEach(n => img('fx_' + n));
+  const S = () => CHAR_SCALE;
+  // kind: burst(가운데서 터짐) / ground(바닥에서 솟음) / follow(몸에 붙는 버프) / circle(바닥 마법진) / slash / claw
+  const FXMAP = {
+    blast: ['explode', 'burst', 120], hd_fire_burst: ['explode', 'burst', 130], quake: ['explode', 'burst', 150], fireball: ['explode', 'burst', 110],
+    hd_frost_burst: ['frost', 'burst', 120], freeze: ['frost', 'burst', 115], icicle: ['frost', 'burst', 95],
+    lightning: ['lightning', 'burst', 140], hd_energy: ['lightning', 'burst', 110], spark_blue: ['orb_blue', 'burst', 80], plasmaball: ['lightning', 'burst', 100],
+    hd_shadow: ['shadow', 'burst', 120], dark_mist: ['shadow', 'burst', 115],
+    heal: ['heal', 'ground', 150], spark_green: ['heal', 'ground', 130], sparkle: ['buff', 'ground', 140], spark_red: ['buff', 'ground', 130], spark_orange: ['buff', 'ground', 130], channel: ['buff', 'ground', 140],
+    runes: ['rune', 'circle', 130], runes_blue: ['rune', 'circle', 140], hd_portal: ['rune', 'circle', 160],
+    shield: ['shield', 'ground', 120], immunity: ['shield', 'ground', 125], hd_level_up: ['levelup', 'ground', 230],
+    cleave: ['slash', 'slash', 150], hd_slash: ['slash', 'slash', 105], hd_claw: ['claw', 'claw', 85],
+  };
+  const TINTFX = { spark_red: 'hue-rotate(-40deg) saturate(1.6)', spark_orange: 'hue-rotate(-15deg)', runes: 'hue-rotate(-150deg) saturate(1.2)', spark_green: null, hd_portal: 'hue-rotate(60deg)', icicle: null };
+  window.HDFX_fx = function (f, s) {
+    const d = FXMAP[f.key]; if (!d) return false;
+    const el = filtered('fx_' + d[0], TINTFX[f.key] || null); if (!el) return false;
+    const k = Math.min(1, (G.now - f.t0) / (f.dur || 500)); if (k >= 1) return true;
+    const sc = (f.scale || 1) * S(); const base = d[2] * sc; const asp = el.width / el.height;
+    const c = ctx; c.save(); c.globalCompositeOperation = 'lighter';
+    let w, h, x = s.x, y = s.y - (f.dz || 0), a = 1;
+    if (d[1] === 'burst') {
+      const g = 0.55 + 0.6 * (1 - Math.pow(1 - k, 3)); h = base * g; w = h * asp; a = k < 0.15 ? k / 0.15 : 1 - Math.pow((k - 0.15) / 0.85, 1.6);
+      c.globalAlpha = Math.max(0, a); c.drawImage(el, x - w / 2, y - 38 * S() - h / 2, w, h);
+    } else if (d[1] === 'ground') {
+      h = base * (0.85 + 0.15 * Math.sin(k * Math.PI)); w = h * asp; a = k < 0.15 ? k / 0.15 : k > 0.7 ? (1 - k) / 0.3 : 1;
+      c.globalAlpha = Math.max(0, a); c.drawImage(el, x - w / 2, y + 10 - h, w, h);
+    } else if (d[1] === 'circle') {
+      w = base * (0.8 + 0.25 * k); h = w / asp; a = k < 0.2 ? k / 0.2 : k > 0.7 ? (1 - k) / 0.3 : 1;
+      c.globalAlpha = Math.max(0, a); c.translate(x, y); c.drawImage(el, -w / 2, -h / 2, w, h);
+    } else if (d[1] === 'slash') {
+      const ang = f.ang === undefined ? -0.4 : f.ang; h = base; w = h * asp;
+      a = k < 0.2 ? k / 0.2 : 1 - (k - 0.2) / 0.8; c.globalAlpha = Math.max(0, a);
+      c.translate(x, y - 40 * S()); c.rotate(ang + (k - 0.5) * 1.1 * (f.flip ? -1 : 1)); if (f.flip) c.scale(1, -1);
+      c.drawImage(el, -w * 0.7, -h / 2, w, h);
+    } else { // claw
+      h = base * (0.7 + 0.4 * Math.min(1, k * 3)); w = h * asp; a = 1 - k; c.globalAlpha = Math.max(0, a);
+      c.translate(x, y - 40 * S()); c.rotate(f.ang || 0); c.drawImage(el, -w / 2, -h / 2, w, h);
+    }
+    c.restore(); return true;
+  };
+  const PROJ = { arrows: ['arrow', 74, true], fireball: ['fireball', 96, true], icicle: ['icespear', 82, true], plasmaball: ['orb_blue', 46, false], spark_red: ['orb_red', 46, false], spark_blue: ['orb_blue', 44, false] };
+  window.HDFX_proj = function (pr, s) {
+    const d = PROJ[pr.fx]; if (!d) return false; const el = img('fx_' + d[0]); if (!el) return false;
+    const tg = pr.tg || pr; const t = toScreen(tg.x, tg.y); const ang = Math.atan2(t.y - s.y, t.x - s.x);
+    const c = ctx; c.save(); c.globalCompositeOperation = 'lighter'; c.translate(s.x, s.y - 40 * S());
+    if (d[2]) { const w = d[1] * S(), h = w * el.height / el.width; c.rotate(ang); c.drawImage(el, -w * 0.75, -h / 2, w, h); }
+    else { const w = d[1] * S() * (1 + 0.08 * Math.sin(G.now / 60)); c.rotate(G.now / 120); c.drawImage(el, -w / 2, -w / 2, w, w); }
+    c.restore(); return true;
+  };
+  // 근접 타격 효과: 칼질(플레이어·동료) / 할퀴기(몬스터)
+  function slashAt(from, to, key) {
+    const a = toScreen(from.x, from.y), b = toScreen(to.x, to.y); const ang = Math.atan2(b.y - a.y, b.x - a.x);
+    G.fx.push({ key, x: to.x, y: to.y, t0: G.now, dur: key === 'hd_claw' ? 320 : 280, scale: 1, dir: 0, ang: key === 'hd_claw' ? ang * 0.3 : ang, flip: Math.random() < 0.5 });
+  }
+  const _rph = resolvePlayerHit;
+  resolvePlayerHit = function (p, mo, arrow, mult, forceHit) {
+    const hp = mo && mo.hp; const r = _rph.apply(this, arguments);
+    if (!arrow && mo && mo.hp < hp) slashAt(p, mo, 'hd_slash'); return r;
+  };
+  const _rmh = resolveMonHit;
+  resolveMonHit = function (mo, p, magic) {
+    const hp = p && p.hp; const r = _rmh.apply(this, arguments);
+    if (!magic && p && p.hp < hp) slashAt(mo, p, 'hd_claw'); return r;
+  };
+  const _ah = allyHit;
+  allyHit = function (a, mo) {
+    const hp = mo && mo.hp; const r = _ah.apply(this, arguments);
+    if (mo && mo.hp < hp && Math.hypot(a.x - mo.x, a.y - mo.y) < 2.2) slashAt(a, mo, a.ref && a.ref.kind === 'pet' ? 'hd_claw' : 'hd_slash'); return r;
+  };
+  const _as = allyStruck;
+  allyStruck = function (mo, a, magic) {
+    const hp = a && a.hp; const r = _as.apply(this, arguments);
+    if (!magic && a && a.hp < hp && Math.hypot(a.x - mo.x, a.y - mo.y) < 2.2) slashAt(mo, a, 'hd_claw'); return r;
+  };
+})();

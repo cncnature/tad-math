@@ -1957,14 +1957,17 @@ function R_frame() {
   const R0 = Math.max(RX, RY);
   const x0 = Math.max(0, ctr.x - R0), x1 = Math.min(m.w - 1, ctr.x + R0), y0 = Math.max(0, ctr.y - R0), y1 = Math.min(m.h - 1, ctr.y + R0);
   const vis = (sx, sy, pad) => sx > -pad && sx < W + pad && sy > -pad && sy < H + pad * 2;
-  // 1) 바닥
+  // 1) 바닥 (고해상도 바닥 텍스처가 있으면 그것으로)
+  const hdg = window.HDG && window.HDG.begin(m);
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
     const i = y * m.w + x, id = m.gt[i]; if (!id) continue;
+    if (hdg && hdg(i, x, y)) continue;
     const s = toScreen(x + 0.5, y + 0.5); if (!vis(s.x, s.y, 120)) continue;
     let fr = tileFrame(TS, id); if (!fr) continue;
     if (TS === 'grass' && id >= 176 && id <= 191) fr = [fr[0], fr[1], fr[2], fr[3], fr[4], 24];
     drawFrame(ctx, timg, fr, s.x, s.y);
   }
+  if (hdg) window.HDG.end();
   // 바닥 장식(포털 원 등)
   for (const f of m.flats || []) { const s = toScreen(f.x + 1, f.y + 1); drawFrame(ctx, timg, tileFrame(TS, f.tile), s.x, s.y); }
   // 포털 표시
@@ -2016,11 +2019,13 @@ function R_frame() {
   for (const pr of G.proj) {
     const s = toScreen(pr.x, pr.y);
     const dir = pr.dir < 0 ? 0 : pr.dir;
+    if (window.HDFX_proj && window.HDFX_proj(pr, s)) continue;
     drawSprite(ctx, pr.fx, 'power', G.now - pr.t0, dir, s.x, s.y - 34, pr.fx === 'arrows' ? 0.9 : 0.7);
   }
   for (const f of G.fx) {
     if (f.beam) { drawBeam(f); continue; }
     const pos = f.follow ? f.follow : f; const s = toScreen(pos.x, pos.y);
+    if (window.HDFX_fx && window.HDFX_fx(f, s)) continue;
     const nrm = f.key === 'hd_level_up' || f.key === 'hd_shadow' || f.key === 'hd_frost_burst'; if (nrm) ctx.globalCompositeOperation = 'source-over';
     drawSprite(ctx, f.key, 'power', G.now - f.t0, f.dir, s.x, s.y - (f.dz || 0), f.scale);
     if (nrm) ctx.globalCompositeOperation = 'lighter';
@@ -3467,6 +3472,8 @@ function compShop(w) {
 //  게임 규칙·몬스터 능력치·드롭·지도는 그대로이고, 모양만 다르다. (개인용 원본 폴더에는 이 블록이 없다)
 // ============================================================
 (function publicBuild() {
+  for (const k in MONS) MONS[k].spr0 = MONS[k].spr;
+  for (const tier of PET_SPECIES) for (const s of tier) s.spr0 = s[0];
   for (const k of Object.keys(ASSET_DATA.spr)) if (k.startsWith('en_hd_')) delete ASSET_DATA.spr[k];
   const FX = { hd_fire_burst: 'blast', hd_meteor: 'fireball', hd_frost_burst: 'freeze', hd_frost_hit: 'icicle', hd_energy: 'spark_blue', hd_shadow: 'dark_mist', hd_level_up: 'runes', hd_portal: 'runes_blue' };
   for (const [hd, alt] of Object.entries(FX)) if (ASSET_DATA.fx[alt]) ASSET_DATA.fx[hd] = ASSET_DATA.fx[alt]; else delete ASSET_DATA.fx[hd];
