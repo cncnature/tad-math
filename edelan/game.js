@@ -86,7 +86,7 @@ const ITEMS = {
   green_potion:  { name: '초록 물약', type: 'potion', buff: 'haste', dur: 300, price: 200, stack: true, color: '#30c040', icon: 'potion', desc: '이동·공격 속도 증가 (5분)' },
   brave_potion:  { name: '용기의 물약', type: 'potion', buff: 'brave', dur: 300, price: 450, stack: true, color: '#a020c0', icon: 'potion', cls: ['knight', 'darkelf'], desc: '공격 속도 추가 증가 (기사·다크엘프)' },
   forest_draught:{ name: '숲의 정수', type: 'potion', buff: 'brave', dur: 300, price: 450, stack: true, color: '#c0e040', icon: 'potion', cls: ['elf'], desc: '공격 속도 추가 증가 (요정)' },
-  blue_potion:   { name: '파란 물약', type: 'potion', buff: 'mana', dur: 600, price: 500, stack: true, color: '#3060f0', icon: 'potion', desc: 'MP 회복 속도 증가 (10분)' },
+  blue_potion:   { name: '파란 물약', type: 'potion', buff: 'mana', dur: 600, price: 500, stack: true, color: '#3060f0', icon: 'potion', mpInstant: 0.35, desc: '즉시 최대 MP의 35% 회복 + MP 회복 속도 증가 (10분)' },
   return_scroll: { name: '마을 귀환 주문서', type: 'scroll', effect: 'return', price: 40, stack: true, icon: 'scroll', color: '#e0d090' },
   teleport_scroll:{ name: '순간 이동 주문서', type: 'scroll', effect: 'teleport', price: 60, stack: true, icon: 'scroll', color: '#90c0f0' },
   ew_scroll:     { name: '무기 마법 주문서', type: 'scroll', effect: 'enchant_weapon', price: 3000, stack: true, icon: 'scroll', color: '#f07070', desc: '무기 강화 (안전 +6)' },
@@ -1303,6 +1303,7 @@ function useItem(p, it) {
       spawnFx('heal', p.x, p.y, { follow: p, scale: 0.8 }); sfx('powers_potion', 0.7);
     } else if (d.buff) {
       p.buffs[d.buff] = G.now + d.dur * 1000; recalc(p);
+      if (d.mpInstant) { const gain = Math.min(p.maxMp - p.mp, Math.max(40, Math.round(p.maxMp * d.mpInstant))); p.mp += gain; if (gain > 0 && typeof floatText === 'function') floatText(p.x, p.y, '+' + gain + ' MP', '#6aa8ff'); }
       msg(d.buff === 'haste' ? '몸이 가벼워졌습니다.' : d.buff === 'brave' ? '용기가 솟아오릅니다.' : '마나가 맑게 차오릅니다.', 'info');
       spawnFx(d.buff === 'haste' ? 'spark_green' : d.buff === 'brave' ? 'spark_red' : 'spark_blue', p.x, p.y, { follow: p }); sfx('powers_potion', 0.7);
     }

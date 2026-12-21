@@ -499,8 +499,8 @@
       const canUse = (k) => { const d = ITEMS[k]; return d && (!d.cls || d.cls.includes(p.cls)); };
       for (const it of p.inv) {
         const d = ITEMS[it.key]; if (!d || d.type !== 'potion' || !d.buff || !canUse(it.key)) continue;
-        if (p.buffs[d.buff] > t + 2000) continue;
-        if (d.buff === 'mana' && p.mp > p.maxMp * 0.6) continue;
+        if (d.buff === 'mana') { if (p.mp > p.maxMp * (p.buffs.mana > t ? 0.35 : 0.6)) continue; }   // 파란 물약은 즉시 MP도 채우므로 MP가 낮으면 버프 중에도 마신다
+        else if (p.buffs[d.buff] > t + 2000) continue;
         if (d.buff === 'haste' && p.d.hasteItem) continue;
         useItem(p, it); return true;
       }
