@@ -74,3 +74,5 @@ CC-BY-SA 3.0 자산과 그 변경본은 동일하게 CC-BY-SA 3.0 으로 배포�
   · Kay Lousberg: KayKit Character Pack Adventures(무기) — https://kaylousberg.com (CC0)
   · Mesh2Motion: 용·거미 리그와 동작 — https://github.com/Mesh2Motion/mesh2motion-assets (CC0)
 - 연속 효과 시트(sx_*.webp)는 Magnific 효과 그림에 코드로 만든 파티클을 합성했습니다.
+
+- 필드·던전별 바닥 텍스처(assets/hd/g_*.webp 24종)와 몬스터 그림 8종(게·전갈·가고일·바위 거인·오우거·미라·그림자 망령·개미귀신): Magnific AI로 생성 (게임 안 사용 전용, 이미지 묶음 재배포 금지)

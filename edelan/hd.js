@@ -40,6 +40,43 @@
     hd_skeleton_charred: ['skeleton', 'brightness(0.6) saturate(0.7)'], hd_skeleton_jade: ['skeleton', 'sepia(1) hue-rotate(50deg) saturate(2.5) brightness(0.8)'],
     hd_zombie: 'zombie',
   };
+  // 몬스터 키 → 이름에 맞는 그림 [그림, 색(없으면 정의 색 사용, null이면 원색)]
+  const KEY2D = {
+    sand_crab: ['crab', null], scorpion: ['scorpion', null], gargoyle: ['gargoyle', null], stone_giant: ['golem', null],
+    giant_king: ['golem', 'sepia(0.6) hue-rotate(-25deg) saturate(1.8) brightness(0.9)'], canyon_ogre: ['ogre', null], canyon_sling: ['hob_archer', 'brightness(0.8) sepia(0.3)'],
+    mummy: ['mummy', null], shade: ['shade', null], antlion: ['antlion', null], sand_tyrant: ['antlion', 'sepia(0.8) saturate(2.2) brightness(1.15)'],
+    goblin: ['goblin', null], goblin_scout: ['goblin', 'hue-rotate(160deg) saturate(1.3)'], gob_spear: ['goblin_spear', null], pirate_gob: ['goblin_spear', 'hue-rotate(180deg) saturate(0.9)'],
+    gob_shaman: ['goblin', 'hue-rotate(250deg) saturate(1.3)'], gob_raider: ['goblin_elite', null], goblin_elite: ['goblin_elite', null], goblin_lord: ['goblin_elite', 'sepia(0.5) hue-rotate(-30deg) saturate(2) brightness(0.95)'],
+    hobgoblin: ['hobgoblin', null], hob_archer: ['hob_archer', null], minotaur: ['minotaur', null],
+    worker_ant: ['ant', null], ant_small: ['ant', null], soldier_ant: ['ant_soldier', null], ant_queen: ['ant_queen', null], karnya: ['ant_queen', 'grayscale(0.7) brightness(0.9) contrast(1.2)'],
+    fire_ant: ['ant_fire', null], lava_ant: ['ant_fire', 'saturate(1.5) brightness(1.1)'], bog_ant: ['ant_fire', 'hue-rotate(90deg) saturate(1.2) brightness(0.9)'],
+    frost_ant: ['ant', 'grayscale(0.4) sepia(0.4) hue-rotate(170deg) saturate(2.2) brightness(1.3)'],
+    wyvernling: ['wyvern', 'hue-rotate(150deg) saturate(1.3)'], wyvern_w: ['wyvern', 'hue-rotate(150deg) saturate(1.3)'], wyvern: ['wyvern', null],
+    wind_wyvern: ['wyvern', 'grayscale(0.6) hue-rotate(170deg) brightness(1.2)'], virga: ['wyvern', 'hue-rotate(230deg) saturate(1.4) brightness(0.85)'],
+    young_drake: ['dragon', null], wyvern_f: ['dragon', 'brightness(0.95)'], fire_dragon: ['dragon', 'saturate(1.3) contrast(1.1)'],
+    frost_wyrm: ['dragon', 'grayscale(1) sepia(0.5) hue-rotate(170deg) saturate(2) brightness(1.35)'],
+    skel_mage: ['skel_mage', null], ice_mage: ['skel_mage', undefined], fire_mage: ['skel_mage', undefined],
+    orc_grunt: ['orc', null], orc_archer: ['orc_archer', null], orc_elite: ['orc_elite', null], orc_heavy: ['orc_heavy', null], orc_chief: ['orc_elite', 'sepia(0.5) hue-rotate(-30deg) saturate(2) brightness(0.9)'],
+    living_armor: ['dark_knight', 'grayscale(0.8) brightness(1.15)'], flame_knight: ['death_knight', 'sepia(0.6) hue-rotate(-30deg) saturate(2.4) brightness(1.05)'], bone_knight: ['death_knight', null],
+    temple_guard: ['dark_knight', 'sepia(1) saturate(2.6) brightness(1.1)'], temple_lord: ['death_knight', 'sepia(1) saturate(2.6) brightness(1.15)'], dark_skel: ['death_knight', 'brightness(0.7) hue-rotate(200deg)'],
+    zombie: ['zombie', null], swamp_ghoul: ['zombie', 'hue-rotate(60deg) saturate(1.3) brightness(0.9)'], ice_zombie: ['zombie', 'grayscale(0.5) hue-rotate(170deg) saturate(1.6) brightness(1.2)'], zombie_dark: ['wraith', null],
+    green_knight: ['dark_knight', 'sepia(1) hue-rotate(50deg) saturate(2.5) brightness(0.85)'], red_knight: ['dark_knight', null], dark_knight: ['dark_knight', 'brightness(0.6) saturate(0.7)'],
+    gold_knight: ['dark_knight', 'sepia(1) saturate(3.5) brightness(1.15)'],
+    wraith_mage: ['lich', undefined], high_priest: ['lich', undefined], archmage: ['lich', undefined], noktar: ['lich', null],
+  };
+  ['crab', 'scorpion', 'gargoyle', 'golem', 'ogre', 'mummy', 'shade', 'antlion'].forEach(n => img('mon_' + n));
+  // 종족별 몸 크기 (사람 = 1). 예전 스프라이트 크기 대신 이걸로 키를 정한다
+  const BODY = { m_spider: 0.75, m_dragon: 0.85, m_wolf: 0.92, m_bandit: 1.05, m_lich: 1.05, m_orcboss: 1.12, mon_lich: 1.1, mon_orc: 1.1, mon_orc_archer: 1.05, mon_orc_elite: 1.12, mon_orc_heavy: 1.18, mon_dark_knight: 1.08, mon_death_knight: 1.12, mon_zombie: 1.0, mon_wraith: 1.05, mon_skel_mage: 1.0,
+    mon_spider: 0.72, mon_spider_giant: 0.8, mon_ant: 0.6, mon_ant_soldier: 0.66, mon_ant_queen: 0.85, mon_ant_fire: 0.62, mon_antlion: 0.7, mon_crab: 0.62, mon_scorpion: 0.68,
+    mon_slime: 0.55, mon_wyvern: 0.85, mon_dragon: 1, mon_gargoyle: 0.85, mon_golem: 1.3, mon_ogre: 1.25, mon_troll: 1.2, mon_werebear: 1.15, mon_minotaur: 1.2, mon_demon: 1.05,
+    mon_grave: 0.8, mon_goblin: 0.8, mon_goblin_spear: 0.82, mon_goblin_elite: 0.9, mon_wolf: 0.78 };
+  const SC_NORM = { wyvern: 0.6, wyvern_air: 0.6, wyvern_water: 0.6, wyvern_fire: 0.7 };
+  function monH(mo, model) {
+    const sc = (mo.def.sc || 1) / (SC_NORM[mo.def.spr0 || mo.def.spr] || 1);
+    const f = mo.boss ? Math.max(1.4, Math.min(1.6, sc)) : Math.max(0.85, Math.min(1.2, sc));
+    return 92 * CHAR_SCALE * (BODY[model] || 1) * f * (mo.golden ? 1.15 : 1);
+  }
+  window.HD_MONH = monH;
   // 원래 스프라이트 키 → [그림, 기본 색] (몬스터 정의의 tint는 hd 기본색이 있으면 그것을 쓴다)
   function monHd(spr0, sprNow, tint) {
     let e = MON[spr0] || MON[sprNow]; if (!e) return null;
@@ -60,8 +97,8 @@
   function drawHd(ent, hd, an, sx, sy, scale, extraFilter, alpha) {
     const el = filtered(hd.name, [hd.tint, extraFilter].filter(Boolean).join(' ') || null); if (!el) return false;
     const right = faceRight(ent, ent.dir);
-    let H = Math.max(42 * CHAR_SCALE, baseHeight(ent.sprKey) * scale * 1.05);
-    if (ent.boss) H *= 1.08;
+    let H = hd.H || Math.max(42 * CHAR_SCALE, baseHeight(ent.sprKey) * scale * 1.05);
+    if (ent.boss && !hd.H) H *= 1.08;
     const Wd = H * el.width / el.height;
     const t = an.t, nm = an.name;
     let ox = 0, oy = 0, rot = 0, sxk = 1, syk = 1, flash = 0;
@@ -87,18 +124,20 @@
   }
   const _drawMonster = drawMonster;
   drawMonster = function (mo, sx, sy) {
-    const m3 = window.HD3D_MON && window.HD3D_MON(mo);
+    const k2 = KEY2D[mo.key] && img('mon_' + KEY2D[mo.key][0]) ? KEY2D[mo.key] : null;
+    const m3 = !k2 && window.HD3D_MON && window.HD3D_MON(mo);
     if (m3 && sheet3d(m3[0])) { let an3 = actAnim(mo); let al3; if (mo.dead && G.now > mo.removeAt - 1500) al3 = Math.max(0, (mo.removeAt - G.now) / 1500); if (mo.stunUntil > G.now) al3 = 0.85;
-      const gold = mo.golden ? 'sepia(1) saturate(4) hue-rotate(5deg) brightness(1.35)' : null; const H3h = 92 * CHAR_SCALE * Math.min(1.3, (mo.def.sc || 1) * (mo.boss ? 1.1 : 1)) * ({ m_spider: 0.42, m_dragon: 0.6, m_wolf: 0.7 }[m3[0]] || 1) * (mo.golden ? 1.15 : 1);
-      draw3d(m3[0], mo, sx, sy, H3h, gold || [m3[1], (mo.def.spr0 || '').startsWith('hd_') ? null : mo.def.tint].filter(Boolean).join(' ') || null, al3, an3.name === 'hit' ? 0.35 * (1 - Math.min(1, an3.t / 140)) : 0);
+      const gold = mo.golden ? 'sepia(1) saturate(4) hue-rotate(5deg) brightness(1.35)' : null; const H3h = monH(mo, m3[0]);
+      draw3d(m3[0], mo, sx, sy, H3h, gold || [m3[1], ((mo.def.spr0 || '').startsWith('hd_') || MON3D_KEY[mo.key]) ? null : mo.def.tint].filter(Boolean).join(' ') || null, al3, an3.name === 'hit' ? 0.35 * (1 - Math.min(1, an3.t / 140)) : 0);
       if (mo.boss && !mo.dead) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(255,40,20,0.12)'; ctx.beginPath(); ctx.ellipse(sx, sy, 60 * monScale(mo) / 1.3, 28 * monScale(mo) / 1.3, 0, 0, 7); ctx.fill(); ctx.restore(); }
       return; }
-    const hd = monHd(mo.def.spr0, mo.def.spr, mo.def.tint); if (!hd) return _drawMonster(mo, sx, sy);
+    const hd = k2 ? { name: 'mon_' + k2[0], tint: k2[1] === undefined ? mo.def.tint : k2[1] } : monHd(mo.def.spr0, mo.def.spr, mo.def.tint); if (!hd) return _drawMonster(mo, sx, sy);
+    hd.H = monH(mo, hd.name) * (mo.boss ? 1 : 1);
     let an = actAnim(mo); if (mo.hsT && G.now < mo.hsT + 90) { if (!mo.hsF || mo.hsF.k !== mo.hsT) mo.hsF = { k: mo.hsT, an }; an = mo.hsF.an; } let alpha;
     if (mo.dead && G.now > mo.removeAt - 1500) alpha = Math.max(0, (mo.removeAt - G.now) / 1500);
     if (mo.stunUntil > G.now) alpha = 0.85;
     const gold = mo.golden ? 'sepia(1) saturate(4) hue-rotate(5deg) brightness(1.35)' : null;
-    if (!drawHd(mo, gold ? { name: hd.name, tint: null } : hd, an, sx, sy, monScale(mo), gold, alpha)) return _drawMonster(mo, sx, sy);
+    if (!drawHd(mo, gold ? { name: hd.name, tint: null, H: hd.H } : hd, an, sx, sy, monScale(mo), gold, alpha)) return _drawMonster(mo, sx, sy);
     if (mo.boss && !mo.dead) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(255,40,20,0.12)'; ctx.beginPath(); ctx.ellipse(sx, sy, 60 * monScale(mo) / 1.3, 28 * monScale(mo) / 1.3, 0, 0, 7); ctx.fill(); ctx.restore(); }
     if (mo.golden && !mo.dead) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(255,200,40,${0.18 + 0.1 * Math.sin(G.now / 150)})`; ctx.beginPath(); ctx.ellipse(sx, sy, 50, 24, 0, 0, 7); ctx.fill(); ctx.restore(); }
   };
@@ -117,33 +156,42 @@
 
   // ---------- 바닥 ----------
   const GTX = { 0: 'meadow', 1: 'meadow', 2: 'cavedirt', 4: 'cobble', 5: 'dungeon', 6: 'canyon', 7: 'cavedirt', 9: 'beach' };
+  // 필드·던전마다 전용 바닥 (g_*: Magnific 생성 테마 바닥, 이미 색이 맞춰져 있어 테마 색조를 덧입히지 않는다)
+  const D = (t, extra) => Object.assign({ 2: t, 5: t, 7: t }, extra || {});
+  const F = (t, extra) => Object.assign({ 0: t, 1: t }, extra || {});
   const THEME_GT = {
-    forest: { 0: 'forest', 1: 'forest' }, orcwood: { 0: 'forest', 1: 'forest' }, valley: { 0: 'forest', 1: 'meadow' },
-    swamp: { 0: 'swamp', 1: 'swamp', 2: 'swamp' }, desert: { 0: 'dunes', 1: 'dunes', 2: 'dunes', 9: 'dunes', 6: 'canyon' },
-    canyon: { 0: 'canyon', 1: 'canyon', 2: 'canyon', 6: 'canyon', 9: 'dunes' }, snow: { 0: 'snow', 1: 'snow', 2: 'snow', 6: 'snow', 9: 'snow' },
-    ash: { 0: 'canyon', 1: 'canyon', 2: 'cavedirt' }, fort: { 0: 'canyon', 1: 'canyon', 2: 'cavedirt' },
-    lava: { 0: 'lava', 1: 'lava', 2: 'lava', 5: 'lava', 6: 'lava', 7: 'lava' }, abyss: { 2: 'lava', 5: 'lava', 6: 'lava', 7: 'lava' },
-    temple: { 4: 'marble', 5: 'marble', 7: 'marble' }, crypt: { 2: 'dungeon', 5: 'dungeon', 7: 'dungeon' }, tower: { 2: 'dungeon', 5: 'dungeon', 7: 'dungeon' },
-    cave: { 5: 'cavedirt' }, antnest: { 5: 'cavedirt' }, spider: { 5: 'cavedirt' }, isle: { 2: 'beach' },
+    town: F('meadow', { 2: 'g_road', 4: 'g_town' }), plains: F('g_plains', { 2: 'g_road', 4: 'g_town' }),
+    forest: F('g_forest', { 2: 'g_road' }), ash: F('g_ash', { 2: 'g_ash', 4: 'g_ash', 7: 'g_ash', 9: 'g_ash', 6: 'g_canyon' }),
+    isle: F('g_isle', { 2: 'g_isle', 9: 'g_shore' }), fort: F('g_fort', { 2: 'g_fort', 4: 'g_road', 6: 'g_canyon' }),
+    swamp: F('g_swamp', { 2: 'g_swamp' }), desert: F('g_desert', { 2: 'g_desert', 9: 'g_desert', 6: 'g_canyon' }),
+    canyon: F('g_canyon', { 2: 'g_canyon', 6: 'g_canyon', 9: 'g_desert' }), snow: F('g_snow', { 2: 'g_snow', 6: 'g_snow', 9: 'g_snow' }),
+    valley: F('g_valley', { 2: 'g_valley', 4: 'g_valley', 7: 'g_valley', 9: 'g_valley', 6: 'g_canyon' }), orcwood: F('g_orcwood', { 2: 'g_orcwood' }),
+    cave: D('g_crystal', { 6: 'g_cave', 0: 'g_cave', 1: 'g_cave' }), crypt: D('g_crypt', { 4: 'g_crypt' }), antnest: D('g_antnest', { 6: 'g_antnest' }),
+    tower: D('g_tower', { 4: 'g_tower' }), lava: D('g_lava', { 6: 'g_lava', 0: 'g_lava', 1: 'g_lava' }), temple: D('g_temple', { 4: 'g_temple' }),
+    spider: D('g_spider', { 6: 'g_cave' }), abyss: D('g_abyss', { 6: 'g_abyss', 4: 'g_abyss' }),
   };
+  const MAP_GT = { market: D('g_market', { 4: 'g_market' }) };
+  ['town', 'plains', 'forest', 'ash', 'crystal', 'crypt', 'isle', 'antnest', 'fort', 'swamp', 'desert', 'canyon', 'snow', 'tower', 'valley', 'lava', 'temple', 'orcwood', 'spider', 'abyss', 'market', 'road', 'shore', 'cave'].forEach(n => img('g_' + n));
   ['meadow', 'forest', 'swamp', 'dunes', 'canyon', 'snow', 'lava', 'marble', 'dungeon', 'cavedirt', 'cobble', 'beach'].forEach(n => img('ground_' + n));
   const PAT = {};
   const GADJ = { dunes: 'saturate(0.7) brightness(0.82)', canyon: 'saturate(0.8) brightness(0.85)', beach: 'brightness(0.9)', snow: 'brightness(0.92)' };
   function pattern(name, tint) {
     const k = name + '|' + (tint || ''); if (PAT[k]) return PAT[k];
-    const el = filtered('ground_' + name, tint); if (!el) return null;
+    const el = filtered(name.startsWith('g_') ? name : 'ground_' + name, tint); if (!el) return null;
     return (PAT[k] = ctx.createPattern(el, 'repeat'));
   }
   let paths = null;
   window.HDG = {
     begin(m) {
       if (!window.HD_GROUND_ON) return null;
-      const over = THEME_GT[m.theme] || {}; paths = {};
+      const over = MAP_GT[m.id] || THEME_GT[m.theme] || {}; paths = {};
       const tint0 = (typeof THEME_TINT !== 'undefined' && THEME_TINT[m.theme]) || null;
       return (i, x, y) => {
         const g = m.g[i]; if (g === 3 || g === 8) return false;
         const tx = over[g] || GTX[g]; if (!tx) return false;
-        const p = pattern(tx, [tint0, GADJ[tx]].filter(Boolean).join(' ') || null); if (!p) return false;
+        let p = pattern(tx, tx.startsWith('g_') ? null : ([tint0, GADJ[tx]].filter(Boolean).join(' ') || null));
+        if (!p && tx.startsWith('g_')) { const f = GTX[g]; p = f && pattern(f, [tint0, GADJ[f]].filter(Boolean).join(' ') || null); }
+        if (!p) return false;
         let P = paths[tx]; if (!P) P = paths[tx] = { p, path: new Path2D() };
         const s = toScreen(x, y);   // 칸의 위쪽 꼭짓점
         P.path.moveTo(s.x, s.y - 0.5); P.path.lineTo(s.x + TW / 2 + 0.5, s.y + TH / 2); P.path.lineTo(s.x, s.y + TH + 0.5); P.path.lineTo(s.x - TW / 2 - 0.5, s.y + TH / 2); P.path.closePath();
@@ -302,9 +350,6 @@
   function MON3D_KEY_TINT(mo) { const t = mo.def.tint; return (mo.def.spr0 === 'zombie' || mo.def.spr === 'zombie') ? (t || null) : null; }
   // 몬스터 → 3D 시트 (키 우선, 없으면 스프라이트 이름)
   const MON3D_SPR = { hd_wolf: ['m_wolf', null], hd_wolf_brown: ['m_wolf', 'sepia(0.8) saturate(1.4) brightness(0.85)'], hd_wolf_black: ['m_wolf', 'brightness(0.4) saturate(0.4)'], hd_wolf_red: ['m_wolf', 'sepia(1) hue-rotate(-30deg) saturate(3) brightness(0.85)'], hd_wolf_arctic: ['m_wolf', 'brightness(1.35) saturate(0.3)'],
-    zombie: ['m_zombie', null], zombie_dark: ['m_zombie', 'brightness(0.45) saturate(0.5) hue-rotate(220deg)'],
-    hd_knight_green: ['m_dknight', 'sepia(0.6) hue-rotate(50deg) saturate(2) brightness(0.9)'], hd_knight_red: ['m_dknight', 'sepia(0.6) hue-rotate(-30deg) saturate(2.2) brightness(0.9)'], hd_knight_black: ['m_dknight', null], hd_knight_gold: ['m_dknight', 'sepia(1) saturate(3) brightness(1.2)'],
-    skeleton_knight_boss: ['m_dknight', 'grayscale(0.6) brightness(0.85)'],
     spider: ['m_spider', null], spider_large: ['m_spider', null], spider_giant: ['m_spider', null],
     antlion_small: ['m_spider', 'sepia(1) hue-rotate(-25deg) saturate(2.5) brightness(1.3)'], antlion: ['m_spider', 'sepia(1) hue-rotate(-25deg) saturate(2.2) brightness(1.2)'], antlion_armored: ['m_spider', 'sepia(1) hue-rotate(-30deg) saturate(2.5) brightness(1.1)'], fire_ant: ['m_spider', 'sepia(1) hue-rotate(-40deg) saturate(3.5) brightness(1.4)'], ice_ant: ['m_spider', 'sepia(1) hue-rotate(170deg) saturate(2) brightness(1.6)'],
     wyvern: ['m_dragon', 'grayscale(0.85) brightness(0.8)'], wyvern_air: ['m_dragon', 'grayscale(1) sepia(0.6) hue-rotate(170deg) saturate(1.4) brightness(1.25)'], wyvern_water: ['m_dragon', 'grayscale(1) sepia(1) hue-rotate(150deg) saturate(2) brightness(1.1)'], wyvern_fire: ['m_dragon', 'saturate(1.3) brightness(0.8) contrast(1.2)'],
