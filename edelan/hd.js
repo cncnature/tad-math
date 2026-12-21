@@ -432,6 +432,76 @@
     }; hi.src = 'assets/ui/icons_hd.webp';
   })();
 
+
+  // ---------- 지능형 자동 사냥: 가방 아이템·배운 마법을 상황 판단으로 사용 ----------
+  (function () {
+    if (typeof autoSpell !== 'function') return;
+    const avg = (r) => r ? (r[0] + r[1]) / 2 : 0;
+    function weaponAvg(p) { const w = p.d.weapon; return (w && w.dmg ? avg(w.dmg) : 4) + (p.d.dmg || 0); }
+    function nearCount(x, y, r) { return G.map.mons.filter(mo => !mo.dead && Math.hypot(mo.x - x, mo.y - y) <= r).length; }
+    function aggroCount(p) { return G.map.mons.filter(mo => !mo.dead && mo.target === p && Math.hypot(mo.x - p.x, mo.y - p.y) < 6).length; }
+    // 회복: 모자란 만큼에 맞는 물약 (비싼 물약 낭비 방지), 위급하면 가장 센 것
+    bestHeal = function (p) {
+      const miss = p.maxHp - p.hp, urgent = p.hp < p.maxHp * 0.3;
+      const pots = ['red_potion', 'orange_potion', 'clear_potion'].map(k => p.inv.find(i => i.key === k)).filter(Boolean);
+      if (!pots.length) return null;
+      if (urgent) return pots[pots.length - 1];
+      return pots.find(it => avg(ITEMS[it.key].heal) >= miss * 0.7) || pots[pots.length - 1];
+    };
+    // 버프: 가방의 버프 물약 전부 + 버프 마법, 상황별
+    autoBuffs = function (p) {
+      const t = G.now, fighting = aggroCount(p) > 0 || (p.target && !p.target.dead);
+      const canUse = (k) => { const d = ITEMS[k]; return d && (!d.cls || d.cls.includes(p.cls)); };
+      for (const it of p.inv) {
+        const d = ITEMS[it.key]; if (!d || d.type !== 'potion' || !d.buff || !canUse(it.key)) continue;
+        if (p.buffs[d.buff] > t + 2000) continue;
+        if (d.buff === 'mana' && p.mp > p.maxMp * 0.6) continue;
+        if (d.buff === 'haste' && p.d.hasteItem) continue;
+        useItem(p, it); return true;
+      }
+      if (G.now >= p.nextCast && p.action === 'idle') for (const id of p.spells) {
+        const sp = SPELLS[id]; if (sp.kind !== 'buff' || p.mp < sp.mp || p.buffs[sp.buff] > t + 3000) continue;
+        if (sp.buff === 'haste' && (p.buffs.haste > t || p.d.hasteItem)) continue;
+        if (sp.buff === 'ironwall' && !(fighting && (p.hp < p.maxHp * 0.7 || (p.target && p.target.boss) || aggroCount(p) >= 3))) continue;
+        if ((sp.buff === 'veil' || sp.buff === 'venom') && !fighting) continue;
+        castSpell(id); return true;
+      }
+      // 위급 탈출: 체력 25% 미만 + 3마리 이상에게 둘러싸임
+      if (p.hp < p.maxHp * 0.25 && aggroCount(p) >= 3) {
+        if (p.spells.includes('teleport') && p.mp >= SPELLS.teleport.mp && t >= p.nextCast) { castSpell('teleport'); return true; }
+        const ts = p.inv.find(i => i.key === 'teleport_scroll'); if (ts) { useItem(p, ts); return true; }
+      }
+      return false;
+    };
+    // 공격 마법: 상황 점수 = 예상 피해 × 맞을 적 수 (남은 체력까지만), 보스면 최대 피해, 마력 부족하면 효율
+    autoSpell = function (p, tg) {
+      if (!tg) return null;
+      const m = G.map, wa = weaponAvg(p), sp0 = (p.d.sp || 0);
+      let best = null, bestS = 0;
+      const lowMp = p.mp < p.maxMp * 0.45;
+      for (const id of p.spells) {
+        const sp = SPELLS[id]; if (sp.mp > p.mp) continue;
+        let per = 0, n = 1;
+        if (sp.kind === 'bolt') per = avg(sp.dmg) + sp0 * 2;
+        else if (sp.kind === 'aoe') { per = avg(sp.dmg) + sp0 * 2; n = nearCount(tg.x, tg.y, sp.radius); }
+        else if (sp.kind === 'chain') { per = avg(sp.dmg) + sp0 * 2; n = Math.min(1 + sp.jumps, nearCount(tg.x, tg.y, 4)); }
+        else if (sp.kind === 'multi') { if (!p.d.ranged) continue; per = wa * sp.shots; }
+        else if (sp.kind === 'stun') { if (cheb(p, tg) > 1 || tg.stunUntil > G.now) continue; per = wa * sp.mult + (tg.boss || tg.target === p ? wa : 0); }
+        else if (sp.kind === 'selfaoe') { n = nearCount(p.x, p.y, sp.radius); if (n < 2 && !(tg.boss && cheb(p, tg) <= 1)) continue; per = wa * sp.mult; }
+        else continue;
+        // 남은 체력 이상은 의미 없음 (잡몹에 메테오 낭비 방지)
+        const useful = Math.min(per, tg.boss ? per : Math.max(tg.hp, per * 0.35));
+        let score = useful * n;
+        if (sp.slow && tg.target === p && p.d.ranged) score *= 1.25;           // 다가오는 적은 둔화
+        if (n >= 3 && (sp.kind === 'aoe' || sp.kind === 'chain' || sp.kind === 'selfaoe')) score *= 1.3;
+        if (lowMp && !tg.boss) score /= Math.max(1, sp.mp / 6);                  // 마력 아낄 때는 효율 우선
+        if (!tg.boss && n === 1 && tg.hp <= wa * 1.3) score *= 0.2;              // 한두 대면 죽을 적엔 마법 아낌
+        if (score > bestS) { bestS = score; best = id; }
+      }
+      return best;
+    };
+  })();
+
   // 시작 화면 배경음악 (첫 클릭 뒤 — 브라우저 자동재생 제한)
   setTimeout(() => { try { if (typeof G !== 'undefined' && !G.started && SND.on) playMusic('title_theme'); } catch (e) { } }, 300);
   document.addEventListener('pointerdown', function t() {
