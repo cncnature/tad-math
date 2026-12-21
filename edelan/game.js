@@ -1881,18 +1881,34 @@ function questKill(p, key) {
 }
 
 // ---- 저장 ----
-function saveGame() {
+// 저장 칸은 하나뿐이다. 창(탭·iframe)마다 고유 번호(SID)를 저장에 남기고,
+// 다른 창이 더 나중에 저장했으면 이 창은 덮어쓰지 않고 저장을 멈춘다 (예전 창이 새 캐릭터를 덮어써 '리셋'처럼 보이던 문제).
+const SID = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const BAK_KEY = SAVE_KEY + '_bak';
+function saveGame(force) {
   const p = G.p; if (!p || G.noSave || window.ADMIN_PAGE) return;
+  let cur = null; try { cur = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) { }
+  if (!force && cur && cur.sid && cur.sid !== SID && (cur.savedAt || 0) > (G.ownSince || 0)) {
+    G.noSave = true;
+    msg(`다른 창에서 더 최근에 저장된 모험(${cur.name} Lv${cur.lvl})이 있어 이 창은 저장을 멈췄습니다. 이 창을 닫고 이어하기로 들어오세요.`, 'warn');
+    return;
+  }
   const keep = ['name', 'cls', 'lvl', 'exp', 'stats', 'bonus', 'baseHp', 'baseMp', 'gold', 'inv', 'equip', 'spells', 'hotbar', 'map', 'kills', 'deaths', 'quests', 'hp', 'mp', 'warehouse', 'gender', 'comp'];
   const o = {}; for (const k of keep) o[k] = p[k];
-  o.x = p.tx; o.y = p.ty; o.opts = G.opts; o.uid = UID; o.savedAt = Date.now();
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify(o)); G.lastSave = G.now; } catch (e) { }
+  o.x = p.tx; o.y = p.ty; o.opts = G.opts; o.uid = UID; o.savedAt = Date.now(); o.sid = SID;
+  // 다른 캐릭터를 덮어쓸 때는 앞 캐릭터를 백업 칸에 남긴다
+  try { if (cur && cur.name && (cur.name !== o.name || cur.cls !== o.cls)) localStorage.setItem(BAK_KEY, JSON.stringify(cur)); } catch (e) { }
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(o)); G.lastSave = G.now; G.ownSince = o.savedAt; G.saveFailWarned = false; }
+  catch (e) { if (!G.saveFailWarned) { G.saveFailWarned = true; msg('저장 공간이 부족해 저장하지 못했습니다. 브라우저 저장 공간을 확인해 주세요.', 'warn'); } }
 }
 function loadSave() { try { const s = localStorage.getItem(SAVE_KEY); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
-
+function loadBak() { try { const s = localStorage.getItem(BAK_KEY); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
+addEventListener('pagehide', () => { if (G.started) saveGame(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && G.started) saveGame(); });
 function startGame(p, fresh) {
   G.maps = G.maps || buildWorld();
   G.p = p; UID = Math.max(UID, p.uid || 1000, ...p.inv.map(i => i.uid + 1));
+  G.ownSince = Date.now(); G.noSave = false;
   initRuntime(p);
   const m = G.maps[p.map] || G.maps.town;
   changeMap(m.id, fresh || p.map === 'town' && !p.x ? null : { x: p.x, y: p.y });
@@ -2937,16 +2953,27 @@ async function bootInner() {
     Object.assign(G.opts, s.opts || {}); SND.on = G.opts.sound;
     const p = Object.assign({}, s); p.buffs = {};
     $('#title').classList.add('hidden'); $('#hud').classList.remove('hidden');
-    startGame(p, false); setupOptions(); UI.dirty();
+    startGame(p, false); saveGame(true); setupOptions(); UI.dirty();
   };
-  $('#btn-new').onclick = () => { $('#title').classList.add('hidden'); $('#create').classList.remove('hidden'); setupCreate(); };
+  $('#btn-new').onclick = () => {
+    const s0 = loadSave();
+    if (s0 && !confirm(`'${s0.name}' (Lv${s0.lvl}) 저장이 있습니다. 새 캐릭터를 만들면 이 캐릭터는 백업 칸으로 옮겨집니다(제목 화면에서 되살릴 수 있음). 계속할까요?`)) return;
+    $('#title').classList.add('hidden'); $('#create').classList.remove('hidden'); setupCreate();
+  };
+  const bk = loadBak();
+  if (bk && bk.name && !$('#btn-bak')) {
+    const bb = document.createElement('button'); bb.id = 'btn-bak'; bb.textContent = `이전 캐릭터 되살리기 — ${bk.name} (Lv${bk.lvl})`;
+    bb.onclick = () => { const cur = loadSave(); if (!confirm(`'${bk.name}' (Lv${bk.lvl})로 되돌릴까요?${cur ? ` 지금 캐릭터 '${cur.name}'는 백업 칸으로 옮겨집니다.` : ''}`)) return;
+      try { if (cur) localStorage.setItem(BAK_KEY, JSON.stringify(cur)); localStorage.setItem(SAVE_KEY, JSON.stringify(bk)); } catch (e) { } location.reload(); };
+    $('#btn-new').after(bb);
+  }
   $('#btn-start').onclick = () => {
     const name = ($('#cname').value || '').trim() || '모험가';
     const p = newPlayer(name.slice(0, 12), CREATE.cls, CREATE.stats, createGender(CREATE.cls));
     // 공개판 새 캐릭터 시작 선물: 골드 1,000,000 · 영웅/펫 소환권 각 100장 (compInit 이 나머지 칸을 채운다)
     p.gold = 1000000; p.comp = Object.assign(p.comp || {}, { tix: { hero: 100, pet: 100 } });
     $('#create').classList.add('hidden'); $('#hud').classList.remove('hidden');
-    startGame(p, true); UI.dirty();
+    startGame(p, true); saveGame(true); UI.dirty();
   };
   $('#btn-revive').onclick = () => { $('#death').classList.add('hidden'); revive(); };
   setInterval(() => { if (!$('#create').classList.contains('hidden')) drawCreatePreviews(); }, 120);
