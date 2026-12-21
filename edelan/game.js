@@ -1303,8 +1303,8 @@ function useItem(p, it) {
       spawnFx('heal', p.x, p.y, { follow: p, scale: 0.8 }); sfx('powers_potion', 0.7);
     } else if (d.buff) {
       p.buffs[d.buff] = G.now + d.dur * 1000; recalc(p);
-      if (d.mpInstant) { const gain = Math.min(p.maxMp - p.mp, Math.max(40, Math.round(p.maxMp * d.mpInstant))); p.mp += gain; if (gain > 0 && typeof floatText === 'function') floatText(p.x, p.y, '+' + gain + ' MP', '#6aa8ff'); }
-      msg(d.buff === 'haste' ? '몸이 가벼워졌습니다.' : d.buff === 'brave' ? '용기가 솟아오릅니다.' : '마나가 맑게 차오릅니다.', 'info');
+      let gain = 0; if (d.mpInstant) { gain = Math.min(p.maxMp - p.mp, Math.max(40, Math.round(p.maxMp * d.mpInstant))); p.mp += gain; }
+      msg(d.buff === 'haste' ? '몸이 가벼워졌습니다.' : d.buff === 'brave' ? '용기가 솟아오릅니다.' : d.mpInstant ? `MP가 ${gain} 회복되었습니다. (10분간 MP 회복 속도 증가)` : '마나가 맑게 차오릅니다.', 'info');
       spawnFx(d.buff === 'haste' ? 'spark_green' : d.buff === 'brave' ? 'spark_red' : 'spark_blue', p.x, p.y, { follow: p }); sfx('powers_potion', 0.7);
     }
     removeItem(p, it); UI.dirty(); return;
