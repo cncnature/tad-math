@@ -1,9 +1,9 @@
 /* TAD 공부방 — 「에델란 연대기」 쿼터뷰 RPG (#/rpg) · js/rpg.js (지연 로딩 묶음 'rpg')
-   게임 본체: edelan/ (사용자가 직접 만든 PC용 에델란 연대기 v7.3 의 공개판). 같은 사이트 안에서 iframe 으로 연다.
+   게임 본체: edelan/ (사용자가 직접 만든 PC용 에델란 연대기 v7.5 의 공개판). 같은 사이트 안에서 iframe 으로 연다.
    - 공개판: itch.io 개인용 HD 그림(공개 배포 금지)은 빼고 Flare·OpenGameArt 공개 그림으로 대신 그린다(edelan/game.js 끝 publicBuild).
    - 플레이 시간: 🎟 게임 시간 지갑(imm:tok)에서 10·20·30분씩 꺼내 쓴다(매일 무료 5분). 남은 시간은 imm:rpgTime.
      시간이 0 이 되면 게임을 저장(saveGame)하고 닫은 뒤 공부로 안내한다. 화면을 내리면(탭 숨김) 시간은 멈춘다.
-   - 게임 저장은 게임 자체 저장(localStorage 'edelan_chronicle_save_v2', 30초마다)을 그대로 쓴다. */
+   - 게임 저장은 게임 자체 저장(localStorage 'edelan_slot_0'~'7', 30초마다. 예전 단일 저장 'edelan_chronicle_save_v2' 은 게임이 슬롯으로 복사한다)을 그대로 쓴다. */
 window.RPG_INIT=function(A){
   const {store,render,profile,setup}=A;
   const FREE_MIN=5, SRC='edelan/index.html';
@@ -16,7 +16,7 @@ window.RPG_INIT=function(A){
   const fmt=s=>`${Math.floor(s/60)}분 ${String(Math.floor(s%60)).padStart(2,'0')}초`;
   // 보호자 설정(부모 대시보드 ⚙️): gameLimit 이 꺼져 있으면(기본) 시간 제한 없이 플레이
   const limited=()=>!!(store.get('parentCfg',{})||{}).gameLimit;
-  const hasSave=()=>{ try{ return !!localStorage.getItem('edelan_chronicle_save_v2'); }catch(e){ return false; } };
+  const hasSave=()=>{ try{ if(localStorage.getItem('edelan_chronicle_save_v2')&&!localStorage.getItem('edelan_slots_imported')) return true; for(let i=0;i<8;i++) if(localStorage.getItem('edelan_slot_'+i)) return true; }catch(e){} return false; };
 
   const FIRST_MIN=60;   // 첫 입장 보너스(한 번만)
   function lobby(){ close(true); if(!limited()) return lobbyFree(); const t=tok(), m=meta(); timeLeft=store.get('rpgTime',0); const freeOk=m.freeDay!==today();

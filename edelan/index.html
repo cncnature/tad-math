@@ -23,6 +23,7 @@ button.danger{border-color:#8a3030}
 .logo{font:700 46px "Batang","Nanum Myeongjo",serif;letter-spacing:6px;color:#e8c77a;text-shadow:0 0 18px rgba(255,170,60,.45),0 3px 0 #000}
 .sub{color:#b8a888;margin:6px 0 30px;letter-spacing:2px}
 #loadwrap{width:420px;height:10px;border:1px solid var(--gold2);background:#000}#loadbar{height:100%;width:0;background:linear-gradient(90deg,#7a4a12,#e0a040)}
+#slots{width:460px;max-height:52vh;overflow:auto;margin:14px auto 6px}.cslot{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.55);border:1px solid #6a5530;margin:5px 0;padding:6px 8px;cursor:pointer}.cslot.last{border-color:#e0a040}.cslot img{width:44px;height:44px;object-fit:cover;border:1px solid #6a5530}.cslot .si{flex:1;text-align:left;color:#e8d8b0}.cslot .si span{color:#c8b080;font-size:13px}.cslot .si small{color:#8a7a60}.cslot button{padding:5px 12px}.cslot button.del{background:#3a1410;color:#f0a090}.slot-empty{color:#b8a888;padding:14px}#slot-msg{color:#ff9070;min-height:18px}
 #loadtxt{margin-top:10px;color:#b8a888}
 .menu{display:flex;flex-direction:column;gap:10px;width:360px}.menu button{padding:10px}
 #title{background:linear-gradient(rgba(5,3,2,.35),rgba(5,3,2,.85)),url(assets/ui/title_bg.webp) center/cover}
@@ -147,7 +148,7 @@ button.hot{border-color:#e8c870;color:#ffe9a8}button.ux{border-color:#f6c;color:
 #win-opt{left:50%;top:120px;margin-left:-150px;width:300px}
 #win-opt label{display:block;margin:6px 0}#win-opt .row{display:flex;gap:6px;margin-top:10px}
 #tip{position:fixed;z-index:60;max-width:300px;padding:8px 10px;font-size:12px;line-height:1.5;pointer-events:none}
-#tip b.u{color:#ffb347}#tip b.t3{color:#ffe680}
+#tip b.my{color:#ff6a50;text-shadow:0 0 6px #f40}#tip b.u{color:#ffb347}#tip b.t3{color:#ffe680}
 #ctxmenu{position:fixed;z-index:61;min-width:110px}#ctxmenu .ci{padding:5px 10px;cursor:pointer}#ctxmenu .ci:hover{background:#3a2c18}
 #death{z-index:40;background:rgba(40,0,0,.55)}
 #death .box{padding:24px 40px;text-align:center}#death h2{color:#ff7a6a;font:700 28px serif;margin:0 0 10px}
@@ -159,7 +160,7 @@ button.hot{border-color:#e8c870;color:#ffe9a8}button.ux{border-color:#f6c;color:
 <div id="loading" class="screen"><div class="logo">에델란 연대기</div><div class="sub">EDELAN CHRONICLE</div><div id="loadwrap"><div id="loadbar"></div></div><div id="loadtxt">리소스 불러오는 중...</div></div>
 
 <div id="title" class="screen hidden"><div class="logo">에델란 연대기</div><div class="sub">— 망각의 지하묘지 —</div>
-  <div class="menu"><button id="btn-continue">이어하기</button><button id="btn-new">새 캐릭터 만들기</button></div>
+  <div id="slots"></div><div id="slot-msg"></div><div class="menu"><button id="btn-new">새 캐릭터 만들기</button></div>
   <div class="credit-line">그래픽·음악: Flare: Empyrean Campaign (CC-BY-SA 3.0) · 추가 몬스터·초상화·배경: OpenGameArt.org 작가들 (CC0/CC-BY/CC-BY-SA) · 공개판(TAD 공부방): itch.io 개인용 HD 그림은 빼고 공개 허용 그림으로 교체 · 게임 코드·세계관: 오리지널 · CREDITS.txt 참고</div></div>
 
 <div id="create" class="screen hidden"><div class="box frame">
@@ -220,7 +221,7 @@ I 인벤토리 · C 캐릭터 · S 마법 · Q 의뢰 · T 텔레포트 · B 보
     var ok='<span style="color:#8f8">O</span>', no='<span style="color:#f66">X</span>';
     t.innerHTML='<div style="text-align:left;font-size:13px;line-height:1.6;background:rgba(0,0,0,.6);padding:10px 14px;border:1px solid #a33">'+
       '<b style="color:#ff8060">⚠ 게임이 시작되지 않았습니다 — 아래 화면을 캡처해서 보내 주세요</b><br>'+
-      (ad?ok:no)+' assets_data.js<br>'+(gj?ok:no)+' game.js (버전: '+esc(ver)+', 필요: 7.3)<br>'+
+      (ad?ok:no)+' assets_data.js<br>'+(gj?ok:no)+' game.js (버전: '+esc(ver)+', 필요: 7.5)<br>'+
       (window.__EC_BOOT?ok:no)+' 게임 시작 함수 실행<br>'+
       '주소: '+esc(decodeURI(location.href))+'<br>'+
       (errs.length?'<span style="color:#f99">오류: '+errs.map(esc).join('<br>오류: ')+'</span>':'오류 메시지 없음')+'</div>';
@@ -237,10 +238,10 @@ I 인벤토리 · C 캐릭터 · S 마법 · Q 의뢰 · T 텔레포트 · B 보
   setTimeout(function(){ if(!window.__EC_BOOT || errs.length) render(); },6000);
 })();
 </script>
-<script src="assets_data.js?v=202612211311"></script>
-<script src="game.js?v=202612211311"></script>
-<script src="assets/hd3d/meta.js?v=202612211311"></script>
-<script src="hd.js?v=202612211311"></script>
-<script src="mobile.js?v=202612211311"></script>
+<script src="assets_data.js?v=202612221030"></script>
+<script src="game.js?v=202612221030"></script>
+<script src="assets/hd3d/meta.js?v=202612221030"></script>
+<script src="hd.js?v=202612221030"></script>
+<script src="mobile.js?v=202612221030"></script>
 </body>
 </html>
