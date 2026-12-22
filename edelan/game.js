@@ -470,18 +470,18 @@ ITEM_TINT.eacc_scroll = 'hue-rotate(250deg)';
 for (const mk in MONS) { const mo = MONS[mk]; if (mo.boss) mo.drops.push(['eacc_scroll', 0.5]); else if (mo.lvl >= 15) mo.drops.push(['eacc_scroll', 0.0015]); }
 'use strict';
 // ============================================================
-//  MYTHIC — 직업별 신화 장비 4세트 (세트 효과 3/6/9부위)
+//  MYTHIC — 직업별 신화 장비 4세트 (세트 효과 3/6/9/10부위)
 //  이름·세계관은 모두 오리지널
 // ============================================================
 const MYTHIC_SETS = {
   dawn:    { name: '여명의 맹세', cls: 'knight', col: '#ffd060',
-    b: [[3, { ac: 3, hp: 60 }, 'AC +3, HP +60'], [6, { dmgB: 4, reflect: 0.1 }, '추가 피해 +4, 근접 피해 반사 10%'], [9, { all: 2, hp: 150, mp: 50, mr: 20 }, '모든 능력치 +2, HP +150, MP +50, MR +20']] },
+    b: [[3, { ac: 3, hp: 60 }, 'AC +3, HP +60'], [6, { dmgB: 4, reflect: 0.1 }, '추가 피해 +4, 근접 피해 반사 10%'], [9, { all: 2, hp: 150, mp: 50, mr: 20 }, '모든 능력치 +2, HP +150, MP +50, MR +20'], [10, { ac: 4, hp: 200, dmgB: 4 }, 'AC +4, HP +200, 추가 피해 +4 · 여명의 빛 효과']] },
   sylvan:  { name: '바람숲의 노래', cls: 'elf', col: '#8ff0a0',
-    b: [[3, { ac: 3, hp: 40, mp: 30 }, 'AC +3, HP +40, MP +30'], [6, { hit: 6, dmgB: 3 }, '명중 +6, 추가 피해 +3'], [9, { all: 2, hp: 120, mp: 100, mr: 25 }, '모든 능력치 +2, HP +120, MP +100, MR +25']] },
+    b: [[3, { ac: 3, hp: 40, mp: 30 }, 'AC +3, HP +40, MP +30'], [6, { hit: 6, dmgB: 3 }, '명중 +6, 추가 피해 +3'], [9, { all: 2, hp: 120, mp: 100, mr: 25 }, '모든 능력치 +2, HP +120, MP +100, MR +25'], [10, { hit: 6, dmgB: 4, mp: 100 }, '명중 +6, 추가 피해 +4, MP +100 · 바람숲 효과']] },
   astral:  { name: '별의 서약', cls: 'wizard', col: '#a8c8ff',
-    b: [[3, { ac: 2, mp: 80 }, 'AC +2, MP +80'], [6, { sp: 10, mpRegen: 5 }, '주문력 +10, MP 회복 +5'], [9, { all: 2, hp: 120, mp: 200, mr: 30 }, '모든 능력치 +2, HP +120, MP +200, MR +30']] },
+    b: [[3, { ac: 2, mp: 80 }, 'AC +2, MP +80'], [6, { sp: 10, mpRegen: 5 }, '주문력 +10, MP 회복 +5'], [9, { all: 2, hp: 120, mp: 200, mr: 30 }, '모든 능력치 +2, HP +120, MP +200, MR +30'], [10, { sp: 12, mp: 200, mpRegen: 4 }, '주문력 +12, MP +200, MP 회복 +4 · 별빛 효과']] },
   newmoon: { name: '그믐달 밀약', cls: 'darkelf', col: '#d090ff',
-    b: [[3, { ac: 3, hp: 50 }, 'AC +3, HP +50'], [6, { crit: 10, drainHp: 6 }, '치명타 +10%, HP 흡수'], [9, { all: 2, hp: 140, mp: 60, mr: 20 }, '모든 능력치 +2, HP +140, MP +60, MR +20']] },
+    b: [[3, { ac: 3, hp: 50 }, 'AC +3, HP +50'], [6, { crit: 10, drainHp: 6 }, '치명타 +10%, HP 흡수'], [9, { all: 2, hp: 140, mp: 60, mr: 20 }, '모든 능력치 +2, HP +140, MP +60, MR +20'], [10, { crit: 8, dmgB: 4, hp: 150 }, '치명타 +8%, 추가 피해 +4, HP +150 · 그믐달 효과']] },
 };
 const MYTHIC = {
   // 기사 — 여명의 맹세
@@ -524,6 +524,11 @@ const MYTHIC = {
   m_moon_ring:    { name: '그믐달 반지', slot: 'ring', ac: 0, dex: 2, crit: 5, set: 'newmoon', like: 'ring_str', tint: 'brightness(.6) sepia(1) hue-rotate(230deg) saturate(4)' },
   m_moon_amulet:  { name: '그믐달 목걸이', slot: 'amulet', ac: 0, str: 2, dmgB: 2, set: 'newmoon', like: 'amulet_wis', tint: 'brightness(.6) sepia(1) hue-rotate(230deg) saturate(4)' },
   m_moon_earring: { name: '그믐달 귀걸이', slot: 'earring', ac: 1, hit: 2, hp: 40, set: 'newmoon', like: 'amulet_wis', novis: true, tint: 'brightness(.6) sepia(1) hue-rotate(230deg) saturate(4)' },
+  // 10번째 부위: 신화 벨트
+  m_dawn_belt:  { name: '여명의 허리띠', slot: 'belt', ac: 2, str: 1, hp: 60, cap: 300, set: 'dawn', like: 'power_gloves', novis: true, tint: 'sepia(1) saturate(3) brightness(1.4)' },
+  m_wind_belt:  { name: '바람숲의 허리띠', slot: 'belt', ac: 2, dex: 1, mp: 40, cap: 250, set: 'sylvan', like: 'power_gloves', novis: true, tint: 'sepia(1) hue-rotate(70deg) saturate(3) brightness(1.2)' },
+  m_star_belt:  { name: '별의 허리띠', slot: 'belt', ac: 1, int: 1, mp: 80, cap: 200, set: 'astral', like: 'power_gloves', novis: true, tint: 'sepia(1) hue-rotate(180deg) saturate(3) brightness(1.3)' },
+  m_moon_belt:  { name: '그믐달 허리띠', slot: 'belt', ac: 2, dex: 1, crit: 2, cap: 250, set: 'newmoon', like: 'power_gloves', novis: true, tint: 'brightness(.6) sepia(1) hue-rotate(230deg) saturate(4)' },
 };
 const MYTHIC_KEYS = Object.keys(MYTHIC);
 for (const k of MYTHIC_KEYS) {
@@ -542,6 +547,20 @@ function mythicSets(p) {
   const n = {};
   for (const slot in p.equip) { const it = eqItem(p, slot); const d = it && ITEMS[it.key]; if (d && d.set) n[d.set] = (n[d.set] || 0) + 1; }
   return n;
+}
+
+// 10부위 완성 효과: 세트 색의 빛기둥·발밑 고리·떠오르는 입자 (기본 외형·3D 외형 모두)
+function mythicFull(p) { const s = p && p.sets; if (!s) return null; for (const k in s) if (s[k] >= 10) return k; return null; }
+function drawSetAura(c, sx, sy, col, t) {
+  const r = parseInt(col.slice(1, 3), 16), g = parseInt(col.slice(3, 5), 16), b = parseInt(col.slice(5, 7), 16), rgb = r + ',' + g + ',' + b;
+  c.save(); c.globalCompositeOperation = 'lighter';
+  const pu = 0.5 + 0.5 * Math.sin(t / 380);
+  const gr = c.createLinearGradient(0, sy - 120, 0, sy + 4); gr.addColorStop(0, `rgba(${rgb},0)`); gr.addColorStop(0.7, `rgba(${rgb},${0.10 + 0.08 * pu})`); gr.addColorStop(1, `rgba(${rgb},${0.22 + 0.1 * pu})`);
+  c.fillStyle = gr; c.beginPath(); c.ellipse(sx, sy - 50, 26, 70, 0, 0, 7); c.fill();
+  for (let i = 0; i < 2; i++) { const k = ((t / 1400) + i / 2) % 1; c.globalAlpha = (1 - k) * 0.8; c.strokeStyle = `rgb(${rgb})`; c.lineWidth = 2; c.beginPath(); c.ellipse(sx, sy, 14 + k * 26, (14 + k * 26) / 2, 0, 0, 7); c.stroke(); }
+  c.globalAlpha = 1; c.fillStyle = `rgb(${rgb})`;
+  for (let i = 0; i < 10; i++) { const ph = (t / 1600 + i / 10) % 1, a = i * 2.39 + t / 900; c.globalAlpha = (1 - ph) * 0.9; c.beginPath(); c.arc(sx + Math.cos(a) * 18 * (1 - ph * 0.4), sy - ph * 100 + Math.sin(a) * 6, 1.8 + (1 - ph) * 1.2, 0, 7); c.fill(); }
+  c.restore();
 }
 'use strict';
 // ============================================================
@@ -2735,7 +2754,7 @@ function itemTip(it) {
   if (d.drainHp) L.push(`<span style="color:#f88">HP 흡수 1~${d.drainHp}</span>`); if (d.drainMp) L.push(`<span style="color:#88f">MP 흡수 1~${d.drainMp}</span>`); if (d.reflect) L.push(`<span style="color:#cfe">근접 피해 반사 ${Math.round(d.reflect * 100)}%</span>`);
   if (d.proc) L.push(`<span style="color:${d.proc.col}">${Math.round(d.proc.ch * 100)}% 확률 ${d.proc.name} 피해 ${d.proc.dmg[0]}~${d.proc.dmg[1]}</span>`);
   if (d.type === 'weapon' || d.type === 'armor') { L.push(`<span class="dim">안전 강화 +${d.type === 'weapon' ? SAFE_W : enchantable(d) ? SAFE_A : '-'}</span>`); if (d.cls) L.push(`<span class="dim">착용: ${d.cls.map(c => CLASSES[c].name).join(', ')}</span>`); }
-  if (d.set) { const S = MYTHIC_SETS[d.set], n = (p.sets && p.sets[d.set]) || 0; L.push(`<span style="color:${S.col}">${S.name} 세트 (${n}/9 착용)</span>`); for (const [need, , txt] of S.b) L.push(`<span style="color:${n >= need ? S.col : '#777'}">${need}부위: ${txt}</span>`); }
+  if (d.set) { const S = MYTHIC_SETS[d.set], n = (p.sets && p.sets[d.set]) || 0; L.push(`<span style="color:${S.col}">${S.name} 세트 (${n}/${MYTHIC_KEYS.filter(k => MYTHIC[k].set === d.set).length} 착용)</span>`); for (const [need, , txt] of S.b) L.push(`<span style="color:${n >= need ? S.col : '#777'}">${need}부위: ${txt}</span>`); }
   if (d.heal) L.push(`HP ${d.heal[0]}~${d.heal[1]} 회복`);
   if (d.desc) L.push(d.desc);
   if (d.type === 'book') { const sp = SPELLS[d.spell]; L.push(`요구 레벨 ${sp.lvl} · MP ${sp.mp}`); L.push(`<span class="dim">${sp.cls.map(c => CLASSES[c].name).join(', ')}</span>`); }
@@ -3032,7 +3051,7 @@ function loop(ts) {
 }
 
 // ---------- 부팅 ----------
-const GAME_VER = '7.8.1';
+const GAME_VER = '7.9';
 function bootFail(msg) {
   const t = document.getElementById('loadtxt'); if (!t) return;
   t.innerHTML = '<span style="color:#ff8060">⚠ ' + msg + '</span>';
