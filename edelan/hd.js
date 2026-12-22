@@ -322,7 +322,7 @@
   const H3 = {};
   function sheet3d(key) {
     const M = window.HD3D_META && window.HD3D_META[key]; if (!M) return null;
-    let r = H3[key]; if (!r) { r = H3[key] = { el: new Image(), ok: false }; r.el.onload = () => r.ok = true; r.el.src = 'assets/hd3d/' + key + '.webp'; }
+    let r = H3[key]; if (!r) { r = H3[key] = { el: new Image(), ok: false }; r.el.onload = () => r.ok = true; r.el.src = 'assets/hd3d/' + key + '.webp' + (M.v ? '?v=' + M.v : ''); }
     return r.ok ? { M, el: r.el } : null;
   }
   const TC3 = {};
@@ -567,7 +567,8 @@
 
 // 1단계 3D 몬스터 (웹판 hd.js 뒤에 읽기). 시트: assets/hd3d/m3_*.webp (8방향 x 32프레임, knight_m과 같은 형식)
 (function () {
-  var META = {"m3_orc_axe": {"cw": 229, "ch": 210, "ax": 114.5, "ay": 138.5, "px": 118.0, "anims": {"idle": [0, 4], "walk": [4, 8], "attack": [12, 8], "hit": [20, 4], "die": [24, 8]}}, "m3_orc_brawler": {"cw": 240, "ch": 219, "ax": 120.0, "ay": 145.0, "px": 118.0, "anims": {"idle": [0, 4], "walk": [4, 8], "attack": [12, 8], "hit": [20, 4], "die": [24, 8]}}, "m3_undead": {"cw": 249, "ch": 229, "ax": 124.5, "ay": 152.3, "px": 106.0, "anims": {"idle": [0, 4], "walk": [4, 8], "attack": [12, 8], "hit": [20, 4], "die": [24, 8]}}, "m3_king": {"cw": 250, "ch": 214, "ax": 125.0, "ay": 136.4, "px": 118.0, "anims": {"idle": [0, 4], "walk": [4, 8], "attack": [12, 8], "hit": [20, 4], "die": [24, 8]}}, "m3_prowler": {"cw": 188, "ch": 188, "ax": 94.0, "ay": 129.9, "px": 100.0, "anims": {"idle": [0, 4], "walk": [4, 8], "attack": [12, 8], "hit": [20, 4], "die": [24, 8]}}, "m3_elder": {"cw": 179, "ch": 162, "ax": 89.5, "ay": 106.4, "px": 72.0, "anims": {"idle": [0, 4], "walk": [4, 8], "attack": [12, 8], "hit": [20, 4], "die": [24, 8]}}};
+  // v: 시트를 바꿀 때 올린다(칸 크기가 바뀐 새 시트와 옛 캐시가 섞이지 않게)
+  var META = {"m3_orc_axe": {"cw": 360, "ch": 217, "ax": 180.0, "ay": 129.2, "px": 110.0, "anims": {"idle": [0, 4], "walk": [4, 8], "attack": [12, 8], "hit": [20, 4], "die": [24, 8]}, "v": 2}, "m3_orc_brawler": {"cw": 340, "ch": 235, "ax": 170.0, "ay": 144.9, "px": 118.0, "anims": {"idle": [0, 4], "walk": [4, 8], "attack": [12, 8], "hit": [20, 4], "die": [24, 8]}, "v": 2}, "m3_undead": {"cw": 286, "ch": 234, "ax": 143.0, "ay": 153.6, "px": 106.0, "anims": {"idle": [0, 4], "walk": [4, 8], "attack": [12, 8], "hit": [20, 4], "die": [24, 8]}, "v": 2}, "m3_king": {"cw": 293, "ch": 225, "ax": 146.5, "ay": 137.4, "px": 118.0, "anims": {"idle": [0, 4], "walk": [4, 8], "attack": [12, 8], "hit": [20, 4], "die": [24, 8]}, "v": 2}, "m3_prowler": {"cw": 198, "ch": 148, "ax": 99.0, "ay": 90.0, "px": 100.0, "anims": {"idle": [0, 4], "walk": [4, 8], "attack": [12, 8], "hit": [20, 4], "die": [24, 8]}, "v": 2}, "m3_elder": {"cw": 284, "ch": 177, "ax": 142.0, "ay": 106.4, "px": 72.0, "anims": {"idle": [0, 4], "walk": [4, 8], "attack": [12, 8], "hit": [20, 4], "die": [24, 8]}, "v": 2}};
   window.HD3D_META = window.HD3D_META || {};
   for (var k in META) window.HD3D_META[k] = META[k];
   var BY_SPR = { g3_orc_axe: 'm3_orc_axe', g3_orc_brawler: 'm3_orc_brawler', g3_undead: 'm3_undead', g3_king: 'm3_king', g3_prowler: 'm3_prowler', g3_elder: 'm3_elder' };
