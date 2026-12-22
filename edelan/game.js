@@ -3032,7 +3032,7 @@ function loop(ts) {
 }
 
 // ---------- 부팅 ----------
-const GAME_VER = '7.5';
+const GAME_VER = '7.6';
 function bootFail(msg) {
   const t = document.getElementById('loadtxt'); if (!t) return;
   t.innerHTML = '<span style="color:#ff8060">⚠ ' + msg + '</span>';
@@ -3665,3 +3665,164 @@ setInterval(function applyParentGrant() {
     UI.dirty(); if (typeof saveGame === 'function') saveGame();
   } catch (e) { }
 }, 2000);
+
+// ============================================================
+//  1단계 확장: 에델란 연대기 1·4·5장 (새 맵 9곳, 3D 몬스터, 왕관 조각 관문)
+//  v7.3 공개 API만 사용: WORLD, LINKS, ZONES, MONS, ITEMS, ITEM_VIS, QUESTS,
+//  TELE_GROUPS, THEME_TINT, changeMap, teleportTo, useItem, msg
+//  3D 몬스터 그림: 로컬판은 spr 아틀라스(en_g3_*), 웹판은 phase1_hd3d.js(m3_* 시트)
+// ============================================================
+const P1 = { ver: '1.0' };
+
+// ---------- 맵 ----------
+Object.assign(THEME_TINT, {
+  redband: 'sepia(0.6) hue-rotate(-30deg) saturate(1.8) brightness(0.78)',
+  ruin: 'grayscale(0.7) sepia(0.25) brightness(0.72) contrast(1.1)',
+  throne: 'sepia(0.5) hue-rotate(220deg) saturate(1.3) brightness(0.62)',
+  nest: 'sepia(0.8) hue-rotate(-40deg) saturate(2.2) brightness(0.62) contrast(1.1)',
+});
+Object.assign(WORLD, {
+  redband_plain: { name: '붉은띠 평원', type: 'field', w: 100, h: 100, seed: 301, theme: 'redband', gen: 'ash', noVoid: true, spawn: ['p1_red1'], cap: 100, lv: '42~50', ch: 1 },
+  redband_out:   { name: '붉은띠 요새 외곽', type: 'field', w: 96, h: 96, seed: 302, theme: 'redband', gen: 'forest', treeDen: 0.22, inner: true, spawn: ['p1_red2'], cap: 100, lv: '46~54', ch: 1 },
+  redband_fort:  { name: '붉은띠 요새 내부', type: 'dungeon', w: 64, h: 64, seed: 303, theme: 'fort', gen: 'crypt', spawn: ['p1_redfort'], cap: 62, boss: 'p1_redband_chief', lv: '50~58', ch: 1 },
+  silver:        { name: '은빛 설원', type: 'field', w: 104, h: 104, seed: 304, theme: 'snow', gen: 'plains', water: 0.1, inner: true, spawn: ['p1_silver'], cap: 100, lv: '52~60' },
+  castle_out:    { name: '망국의 성채 외성', type: 'field', w: 100, h: 100, seed: 305, theme: 'ruin', gen: 'ash', noVoid: true, inner: true, spawn: ['p1_ruin1'], cap: 100, lv: '56~64', ch: 4 },
+  castle_crypt:  { name: '성채 지하 묘지', type: 'dungeon', w: 66, h: 66, seed: 306, theme: 'ruin', gen: 'crypt', spawn: ['p1_ruin2'], cap: 64, lv: '60~68', ch: 4 },
+  throne:        { name: '옥좌의 방', type: 'dungeon', w: 56, h: 56, seed: 307, theme: 'throne', gen: 'crypt', spawn: ['p1_throne'], cap: 46, boss: 'p1_king_erban', lv: '64~72', ch: 4 },
+  nest1:         { name: '용의 둥지 1층 (잿날개 분화구)', type: 'field', w: 96, h: 96, seed: 308, theme: 'nest', gen: 'ash', inner: true, spawn: ['p1_nest1'], cap: 95, boss: 'p1_ashwing', lv: '68~76', ch: 5 },
+  nest2:         { name: '용의 둥지 최하층', type: 'dungeon', w: 64, h: 64, seed: 309, theme: 'lava', gen: 'cave', spawn: ['p1_nest2'], cap: 54, boss: 'p1_barseion', lv: '72~80', ch: 5 },
+});
+LINKS.push(
+  ['valley', 'N', 'redband_plain', 'S'],
+  ['redband_plain', 'E', 'redband_out', 'W'],
+  ['redband_out', 'inner', 'redband_fort', 'up'],
+  ['snow', 'E', 'silver', 'W'],
+  ['valley', 'E', 'castle_out', 'W'],
+  ['castle_out', 'inner', 'castle_crypt', 'up'],
+  ['castle_crypt', 'down', 'throne', 'up'],
+  ['silver', 'inner', 'nest1', 'S'],
+  ['nest1', 'inner', 'nest2', 'up'],
+);
+TELE_GROUPS.push(['연대기', ['redband_plain', 'redband_out', 'redband_fort', 'silver', 'castle_out', 'castle_crypt', 'throne', 'nest1', 'nest2']]);
+
+// ---------- 퀘스트 아이템 ----------
+const P1_ITEMS = {
+  crown_ruby:   { name: '부서진 왕관 조각 (붉은 보석)', like: 'elixir_str', tint: 'sepia(1) hue-rotate(-30deg) saturate(4)', desc: '붉은띠 투사 대장이 전리품으로 지니고 있던 왕관 조각. 세 조각을 모으면 옥좌의 방 문이 열립니다.' },
+  crown_band:   { name: '부서진 왕관 조각 (황금 테)', like: 'elixir_str', tint: 'sepia(1) saturate(4) brightness(1.2)', desc: '몰락한 황금기사가 끝까지 지키던 왕관의 테. 세 조각을 모으면 옥좌의 방 문이 열립니다.' },
+  crown_frost:  { name: '부서진 왕관 조각 (서리 보석)', like: 'elixir_str', tint: 'sepia(1) hue-rotate(170deg) saturate(3) brightness(1.3)', desc: '서리비룡의 둥지에 박혀 있던 푸른 보석. 세 조각을 모으면 옥좌의 방 문이 열립니다.' },
+  ruin_seal:    { name: '망국의 인장', like: 'elixir_int', tint: 'grayscale(0.5) sepia(0.6) hue-rotate(220deg) saturate(2)', desc: '망국의 왕이 용과 맺은 맹약의 증표. 지니고 있으면 용의 둥지로 들어갈 수 있습니다.' },
+  dragon_heart: { name: '고룡의 심장석', like: 'elixir_con', tint: 'sepia(1) hue-rotate(-40deg) saturate(5) brightness(1.1)', price: 300000, desc: '고룡 바르세이온의 심장에서 굳은 보석. 상인에게 비싸게 팔 수 있습니다.' },
+};
+for (const k in P1_ITEMS) {
+  const d = P1_ITEMS[k], base = ITEM_VIS[d.like] || [70, 'gem'];
+  ITEMS[k] = { name: d.name, type: 'quest', stack: true, price: d.price || 0, desc: d.desc, icon: base[0], loot: base[1], vis: null };
+  if (d.tint) ITEM_TINT[k] = d.tint;
+}
+const CROWNS = ['crown_ruby', 'crown_band', 'crown_frost'];
+function p1Crowns(p) { return CROWNS.filter(k => countItem(p, k) > 0).length; }
+
+// ---------- 몬스터 ----------
+const SCR_HI = [['bew_scroll', 0.012], ['bea_scroll', 0.012], ['ew_scroll', 0.05], ['ea_scroll', 0.05], ['eacc_scroll', 0.01]];
+const mob = (o, extra) => Object.assign({ step: 330, atk: 1100, aggro: 8, drops: [['clear_potion', 0.2]].concat(SCR_HI, extra || []) }, o);
+Object.assign(MONS, {
+  // 1장 붉은띠
+  p1_red_axe:    mob({ name: '붉은띠 도끼병', lvl: 45, hp: 1050, ac: -6, dmg: [24, 48], exp: 1600, spr: 'g3_orc_axe', sc: 1.2, gold: [160, 400] }, [['elixir_str', 0.002]]),
+  p1_red_brute:  mob({ name: '붉은띠 투사', lvl: 48, hp: 1300, ac: -7, dmg: [27, 54], exp: 1900, atk: 1200, spr: 'g3_orc_brawler', sc: 1.1, gold: [180, 440] }, [['elixir_con', 0.002]]),
+  p1_red_hunter: mob({ name: '붉은띠 사냥꾼', lvl: 46, hp: 900, ac: -5, dmg: [22, 44], exp: 1650, ranged: 6, spr: 'orc_archer', sc: 1.25, tint: T.red, gold: [160, 400] }),
+  p1_red_shaman: mob({ name: '붉은띠 북주술사', lvl: 49, hp: 980, ac: -6, dmg: [26, 50], exp: 1950, ranged: 6, magic: true, spr: 'orc_elite', sc: 1.25, tint: T.violet, gold: [180, 460] }, [['elixir_int', 0.002]]),
+  p1_war_troll:  mob({ name: '전쟁 트롤', lvl: 51, hp: 1600, ac: -8, dmg: [30, 58], exp: 2300, step: 360, atk: 1300, spr: 'troll', sc: 1.35, tint: T.red, gold: [200, 500] }),
+  p1_redband_chief: { name: '붉은띠 투사 대장 그롬마크', lvl: 56, hp: 28000, ac: -14, dmg: [38, 76], exp: 90000, step: 330, atk: 1100, aggro: 11, boss: true, spr: 'g3_orc_brawler', sc: 1.5, gold: [20000, 40000],
+    drops: [['crown_ruby', 1], ['bew_scroll', 1, 1, 2], ['bea_scroll', 1, 1, 2], ['eacc_scroll', 0.6], ['elixir_str', 0.3], ['elixir_con', 0.3]] },
+  // 은빛 설원
+  p1_frost_troll: mob({ name: '서리 트롤', lvl: 53, hp: 1650, ac: -8, dmg: [30, 60], exp: 2400, step: 360, atk: 1250, spr: 'troll', sc: 1.35, tint: T.ice, gold: [200, 520] }),
+  p1_snow_bear:  mob({ name: '은빛 설원곰', lvl: 54, hp: 1750, ac: -8, dmg: [32, 62], exp: 2550, spr: 'werebear_w', sc: 1.3, gold: [210, 540] }),
+  p1_ice_wyvern: mob({ name: '얼음 비룡', lvl: 56, hp: 1500, ac: -8, dmg: [30, 60], exp: 2700, ranged: 6, magic: true, spr: 'wyvern_air', sc: 0.95, tint: T.ice, gold: [220, 560] }),
+  p1_ice_ant:    mob({ name: '서리 송곳개미', lvl: 52, hp: 1250, ac: -9, dmg: [26, 52], exp: 2200, spr: 'ice_ant', sc: 1.4, gold: [190, 480] }),
+  // 4장 망국의 성채
+  p1_ruin_soldier: mob({ name: '망국의 병사', lvl: 57, hp: 1700, ac: -9, dmg: [32, 64], exp: 2900, undead: true, spr: 'g3_undead', sc: 1.0, gold: [240, 600] }),
+  p1_ruin_knight:  mob({ name: '망국의 기사', lvl: 60, hp: 2000, ac: -10, dmg: [36, 70], exp: 3300, undead: true, spr: 'skeleton_knight_boss', sc: 1.0, tint: T.stone, gold: [260, 640] }),
+  p1_ruin_archer:  mob({ name: '성벽의 망령 궁수', lvl: 58, hp: 1500, ac: -8, dmg: [30, 62], exp: 3000, ranged: 7, undead: true, spr: 'skeleton_archer', sc: 1.15, tint: T.stone, gold: [240, 600] }),
+  p1_gargoyle:     mob({ name: '성채 석상귀', lvl: 62, hp: 2300, ac: -12, dmg: [36, 72], exp: 3600, ranged: 5, magic: true, spr: 'demon', sc: 1.1, tint: T.stone, gold: [280, 700] }),
+  p1_crypt_lich:   mob({ name: '왕실 묘지기', lvl: 64, hp: 2100, ac: -10, dmg: [38, 74], exp: 3900, ranged: 6, magic: true, undead: true, spr: 'skeleton_mage_high_boss', sc: 1.0, tint: T.stone, gold: [300, 760] }, [['elixir_wis', 0.002]]),
+  p1_royal_guard:  mob({ name: '왕실 근위병', lvl: 67, hp: 2600, ac: -13, dmg: [42, 80], exp: 4500, undead: true, spr: 'g3_undead', sc: 1.15, tint: T.gold, gold: [340, 820] }),
+  p1_king_erban: { name: '망국의 왕 에르반', lvl: 70, hp: 46000, ac: -18, dmg: [46, 92], exp: 160000, step: 340, atk: 1150, aggro: 12, boss: true, undead: true, spr: 'g3_king', sc: 1.45, gold: [40000, 70000],
+    drops: [['ruin_seal', 1], ['bew_scroll', 1, 2, 3], ['bea_scroll', 1, 2, 3], ['eacc_scroll', 1, 1, 2], ['elixir_str', 0.4], ['elixir_con', 0.4], ['elixir_int', 0.3]] },
+  // 5장 용의 둥지
+  p1_drake_whelp: mob({ name: '잿비늘 새끼용', lvl: 69, hp: 2700, ac: -13, dmg: [42, 82], exp: 4800, spr: 'g3_prowler', sc: 0.75, gold: [360, 860] }),
+  p1_lava_wyvern: mob({ name: '용암 비룡', lvl: 70, hp: 2600, ac: -12, dmg: [44, 84], exp: 4900, ranged: 6, magic: true, spr: 'wyvern_fire', sc: 1.05, tint: T.red, gold: [360, 880] }),
+  p1_nest_knight: mob({ name: '용의 맹약 기사', lvl: 72, hp: 3000, ac: -14, dmg: [46, 88], exp: 5400, undead: true, spr: 'skeleton_knight_boss', sc: 1.05, tint: T.red, gold: [380, 900] }),
+  p1_nest_demon:  mob({ name: '둥지의 화염 마족', lvl: 74, hp: 3100, ac: -14, dmg: [48, 92], exp: 5800, ranged: 6, magic: true, spr: 'demon', sc: 1.15, tint: T.red, gold: [400, 950] }),
+  p1_elder_drake: mob({ name: '바르세이온의 권속', lvl: 76, hp: 3600, ac: -15, dmg: [50, 96], exp: 6400, spr: 'g3_prowler', sc: 1.0, tint: 'brightness(0.6) saturate(0.8)', gold: [420, 1000] }),
+  p1_ashwing: { name: '잿날개 비룡', lvl: 74, hp: 52000, ac: -18, dmg: [48, 96], exp: 180000, step: 320, atk: 1150, aggro: 12, ranged: 6, magic: true, boss: true, spr: 'g3_prowler', sc: 1.5, gold: [40000, 80000],
+    drops: [['bew_scroll', 1, 2, 3], ['bea_scroll', 1, 2, 3], ['eacc_scroll', 1, 1, 2], ['elixir_dex', 0.4], ['elixir_str', 0.4]] },
+  p1_barseion: { name: '고룡 바르세이온', lvl: 80, hp: 95000, ac: -22, dmg: [56, 112], exp: 400000, step: 340, atk: 1200, aggro: 13, ranged: 7, magic: true, boss: true, spr: 'g3_elder', sc: 1.6, tint: 'brightness(1.45) sepia(0.35) hue-rotate(-20deg) saturate(1.6)', gold: [80000, 150000],
+    drops: [['dragon_heart', 1], ['bew_scroll', 1, 3, 5], ['bea_scroll', 1, 3, 5], ['beacc_scroll', 0.5], ['elixir_str', 0.6], ['elixir_con', 0.6], ['elixir_int', 0.5], ['elixir_dex', 0.5]] },
+});
+// 두 조각은 기존 필드 보스에게서
+if (MONS.gold_knight) MONS.gold_knight.drops.push(['crown_band', 1]);
+if (MONS.frost_wyrm) MONS.frost_wyrm.drops.push(['crown_frost', 1]);
+// 신화 장비: 새 보스는 기존 최상위 보스보다 조금 높은 확률
+if (typeof MYTHIC_KEYS !== 'undefined') {
+  const rate = { p1_redband_chief: 0.005, p1_king_erban: 0.007, p1_ashwing: 0.007, p1_barseion: 0.012 };
+  for (const bk in rate) for (const k of MYTHIC_KEYS) MONS[bk].drops.push([k, rate[bk]]);
+}
+// 빠진 드롭 키 정리 (다른 판에 없는 아이템 대비)
+for (const k in MONS) if (k.startsWith('p1_')) MONS[k].drops = MONS[k].drops.filter(d => ITEMS[d[0]]);
+
+Object.assign(ZONES, {
+  p1_red1: [['p1_red_axe', 5], ['p1_red_hunter', 3], ['p1_red_brute', 2]],
+  p1_red2: [['p1_red_axe', 3], ['p1_red_brute', 4], ['p1_red_shaman', 2], ['p1_war_troll', 1]],
+  p1_redfort: [['p1_red_brute', 4], ['p1_red_shaman', 3], ['p1_war_troll', 2], ['p1_red_axe', 2]],
+  p1_silver: [['p1_ice_ant', 3], ['p1_frost_troll', 3], ['p1_snow_bear', 3], ['p1_ice_wyvern', 2]],
+  p1_ruin1: [['p1_ruin_soldier', 5], ['p1_ruin_archer', 3], ['p1_ruin_knight', 2], ['p1_gargoyle', 1]],
+  p1_ruin2: [['p1_ruin_soldier', 3], ['p1_ruin_knight', 3], ['p1_crypt_lich', 3], ['p1_gargoyle', 1]],
+  p1_throne: [['p1_royal_guard', 4], ['p1_crypt_lich', 2], ['p1_ruin_knight', 2]],
+  p1_nest1: [['p1_drake_whelp', 4], ['p1_lava_wyvern', 3], ['p1_nest_knight', 2]],
+  p1_nest2: [['p1_elder_drake', 3], ['p1_nest_demon', 3], ['p1_nest_knight', 2], ['p1_drake_whelp', 2]],
+});
+
+// ---------- 스토리 의뢰 ----------
+QUESTS.push(
+  { id: 'c1a', name: '[1장] 붉은띠의 북소리', desc: '용의 계곡 북쪽, 붉은띠 평원의 도끼병 30마리 처치', mon: 'p1_red_axe', n: 30, reward: { gold: 120000, items: [['ew_scroll', 3], ['ea_scroll', 3]] }, lvl: 42 },
+  { id: 'c1b', name: '[1장] 투사 대장 그롬마크', desc: '붉은띠 요새 내부의 투사 대장 처치 (왕관 조각 획득)', mon: 'p1_redband_chief', n: 1, reward: { gold: 300000, items: [['bew_scroll', 1], ['bea_scroll', 1]] }, lvl: 48 },
+  { id: 'c4a', name: '[4장] 망국의 병사들', desc: '망국의 성채 외성의 병사 40마리 처치', mon: 'p1_ruin_soldier', n: 40, reward: { gold: 250000, items: [['ea_scroll', 5], ['eacc_scroll', 1]] }, lvl: 55 },
+  { id: 'c4b', name: '[4장] 옥좌의 주인', desc: '왕관 조각 3개로 옥좌의 방을 열고 망국의 왕 에르반 처치', mon: 'p1_king_erban', n: 1, reward: { gold: 800000, items: [['bew_scroll', 2], ['bea_scroll', 2]] }, lvl: 62 },
+  { id: 'c5a', name: '[5장] 잿날개 비룡', desc: '용의 둥지 1층의 잿날개 비룡 처치', mon: 'p1_ashwing', n: 1, reward: { gold: 1000000, items: [['beacc_scroll', 1], ['elixir_dex', 1]] }, lvl: 66 },
+  { id: 'c5b', name: '[5장] 고룡 바르세이온', desc: '용의 둥지 최하층의 고룡 처치', mon: 'p1_barseion', n: 1, reward: { gold: 3000000, items: [['bew_scroll', 3], ['bea_scroll', 3], ['elixir_con', 1]] }, lvl: 72 },
+);
+for (const q of QUESTS) if (q.reward && q.reward.items) q.reward.items = q.reward.items.filter(([k]) => ITEMS[k]);
+
+// ---------- 관문 / 장 시작 이야기 ----------
+const P1_GATE = {
+  throne: { ok: p => p1Crowns(p) >= 3, why: p => `옥좌의 방 문이 굳게 닫혀 있습니다. 부서진 왕관 조각이 필요합니다 (${p1Crowns(p)}/3). 붉은띠 투사 대장, 몰락한 황금기사, 서리비룡이 하나씩 지니고 있습니다.` },
+  nest1: { ok: p => countItem(p, 'ruin_seal') > 0, why: () => '뜨거운 결계가 길을 막습니다. 망국의 왕이 지녔던 [망국의 인장]이 있어야 용의 둥지로 들어갈 수 있습니다.' },
+  nest2: { ok: p => countItem(p, 'ruin_seal') > 0, why: () => '[망국의 인장]이 있어야 둥지 최하층으로 내려갈 수 있습니다.' },
+};
+const P1_STORY = {
+  redband_plain: ['1장 · 붉은띠의 북소리', '계곡 너머에서 전쟁 북이 울린다. 붉은 띠를 두른 오크 부족이 옛 왕국의 유물을 약탈해 요새에 쌓고 있다는 소문이다.'],
+  redband_fort: ['1장 · 요새 깊은 곳', '투사 대장 그롬마크는 붉은 보석이 박힌 금속 조각을 목에 걸고 있다고 한다. 어딘가 왕관의 일부처럼 보인다는데...'],
+  castle_out: ['4장 · 망국의 성채', '백 년 전 하룻밤에 무너진 성. 성벽에는 아직도 갑옷을 입은 병사들이 순찰을 돈다. 그들은 자신이 죽은 줄 모른다.'],
+  throne: ['4장 · 옥좌의 방', '세 조각을 맞추자 왕관이 빛을 되찾는다. 옥좌에 앉은 왕 에르반이 천천히 고개를 든다. "왕관을 돌려주러 왔는가, 빼앗으러 왔는가."'],
+  nest1: ['5장 · 용의 둥지', '왕이 영생을 얻으려 용과 맺은 맹약, 그 대가로 바친 것이 왕국 전체였다. 인장이 뜨겁게 달아오르며 결계가 열린다.'],
+  nest2: ['5장 · 최하층', '용암의 열기 속에서 거대한 그림자가 몸을 일으킨다. 고룡 바르세이온, 맹약의 마지막 주인.'],
+};
+function p1Story(id) {
+  const s = P1_STORY[id], p = G.p; if (!s || !p) return;
+  const q = p.quests || (p.quests = {}); const st = q._p1 || (q._p1 = { seen: {} });
+  if (st.seen[id]) return; st.seen[id] = 1;
+  msg(`【${s[0]}】`, 'rare'); msg(s[1], 'info');
+}
+function p1Blocked(id) {
+  const g = P1_GATE[id], p = G.p;
+  if (!g || !p || g.ok(p) || (G.map && G.map.id === id)) return false;
+  if (!G._p1warn || G.now - G._p1warn > 1500) { G._p1warn = G.now; msg(g.why(p), 'warn'); }
+  return true;
+}
+{
+  const cm = changeMap;
+  changeMap = function (id, pos) { if (G.map && p1Blocked(id)) return; const r = cm(id, pos); p1Story(id); return r; };
+  const tp = teleportTo;
+  teleportTo = function (id) { if (p1Blocked(id)) return; return tp(id); };
+  const ui = useItem;
+  useItem = function (p, it) { const d = ITEMS[it.key]; if (d && d.type === 'quest') { msg(`${d.name}: ${d.desc}`, 'info'); return; } return ui(p, it); };
+}

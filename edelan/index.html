@@ -221,7 +221,7 @@ I 인벤토리 · C 캐릭터 · S 마법 · Q 의뢰 · T 텔레포트 · B 보
     var ok='<span style="color:#8f8">O</span>', no='<span style="color:#f66">X</span>';
     t.innerHTML='<div style="text-align:left;font-size:13px;line-height:1.6;background:rgba(0,0,0,.6);padding:10px 14px;border:1px solid #a33">'+
       '<b style="color:#ff8060">⚠ 게임이 시작되지 않았습니다 — 아래 화면을 캡처해서 보내 주세요</b><br>'+
-      (ad?ok:no)+' assets_data.js<br>'+(gj?ok:no)+' game.js (버전: '+esc(ver)+', 필요: 7.5)<br>'+
+      (ad?ok:no)+' assets_data.js<br>'+(gj?ok:no)+' game.js (버전: '+esc(ver)+', 필요: 7.6)<br>'+
       (window.__EC_BOOT?ok:no)+' 게임 시작 함수 실행<br>'+
       '주소: '+esc(decodeURI(location.href))+'<br>'+
       (errs.length?'<span style="color:#f99">오류: '+errs.map(esc).join('<br>오류: ')+'</span>':'오류 메시지 없음')+'</div>';
@@ -238,10 +238,10 @@ I 인벤토리 · C 캐릭터 · S 마법 · Q 의뢰 · T 텔레포트 · B 보
   setTimeout(function(){ if(!window.__EC_BOOT || errs.length) render(); },6000);
 })();
 </script>
-<script src="assets_data.js?v=202612221030"></script>
-<script src="game.js?v=202612221030"></script>
-<script src="assets/hd3d/meta.js?v=202612221030"></script>
-<script src="hd.js?v=202612221030"></script>
-<script src="mobile.js?v=202612221030"></script>
+<script src="assets_data.js?v=202612221050"></script>
+<script src="game.js?v=202612221050"></script>
+<script src="assets/hd3d/meta.js?v=202612221050"></script>
+<script src="hd.js?v=202612221050"></script>
+<script src="mobile.js?v=202612221050"></script>
 </body>
 </html>
