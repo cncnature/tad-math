@@ -3032,7 +3032,7 @@ function loop(ts) {
 }
 
 // ---------- 부팅 ----------
-const GAME_VER = '7.8';
+const GAME_VER = '7.8.1';
 function bootFail(msg) {
   const t = document.getElementById('loadtxt'); if (!t) return;
   t.innerHTML = '<span style="color:#ff8060">⚠ ' + msg + '</span>';
@@ -3254,7 +3254,7 @@ function compRelease(kind, ids) {
   for (let j = list.length - 1; j >= 0; j--) {
     const a = list[j]; if (!ids.includes(a.id) || act.includes(a.id)) continue;
     for (const s in a.eq) addItem(G.p, a.eq[s].key, 1, a.eq[s].ench || 0, true);
-    e += a.skin ? 0 : ESSENCE[a.gi]; n++; list.splice(j, 1); // 계약서 동료는 다시 부를 수 있으므로 정수를 주지 않는다
+    e += String(a.key).startsWith('x_') ? 0 : ESSENCE[a.gi]; n++; list.splice(j, 1); // 계약서 동료(key x_*)는 다시 부를 수 있으므로 정수를 주지 않는다
   }
   c.ess += e; if (n) msg(`동료 ${n}명을 떠나보내고 정수 ${e}개를 얻었습니다.`, 'info'); UI.dirty(); saveGame();
 }
@@ -3575,7 +3575,7 @@ function compDetail(a) {
   for (const it of usable) { const x = ITEMS[it.key]; const r = el('div', 'ceq', `${x.name}${it.qty > 1 ? ' ×' + it.qty : ''}`); const b = el('button', '', x.type === 'cgear' ? '장착' : '사용'); b.onclick = () => { COMP_UI.hint = ''; compApply(a, it); renderComp(); }; r.appendChild(b); d.appendChild(r); }
   const dupN = (a.kind === 'hero' ? G.p.comp.heroes : G.p.comp.pets).filter(x => x !== a && x.key === a.key).length;
   const mb = el('button', 'hot', `합성 ★+1 (같은 동료 ${dupN}명 보유)`); mb.disabled = !dupN || a.star >= 10; mb.onclick = () => { compMerge(a); renderComp(); }; d.appendChild(mb);
-  const rb = el('button', 'danger', a.skin ? '방출 (계약서로 다시 부를 수 있음)' : `방출 (정수 +${ESSENCE[a.gi]})`); rb.onclick = () => { compRelease(a.kind, [a.id]); COMP_UI.sel = null; renderComp(); }; d.appendChild(rb);
+  const rb = el('button', 'danger', String(a.key).startsWith('x_') ? '방출 (계약서로 다시 부를 수 있음)' : `방출 (정수 +${ESSENCE[a.gi]})`); rb.onclick = () => { compRelease(a.kind, [a.id]); COMP_UI.sel = null; renderComp(); }; d.appendChild(rb);
   return d;
 }
 function compGacha(w) {
@@ -3602,7 +3602,7 @@ function compGacha(w) {
     for (const a of r.best.slice(0, 30)) cards.appendChild(el('div', 'ccard2 g' + GRADES[a.gi], `${a.kind === 'hero' ? `<img src="${portraitOf(a.cls, a.g)}">` : '<span class="pet">🐾</span>'}<div>${gBadge(a.gi)} <span class="cstar">${a.star}성</span></div><small>${a.name}</small>`));
     box.appendChild(cards); w.appendChild(box);
   }
-  w.appendChild(el('div', 'dim small cprob', '확률: ' + GRADES.map((g, i) => `${g} ${GRADE_P[i]}%`).reverse().join(' · ')));
+  w.appendChild(el('div', 'dim small cprob', '확률: ' + GRADES.map((g, i) => `${g} ${GRADE_P[i]}%`).reverse().join(' · ') + ` · EX·UX 영웅의 ${P1_DRAW_P * 100}%는 엘리안·세라크`));
 }
 const ESS_SHOP = [['h_atk', 20], ['h_hp', 20], ['h_def', 20], ['h_exp', 30], ['p_atk', 20], ['p_hp', 20], ['p_def', 20], ['p_exp', 30], ['tame_collar', 5],
   ['hw3', 150], ['ha3', 150], ['hc3', 150], ['pc3', 150], ['pa3', 150], ['hw4', 500], ['ha4', 500], ['hc4', 500], ['pc4', 500], ['pa4', 500], ['hw5', 1500], ['ha5', 1500], ['hc5', 1500], ['pc5', 1500], ['pa5', 1500]];
@@ -3921,4 +3921,19 @@ function p1LookButtons(cur, onPick) {
   };
   const tg = UI.toggle;
   UI.toggle = function (n) { const r = tg.apply(this, arguments); if (n === 'opt') window.p1DrawLook(); return r; };
+}
+
+// ---------- 영웅 뽑기: EX·UX 등급에서 엘리안·세라크 (각 15%) ----------
+const P1_DRAW_P = 0.3;
+{
+  const cn = compNew;
+  compNew = function (p, kind, gi, opt) {
+    if (kind === 'hero' && gi >= 9 && !opt && R() < P1_DRAW_P) {
+      const key = R() < 0.5 ? 'lange' : 'sorc', S = P1_SKINS[key];
+      const h = cn(p, 'hero', gi, { cls: S.hero.cls, g: S.hero.g });
+      h.name = S.hero.name.replace('전설의', gi >= 10 ? '신화의' : '전설의'); h.skin = S.spr; h.key = 'g_' + key + '_' + gi;
+      return h;
+    }
+    return cn(p, kind, gi, opt);
+  };
 }
