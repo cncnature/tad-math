@@ -3032,7 +3032,7 @@ function loop(ts) {
 }
 
 // ---------- 부팅 ----------
-const GAME_VER = '7.7';
+const GAME_VER = '7.8';
 function bootFail(msg) {
   const t = document.getElementById('loadtxt'); if (!t) return;
   t.innerHTML = '<span style="color:#ff8060">⚠ ' + msg + '</span>';
@@ -3829,15 +3829,15 @@ function p1Blocked(id) {
 
 // ---------- 3D 캐릭터: 플레이어 외형 + 동료 영웅 (웹판은 hd.js 끝의 HERO_SKIN 이 m3_* 시트로 그린다) ----------
 const P1_SKINS = {
-  lange: { spr: 'en_g3_lange', name: '하프엘프 기사', cls: ['knight', 'elf'], item: 'oath_lange',
+  lange: { spr: 'en_g3_lange', name: '하프엘프 기사', cls: ['knight', 'elf', 'wizard', 'darkelf'], item: 'oath_lange',
     hero: { cls: 'knight', g: 'm', gi: 9, name: '전설의 하프엘프 기사 엘리안' } },
-  sorc: { spr: 'en_g3_sorc', name: '용혈 마법사', cls: ['wizard', 'darkelf'], item: 'pact_sorc',
+  sorc: { spr: 'en_g3_sorc', name: '용혈 마법사', cls: ['knight', 'elf', 'wizard', 'darkelf'], item: 'pact_sorc',
     hero: { cls: 'wizard', g: 'f', gi: 9, name: '전설의 용혈 마법사 세라크' } },
 };
 ITEMS.oath_lange = { name: '하프엘프 기사의 서약서', type: 'skin', skin: 'lange', stack: true, price: 0, icon: (ITEM_VIS.bew_scroll || [76])[0], loot: (ITEM_VIS.bew_scroll || [76, 'scroll'])[1], vis: null,
-  desc: '사용하면 하프엘프 기사 엘리안이 동료 영웅으로 합류합니다. 기사·요정은 외형도 이 모습으로 바꿀 수 있습니다(다시 사용하면 원래 모습).' };
+  desc: '사용하면 하프엘프 기사 엘리안이 동료 영웅으로 합류합니다. 외형은 처음부터 옵션(O)의 [외형]에서 고를 수 있습니다.' };
 ITEMS.pact_sorc = { name: '용혈 마법사의 계약서', type: 'skin', skin: 'sorc', stack: true, price: 0, icon: (ITEM_VIS.bea_scroll || [77])[0], loot: (ITEM_VIS.bea_scroll || [77, 'scroll'])[1], vis: null,
-  desc: '사용하면 용혈 마법사 세라크가 동료 영웅으로 합류합니다. 마법사·다크엘프는 외형도 이 모습으로 바꿀 수 있습니다(다시 사용하면 원래 모습).' };
+  desc: '사용하면 용혈 마법사 세라크가 동료 영웅으로 합류합니다. 외형은 처음부터 옵션(O)의 [외형]에서 고를 수 있습니다.' };
 ITEM_TINT.oath_lange = 'sepia(1) hue-rotate(160deg) saturate(2)'; ITEM_TINT.pact_sorc = 'sepia(1) hue-rotate(-40deg) saturate(3)';
 // 얻는 곳: 기사는 1장(2장이 생기기 전까지), 마법사는 5장 고룡
 MONS.p1_redband_chief.drops.push(['oath_lange', 0.08]);
@@ -3854,9 +3854,9 @@ function p1UseSkin(p, key) {
       compInit(p); const h = compNew(p, 'hero', S.hero.gi, { cls: S.hero.cls, g: S.hero.g });
       h.name = S.hero.name; h.skin = S.spr; h.key = 'x_' + key; p.comp.heroes.push(h);
       msg(`${S.hero.name}이(가) 동료로 합류했습니다! (P 동료 창에서 출전시키세요)`, 'rare');
-      if (st.look === key) { saveGame(); UI.dirty(); return; } // 방출했던 동료를 다시 부를 때는 켜 둔 외형을 끄지 않는다
     }
   }
+  if (!has && st.look === key) { saveGame(); UI.dirty(); return; }  // 다시 합류: 켜 둔 외형은 그대로
   if (S.cls.includes(p.cls)) {
     st.look = st.look === key ? null : key;
     msg(st.look ? `외형이 ${S.name}의 모습으로 바뀌었습니다.` : '원래 외형으로 돌아왔습니다.', 'info');
@@ -3866,7 +3866,8 @@ function p1UseSkin(p, key) {
 {
   const hl = hdLook;
   hdLook = function (p) {
-    const st = p && p.quests && p.quests._p1, k = st && st.look, S = k && P1_SKINS[k];
+    const creating = typeof CREATE !== 'undefined' && p && p !== G.p && !p.quests?._p1 && $('#create') && !$('#create').classList.contains('hidden');
+    const st = p && p.quests && p.quests._p1, k = creating ? CREATE.look : st && st.look, S = k && P1_SKINS[k];
     if (S && S.cls.includes(p.cls) && ASSET_DATA.spr[S.spr]) return S.spr;
     return hl(p);
   };
@@ -3879,12 +3880,45 @@ function p1Retro(p) {
   if (!p || !p.quests) return; const st = p1State(p); st.retro = st.retro || {};
   for (const [qid, item] of [['c1b', 'oath_lange'], ['c5b', 'pact_sorc']]) {
     const q = p.quests[qid];
-    if (q && q.claimed && !st.retro[qid]) {
-      if (countItem(p, item) > 0) { st.retro[qid] = 1; continue; }
-      if (addItem(p, item, 1, 0, true)) { st.retro[qid] = 1; msg(`지난 의뢰 보상으로 [${ITEMS[item].name}]을(를) 받았습니다.`, 'rare'); } }
+    if (q && q.claimed && !st.retro[qid]) { if (countItem(p, item) > 0) st.retro[qid] = 1; else if (addItem(p, item, 1, 0, true)) { st.retro[qid] = 1; msg(`지난 의뢰 보상으로 [${ITEMS[item].name}]을(를) 받았습니다.`, 'rare'); } }
   }
 }
 {
   const cm2 = changeMap;
   changeMap = function (id, pos) { const r = cm2(id, pos); try { p1Retro(G.p); } catch (e) { } return r; };
+}
+
+// ---------- 외형 선택: 캐릭터 생성 화면 + 옵션(O) ----------
+const P1_LOOKS = [['', '기본'], ['lange', '하프엘프 기사'], ['sorc', '용혈 마법사']];
+function p1LookButtons(cur, onPick) {
+  const d = el('div', 'p1look', '<span class="dim">외형</span> ');
+  for (const [k, n] of P1_LOOKS) { const b = el('button', (cur || '') === k ? 'on' : '', n); b.style.cssText = 'margin:2px 4px;padding:4px 10px;' + ((cur || '') === k ? 'border-color:#e0a040;color:#fff' : ''); b.onclick = e => { e.stopPropagation(); onPick(k || null); }; d.appendChild(b); }
+  return d;
+}
+{
+  const sc = setupCreate;
+  setupCreate = function () {
+    sc();
+    const box = $('#create-classes'); let row = $('#create-look');
+    if (!row) { row = el('div', ''); row.id = 'create-look'; row.style.margin = '4px 0 8px'; box.parentNode.insertBefore(row, box.nextSibling); }
+    row.innerHTML = ''; row.appendChild(p1LookButtons(CREATE.look, k => { CREATE.look = k; setupCreate(); }));
+  };
+  const sg = startGame;
+  startGame = function (p, fresh) {
+    const r = sg.apply(this, arguments);
+    if (fresh && typeof CREATE !== 'undefined' && CREATE.look && p) { p1State(p).look = CREATE.look; }
+    return r;
+  };
+  const so = setupOptions;
+  window.p1DrawLook = function () {
+    const box = $('#o-look'), p = G.p; if (!box || !p) return;
+    box.innerHTML = ''; box.appendChild(p1LookButtons(p1State(p).look, k => { p1State(p).look = k; saveGame(); window.p1DrawLook(); UI.dirty(); }));
+  };
+  setupOptions = function () {
+    so();
+    const w = $('#win-opt .body'); if (!w) return;
+    const box = el('div', 'row'); box.id = 'o-look'; w.insertBefore(box, w.firstChild); window.p1DrawLook();
+  };
+  const tg = UI.toggle;
+  UI.toggle = function (n) { const r = tg.apply(this, arguments); if (n === 'opt') window.p1DrawLook(); return r; };
 }

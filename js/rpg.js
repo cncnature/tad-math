@@ -1,12 +1,12 @@
 /* TAD 공부방 — 「에델란 연대기」 쿼터뷰 RPG (#/rpg) · js/rpg.js (지연 로딩 묶음 'rpg')
-   게임 본체: edelan/ (사용자가 직접 만든 PC용 에델란 연대기 v7.7 의 공개판). 같은 사이트 안에서 iframe 으로 연다.
+   게임 본체: edelan/ (사용자가 직접 만든 PC용 에델란 연대기 v7.8 의 공개판). 같은 사이트 안에서 iframe 으로 연다.
    - 공개판: itch.io 개인용 HD 그림(공개 배포 금지)은 빼고 Flare·OpenGameArt 공개 그림으로 대신 그린다(edelan/game.js 끝 publicBuild).
    - 플레이 시간: 🎟 게임 시간 지갑(imm:tok)에서 10·20·30분씩 꺼내 쓴다(매일 무료 5분). 남은 시간은 imm:rpgTime.
      시간이 0 이 되면 게임을 저장(saveGame)하고 닫은 뒤 공부로 안내한다. 화면을 내리면(탭 숨김) 시간은 멈춘다.
    - 게임 저장은 게임 자체 저장(localStorage 'edelan_slot_0'~'7', 30초마다. 예전 단일 저장 'edelan_chronicle_save_v2' 은 게임이 슬롯으로 복사한다)을 그대로 쓴다. */
 window.RPG_INIT=function(A){
   const {store,render,profile,setup}=A;
-  const FREE_MIN=5, SRC='edelan/index.html';
+  const FREE_MIN=5, SRC='edelan/index.html';   // 열 때마다 ?t= 를 붙인다: 배포 직후 브라우저가 최대 10분 붙잡고 있는 옛 index.html 을 쓰지 않게
   const $=s=>document.querySelector(s);
   const today=()=>{ const d=new Date(); return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10); };
   let timeLeft=0, timer=null, wrap=null;
@@ -47,7 +47,7 @@ window.RPG_INIT=function(A){
 
   function start(){ if(timeLeft<=0&&limited()) return; if(!limited()) timeLeft=Infinity; close(true);
     wrap=document.createElement('div'); wrap.id='ed-wrap';
-    wrap.innerHTML=`<iframe id="ed-frame" src="${SRC}" title="에델란 연대기" allow="autoplay; fullscreen" allowfullscreen></iframe>
+    wrap.innerHTML=`<iframe id="ed-frame" src="${SRC}?t=${Date.now()}" title="에델란 연대기" allow="autoplay; fullscreen" allowfullscreen></iframe>
       <div id="ed-bar"><b id="ed-time"></b><button id="ed-full" title="전체 화면">⛶</button><button id="ed-exit" title="저장하고 나가기">✕ 저장하고 나가기</button></div>`;
     document.body.appendChild(wrap); document.body.classList.add('ed-on');
     const fr=$('#ed-frame'); fr.onload=()=>{ try{ fr.contentWindow.focus(); }catch(e){} };
