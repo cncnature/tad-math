@@ -169,13 +169,19 @@
     cave: D('g_crystal', { 6: 'g_cave', 0: 'g_cave', 1: 'g_cave' }), crypt: D('g_crypt', { 4: 'g_crypt' }), antnest: D('g_antnest', { 6: 'g_antnest' }),
     tower: D('g_tower', { 4: 'g_tower' }), lava: D('g_lava', { 6: 'g_lava', 0: 'g_lava', 1: 'g_lava' }), temple: D('g_temple', { 4: 'g_temple' }),
     // 1단계(v7.6) 새 테마
-    redband: F('g_orcwood', { 2: 'g_canyon', 4: 'g_road', 5: 'g_fort', 6: 'g_canyon', 7: 'g_canyon', 9: 'g_canyon' }),
-    ruin: F('g_ash', { 2: 'g_ash', 4: 'g_road', 5: 'g_crypt', 6: 'g_canyon', 7: 'g_crypt', 9: 'g_ash' }),
-    throne: D('g_temple', { 4: 'g_temple' }), nest: F('g_lava', { 2: 'g_lava', 4: 'g_lava', 6: 'g_canyon', 7: 'g_lava', 9: 'g_ash' }),
+    redband: F('g_orcwood', { 2: 'g_redsash', 4: 'g_road', 5: 'g_fort', 6: 'g_canyon', 7: 'g_redsash', 9: 'g_redsash' }),
+    ruin: F('g_ash', { 2: 'g_castle', 4: 'g_castle', 5: 'g_castle', 6: 'g_valley', 7: 'g_castle', 9: 'g_ash' }),
+    throne: D('g_throne', { 4: 'g_throne' }), nest: F('g_dragonnest', { 2: 'g_dragonnest', 4: 'g_dragonnest', 6: 'g_lava', 7: 'g_dragonnest', 9: 'g_ash' }),
     spider: D('g_spider', { 6: 'g_cave' }), abyss: D('g_abyss', { 6: 'g_abyss', 4: 'g_abyss' }),
   };
-  const MAP_GT = { market: D('g_market', { 4: 'g_market' }) };
-  ['town', 'plains', 'forest', 'ash', 'crystal', 'crypt', 'isle', 'antnest', 'fort', 'swamp', 'desert', 'canyon', 'snow', 'tower', 'valley', 'lava', 'temple', 'orcwood', 'spider', 'abyss', 'market', 'road', 'shore', 'cave'].forEach(n => img('g_' + n));
+  const MAP_GT = {
+    market: D('g_market', { 4: 'g_market' }),
+    redband_plain: F('g_redsash', { 2: 'g_redsash', 4: 'g_road', 5: 'g_fort', 6: 'g_canyon', 7: 'g_redsash', 9: 'g_redsash' }),
+    silver: F('g_silversnow', { 2: 'g_silversnow', 6: 'g_snow', 9: 'g_snow' }),
+    castle_crypt: D('g_royaltomb', { 4: 'g_royaltomb' }),
+    nest2: D('g_dragonnest', { 6: 'g_dragonnest', 0: 'g_dragonnest', 1: 'g_dragonnest' }),
+  };
+  ['town', 'plains', 'forest', 'ash', 'crystal', 'crypt', 'isle', 'antnest', 'fort', 'swamp', 'desert', 'canyon', 'snow', 'tower', 'valley', 'lava', 'temple', 'orcwood', 'spider', 'abyss', 'market', 'road', 'shore', 'cave', 'redsash', 'silversnow', 'castle', 'royaltomb', 'throne', 'dragonnest'].forEach(n => img('g_' + n));
   ['meadow', 'forest', 'swamp', 'dunes', 'canyon', 'snow', 'lava', 'marble', 'dungeon', 'cavedirt', 'cobble', 'beach'].forEach(n => img('ground_' + n));
   const PAT = {};
   const GADJ = { dunes: 'saturate(0.7) brightness(0.82)', canyon: 'saturate(0.8) brightness(0.85)', beach: 'brightness(0.9)', snow: 'brightness(0.92)' };
