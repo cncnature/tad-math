@@ -1,5 +1,5 @@
 /* TAD 공부방 — 「에델란 연대기」 쿼터뷰 RPG (#/rpg) · js/rpg.js (지연 로딩 묶음 'rpg')
-   게임 본체: edelan/ (사용자가 직접 만든 PC용 에델란 연대기 v7.5 의 공개판). 같은 사이트 안에서 iframe 으로 연다.
+   게임 본체: edelan/ (사용자가 직접 만든 PC용 에델란 연대기 v7.6 의 공개판). 같은 사이트 안에서 iframe 으로 연다.
    - 공개판: itch.io 개인용 HD 그림(공개 배포 금지)은 빼고 Flare·OpenGameArt 공개 그림으로 대신 그린다(edelan/game.js 끝 publicBuild).
    - 플레이 시간: 🎟 게임 시간 지갑(imm:tok)에서 10·20·30분씩 꺼내 쓴다(매일 무료 5분). 남은 시간은 imm:rpgTime.
      시간이 0 이 되면 게임을 저장(saveGame)하고 닫은 뒤 공부로 안내한다. 화면을 내리면(탭 숨김) 시간은 멈춘다.

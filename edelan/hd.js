@@ -168,6 +168,10 @@
     valley: F('g_valley', { 2: 'g_valley', 4: 'g_valley', 7: 'g_valley', 9: 'g_valley', 6: 'g_canyon' }), orcwood: F('g_orcwood', { 2: 'g_orcwood' }),
     cave: D('g_crystal', { 6: 'g_cave', 0: 'g_cave', 1: 'g_cave' }), crypt: D('g_crypt', { 4: 'g_crypt' }), antnest: D('g_antnest', { 6: 'g_antnest' }),
     tower: D('g_tower', { 4: 'g_tower' }), lava: D('g_lava', { 6: 'g_lava', 0: 'g_lava', 1: 'g_lava' }), temple: D('g_temple', { 4: 'g_temple' }),
+    // 1단계(v7.6) 새 테마
+    redband: F('g_orcwood', { 2: 'g_canyon', 4: 'g_road', 5: 'g_fort', 6: 'g_canyon', 7: 'g_canyon', 9: 'g_canyon' }),
+    ruin: F('g_ash', { 2: 'g_ash', 4: 'g_road', 5: 'g_crypt', 6: 'g_canyon', 7: 'g_crypt', 9: 'g_ash' }),
+    throne: D('g_temple', { 4: 'g_temple' }), nest: F('g_lava', { 2: 'g_lava', 4: 'g_lava', 6: 'g_canyon', 7: 'g_lava', 9: 'g_ash' }),
     spider: D('g_spider', { 6: 'g_cave' }), abyss: D('g_abyss', { 6: 'g_abyss', 4: 'g_abyss' }),
   };
   const MAP_GT = { market: D('g_market', { 4: 'g_market' }) };
@@ -553,4 +557,20 @@
     if (typeof G !== 'undefined' && !G.started && SND.on) { SND.musicName = null; playMusic('title_theme'); }
     document.removeEventListener('pointerdown', t);
   });
+})();
+
+// 1단계 3D 몬스터 (웹판 hd.js 뒤에 읽기). 시트: assets/hd3d/m3_*.webp (8방향 x 32프레임, knight_m과 같은 형식)
+(function () {
+  var META = {"m3_orc_axe": {"cw": 229, "ch": 210, "ax": 114.5, "ay": 138.5, "px": 118.0, "anims": {"idle": [0, 4], "walk": [4, 8], "attack": [12, 8], "hit": [20, 4], "die": [24, 8]}}, "m3_orc_brawler": {"cw": 240, "ch": 219, "ax": 120.0, "ay": 145.0, "px": 118.0, "anims": {"idle": [0, 4], "walk": [4, 8], "attack": [12, 8], "hit": [20, 4], "die": [24, 8]}}, "m3_undead": {"cw": 249, "ch": 229, "ax": 124.5, "ay": 152.3, "px": 106.0, "anims": {"idle": [0, 4], "walk": [4, 8], "attack": [12, 8], "hit": [20, 4], "die": [24, 8]}}, "m3_king": {"cw": 250, "ch": 214, "ax": 125.0, "ay": 136.4, "px": 118.0, "anims": {"idle": [0, 4], "walk": [4, 8], "attack": [12, 8], "hit": [20, 4], "die": [24, 8]}}, "m3_prowler": {"cw": 188, "ch": 188, "ax": 94.0, "ay": 129.9, "px": 100.0, "anims": {"idle": [0, 4], "walk": [4, 8], "attack": [12, 8], "hit": [20, 4], "die": [24, 8]}}, "m3_elder": {"cw": 179, "ch": 162, "ax": 89.5, "ay": 106.4, "px": 72.0, "anims": {"idle": [0, 4], "walk": [4, 8], "attack": [12, 8], "hit": [20, 4], "die": [24, 8]}}};
+  window.HD3D_META = window.HD3D_META || {};
+  for (var k in META) window.HD3D_META[k] = META[k];
+  var BY_SPR = { g3_orc_axe: 'm3_orc_axe', g3_orc_brawler: 'm3_orc_brawler', g3_undead: 'm3_undead', g3_king: 'm3_king', g3_prowler: 'm3_prowler', g3_elder: 'm3_elder' };
+  var LIGHT = { m3_undead: 'brightness(1.8)', m3_prowler: 'brightness(1.45)', m3_elder: 'brightness(1.5)', m3_king: 'brightness(1.2)' };
+  var prev = window.HD3D_MON;
+  window.HD3D_MON = function (mo) {
+    var s = BY_SPR[mo.def.spr];
+    // 색조(mo.def.tint)는 hd.js 가 따로 더하므로 여기서는 어두운 시트의 밝기만 올린다
+    if (s && window.HD3D_META[s]) return [s, LIGHT[s] || null];
+    return prev ? prev(mo) : null;
+  };
 })();
