@@ -112,7 +112,12 @@ function loadPack(name){ if(loaded[name]) return Promise.resolve(); if(pending[n
     .then(()=>{ loaded[name]=true; after(name); }).finally(()=>{ delete pending[name]; });
   return pending[name]; }
 function ready(r,p){ return need(r,p).every(n=>loaded[n]); }
-function load(r,p){ return need(r,p).reduce((pr,n)=>pr.then(()=>loadPack(n)),Promise.resolve()); }
+// 열어 둔 화면이 배포 전 것이면 옛 해시 묶음은 서버에 없다(404). 실제로 새 빌드가 나와 있을 때만 화면을 새로 고친다(1분에 한 번까지).
+function reloadIfOutdated(err){ const cur=document.documentElement.dataset.build; if(!cur) throw err;
+  let last=0; try{ last=+sessionStorage.getItem("tad:packReload")||0; }catch(e){ throw err; } if(Date.now()-last<60000) throw err;
+  return fetch("./index.html",{cache:"no-store"}).then(r=>r.ok?r.text():"").catch(()=>"").then(t=>{ const m=t.match(/data-build="([0-9a-f]+)"/); if(!m||m[1]===cur) throw err;
+    sessionStorage.setItem("tad:packReload",String(Date.now())); location.reload(); return new Promise(()=>{}); }); }
+function load(r,p){ return need(r,p).reduce((pr,n)=>pr.then(()=>loadPack(n)),Promise.resolve()).catch(reloadIfOutdated); }
 // 첫 화면을 그린 뒤 한가할 때 미리 받아 두기(다음 클릭이 빨라지도록). 데이터 절약 모드면 하지 않는다.
 function prefetch(){ const c=navigator.connection; if(c&&(c.saveData||/2g/.test(c.effectiveType||""))) return; const go=()=>[...ALLSUBJ,"visuals","motion","csat"].reduce((pr,n)=>pr.then(()=>loadPack(n)).catch(()=>{}),Promise.resolve()); (window.requestIdleCallback||(f=>setTimeout(f,3000)))(go,{timeout:8000}); }
 window.PACKS={PACK_FILES,SUBJ,need,ready,load,loadPack,loaded,prefetch};

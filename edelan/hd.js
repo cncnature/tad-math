@@ -443,6 +443,13 @@
   // 3D 캐릭터 외형(하프엘프 기사·용혈 마법사): 시트가 준비됐으면 [시트, 밝기], 아니면 null → 원래 모습으로 그린다
   function heroSkin(k) { const s = k && window.HERO_SKIN && window.HERO_SKIN[k]; return s && sheet3d(s[0]) ? s : null; }
   function playerSkin(p) { const k = p.quests && p.quests._p1 && p.quests._p1.look, S = k && typeof P1_SKINS !== 'undefined' && P1_SKINS[k]; return S && S.cls.includes(p.cls) ? heroSkin(S.spr) : null; }
+  // 캐릭터 생성 화면: 고른 3D 외형을 직업 카드 미리보기에 그린다(0.12초마다 다시 불림)
+  const _drawCP = drawCreatePreviews;
+  drawCreatePreviews = function () {
+    _drawCP(); const sk = CREATE.look && typeof P1_SKINS !== 'undefined' && P1_SKINS[CREATE.look] && heroSkin(P1_SKINS[CREATE.look].spr); if (!sk) return;
+    const S = sheet3d(sk[0]), M = S.M, k = 165 / M.px, f = Math.floor(performance.now() / 260) % M.anims.idle[1];
+    for (const c of document.querySelectorAll('#create-classes canvas')) { const x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height); x.save(); x.filter = sk[1]; x.drawImage(S.el, 7 * M.cw, (M.anims.idle[0] + f) * M.ch, M.cw, M.ch, 80 - M.ax * k, 188 - M.ay * k, M.cw * k, M.ch * k); x.restore(); }
+  };
   const _drawPlayer = drawPlayer;
   drawPlayer = function (p, sx, sy) {
     const sk = playerSkin(p);
