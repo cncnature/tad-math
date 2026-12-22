@@ -85,6 +85,11 @@
 - [ ] 학부모 5줄 요약에 과목별 정답률 포함
 
 ## 자동 감지 (scripts/watch.js — 주간 조사가 내용을 읽고 반영한 뒤 [x])
+- [ ] 2026-12-22 국가교육과정정보센터: 2015 개정 교육과정 관련자료 — https://ncic.re.kr/bbs/eduRef2015/list.do (영향: data/subjects/*, data/standards.js)
+- [ ] 2026-12-22 국가교육과정정보센터: 2022 개정 교육과정 홍보물 — https://ncic.re.kr/bbs/eduRef2022/list.do (영향: data/subjects/*, data/standards.js)
+- [ ] 2026-12-22 국가교육과정정보센터: 국가교육과정 조사·분석·점검 결과 바로가기 — https://ncic.re.kr/bbs/report/list.do (영향: data/subjects/*, data/standards.js)
+- [ ] 2026-12-22 국가교육과정정보센터: 현행 교육과정 — https://ncic.re.kr/inv/org/list.do?open=tab1 (영향: data/subjects/*, data/standards.js)
+- [ ] 2026-12-22 국가교육과정정보센터: 국가교육과정 조사·분석·점검 결과 — https://ncic.re.kr/#mGnb-anchor5 (영향: data/subjects/*, data/standards.js)
 - [x] (2026-12-14) 2026-12-12 예스24 — 2022 개정 고3 교재 출간 감시: 수능기출+평가원 기출 모의고사 고3 영어영역 3개년 9회 (2026년) — https://www.yes24.com/product/goods/182717421 (영향: data/subjects/*-h3.js) — 기출 모의고사 교재 출간 알림(교육과정·목차 변경 아님). 고3 영어 차시는 2028 통합형 수능 기준 유지, 정정 없음
 - [x] (2026-12-07) 2026-12-06 예스24 — 2022 개정 중3 교재 출간 감시: 연산 더블클릭 중학수학 3-1 (2027년) — https://www.yes24.com/product/goods/192126212 (영향: data/subjects/*-g3.js, data/overrides.js) — 교재 출간 알림(목차 변경 아님): 수학 3-1 단원 순서는 2026-11-15 쎈 3-1 목차로 확인 완료, 추가 정정 없음
 - [x] (2026-12-07) 2026-12-06 예스24 — 2022 개정 중3 교재 출간 감시: 풍산자 반복수학 중학수학 3-1 (2027년) — https://www.yes24.com/product/goods/187571344 (영향: data/subjects/*-g3.js, data/overrides.js) — 교재 출간 알림(목차 변경 아님): 수학 3-1 단원 순서는 2026-11-15 쎈 3-1 목차로 확인 완료, 추가 정정 없음
