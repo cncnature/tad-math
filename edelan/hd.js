@@ -459,6 +459,13 @@
     if (sk) return drawHero3d(p, sk[0], sx, sy, CHAR_SCALE, (w && w.ench) || 0, armorEnch(p), alpha, sk[1]);
     if (!drawHero(p, p.cls, genderOf(p), sx, sy, CHAR_SCALE, (w && w.ench) || 0, armorEnch(p), alpha)) return _drawPlayer(p, sx, sy);
   };
+  // 신화 10부위 완성 효과: 어떤 외형이든 캐릭터를 그린 뒤 한 번 (원본은 키 120px 기준이라 3D 캐릭터 키에 맞춰 키운다)
+  const _drawPlayerFx = drawPlayer;
+  drawPlayer = function (p, sx, sy) {
+    _drawPlayerFx(p, sx, sy);
+    const fs = !p.dead && !p.invis && mythicFull(p); if (!fs) return;
+    ctx.save(); ctx.globalAlpha = 1; ctx.translate(sx, sy); ctx.scale(CHAR_SCALE * 0.85, CHAR_SCALE * 0.85); drawSetAura(ctx, 0, 0, MYTHIC_SETS[fs].col, G.now); ctx.restore();
+  };
   const _drawAlly2 = drawAlly;
   drawAlly = function (a, sx, sy) {
     if (a.dead || !a.ref || a.ref.kind === 'pet' || !a.ref.cls) return _drawAlly2(a, sx, sy);
