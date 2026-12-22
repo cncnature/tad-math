@@ -3254,7 +3254,7 @@ function compRelease(kind, ids) {
   for (let j = list.length - 1; j >= 0; j--) {
     const a = list[j]; if (!ids.includes(a.id) || act.includes(a.id)) continue;
     for (const s in a.eq) addItem(G.p, a.eq[s].key, 1, a.eq[s].ench || 0, true);
-    e += ESSENCE[a.gi]; n++; list.splice(j, 1);
+    e += a.skin ? 0 : ESSENCE[a.gi]; n++; list.splice(j, 1); // 계약서 동료는 다시 부를 수 있으므로 정수를 주지 않는다
   }
   c.ess += e; if (n) msg(`동료 ${n}명을 떠나보내고 정수 ${e}개를 얻었습니다.`, 'info'); UI.dirty(); saveGame();
 }
@@ -3575,7 +3575,7 @@ function compDetail(a) {
   for (const it of usable) { const x = ITEMS[it.key]; const r = el('div', 'ceq', `${x.name}${it.qty > 1 ? ' ×' + it.qty : ''}`); const b = el('button', '', x.type === 'cgear' ? '장착' : '사용'); b.onclick = () => { COMP_UI.hint = ''; compApply(a, it); renderComp(); }; r.appendChild(b); d.appendChild(r); }
   const dupN = (a.kind === 'hero' ? G.p.comp.heroes : G.p.comp.pets).filter(x => x !== a && x.key === a.key).length;
   const mb = el('button', 'hot', `합성 ★+1 (같은 동료 ${dupN}명 보유)`); mb.disabled = !dupN || a.star >= 10; mb.onclick = () => { compMerge(a); renderComp(); }; d.appendChild(mb);
-  const rb = el('button', 'danger', `방출 (정수 +${ESSENCE[a.gi]})`); rb.onclick = () => { compRelease(a.kind, [a.id]); COMP_UI.sel = null; renderComp(); }; d.appendChild(rb);
+  const rb = el('button', 'danger', a.skin ? '방출 (계약서로 다시 부를 수 있음)' : `방출 (정수 +${ESSENCE[a.gi]})`); rb.onclick = () => { compRelease(a.kind, [a.id]); COMP_UI.sel = null; renderComp(); }; d.appendChild(rb);
   return d;
 }
 function compGacha(w) {
@@ -3847,12 +3847,14 @@ for (const q of QUESTS) { if (q.id === 'c1b') q.reward.items.push(['oath_lange',
 function p1State(p) { const q = p.quests || (p.quests = {}); return q._p1 || (q._p1 = { seen: {} }); }
 function p1UseSkin(p, key) {
   const S = P1_SKINS[key], st = p1State(p); st.skins = st.skins || {};
-  if (!st.skins[key]) {
-    st.skins[key] = 1;
-    if (typeof compNew === 'function') {
+  const has = p.comp && p.comp.heroes && p.comp.heroes.some(h => h.key === 'x_' + key);
+  if (!st.skins[key] || !has) {
+    st.skins[key] = st.skins[key] || 1;
+    if (typeof compNew === 'function' && !has) {
       compInit(p); const h = compNew(p, 'hero', S.hero.gi, { cls: S.hero.cls, g: S.hero.g });
       h.name = S.hero.name; h.skin = S.spr; h.key = 'x_' + key; p.comp.heroes.push(h);
       msg(`${S.hero.name}이(가) 동료로 합류했습니다! (P 동료 창에서 출전시키세요)`, 'rare');
+      if (st.look === key) { saveGame(); UI.dirty(); return; } // 방출했던 동료를 다시 부를 때는 켜 둔 외형을 끄지 않는다
     }
   }
   if (S.cls.includes(p.cls)) {
@@ -3870,4 +3872,19 @@ function p1UseSkin(p, key) {
   };
   const ui2 = useItem;
   useItem = function (p, it) { const d = ITEMS[it.key]; if (d && d.type === 'skin') return p1UseSkin(p, d.skin); return ui2(p, it); };
+}
+
+// 이미 1장·5장 의뢰를 끝낸 캐릭터에게 서약서·계약서를 한 번 지급
+function p1Retro(p) {
+  if (!p || !p.quests) return; const st = p1State(p); st.retro = st.retro || {};
+  for (const [qid, item] of [['c1b', 'oath_lange'], ['c5b', 'pact_sorc']]) {
+    const q = p.quests[qid];
+    if (q && q.claimed && !st.retro[qid]) {
+      if (countItem(p, item) > 0) { st.retro[qid] = 1; continue; }
+      if (addItem(p, item, 1, 0, true)) { st.retro[qid] = 1; msg(`지난 의뢰 보상으로 [${ITEMS[item].name}]을(를) 받았습니다.`, 'rare'); } }
+  }
+}
+{
+  const cm2 = changeMap;
+  changeMap = function (id, pos) { const r = cm2(id, pos); try { p1Retro(G.p); } catch (e) { } return r; };
 }
