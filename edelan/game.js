@@ -3032,7 +3032,7 @@ function loop(ts) {
 }
 
 // ---------- 부팅 ----------
-const GAME_VER = '7.6';
+const GAME_VER = '7.7';
 function bootFail(msg) {
   const t = document.getElementById('loadtxt'); if (!t) return;
   t.innerHTML = '<span style="color:#ff8060">⚠ ' + msg + '</span>';
@@ -3825,4 +3825,49 @@ function p1Blocked(id) {
   teleportTo = function (id) { if (p1Blocked(id)) return; return tp(id); };
   const ui = useItem;
   useItem = function (p, it) { const d = ITEMS[it.key]; if (d && d.type === 'quest') { msg(`${d.name}: ${d.desc}`, 'info'); return; } return ui(p, it); };
+}
+
+// ---------- 3D 캐릭터: 플레이어 외형 + 동료 영웅 (웹판은 hd.js 끝의 HERO_SKIN 이 m3_* 시트로 그린다) ----------
+const P1_SKINS = {
+  lange: { spr: 'en_g3_lange', name: '하프엘프 기사', cls: ['knight', 'elf'], item: 'oath_lange',
+    hero: { cls: 'knight', g: 'm', gi: 9, name: '전설의 하프엘프 기사 엘리안' } },
+  sorc: { spr: 'en_g3_sorc', name: '용혈 마법사', cls: ['wizard', 'darkelf'], item: 'pact_sorc',
+    hero: { cls: 'wizard', g: 'f', gi: 9, name: '전설의 용혈 마법사 세라크' } },
+};
+ITEMS.oath_lange = { name: '하프엘프 기사의 서약서', type: 'skin', skin: 'lange', stack: true, price: 0, icon: (ITEM_VIS.bew_scroll || [76])[0], loot: (ITEM_VIS.bew_scroll || [76, 'scroll'])[1], vis: null,
+  desc: '사용하면 하프엘프 기사 엘리안이 동료 영웅으로 합류합니다. 기사·요정은 외형도 이 모습으로 바꿀 수 있습니다(다시 사용하면 원래 모습).' };
+ITEMS.pact_sorc = { name: '용혈 마법사의 계약서', type: 'skin', skin: 'sorc', stack: true, price: 0, icon: (ITEM_VIS.bea_scroll || [77])[0], loot: (ITEM_VIS.bea_scroll || [77, 'scroll'])[1], vis: null,
+  desc: '사용하면 용혈 마법사 세라크가 동료 영웅으로 합류합니다. 마법사·다크엘프는 외형도 이 모습으로 바꿀 수 있습니다(다시 사용하면 원래 모습).' };
+ITEM_TINT.oath_lange = 'sepia(1) hue-rotate(160deg) saturate(2)'; ITEM_TINT.pact_sorc = 'sepia(1) hue-rotate(-40deg) saturate(3)';
+// 얻는 곳: 기사는 1장(2장이 생기기 전까지), 마법사는 5장 고룡
+MONS.p1_redband_chief.drops.push(['oath_lange', 0.08]);
+MONS.p1_barseion.drops.push(['pact_sorc', 0.25]);
+for (const q of QUESTS) { if (q.id === 'c1b') q.reward.items.push(['oath_lange', 1]); if (q.id === 'c5b') q.reward.items.push(['pact_sorc', 1]); }
+
+function p1State(p) { const q = p.quests || (p.quests = {}); return q._p1 || (q._p1 = { seen: {} }); }
+function p1UseSkin(p, key) {
+  const S = P1_SKINS[key], st = p1State(p); st.skins = st.skins || {};
+  if (!st.skins[key]) {
+    st.skins[key] = 1;
+    if (typeof compNew === 'function') {
+      compInit(p); const h = compNew(p, 'hero', S.hero.gi, { cls: S.hero.cls, g: S.hero.g });
+      h.name = S.hero.name; h.skin = S.spr; h.key = 'x_' + key; p.comp.heroes.push(h);
+      msg(`${S.hero.name}이(가) 동료로 합류했습니다! (P 동료 창에서 출전시키세요)`, 'rare');
+    }
+  }
+  if (S.cls.includes(p.cls)) {
+    st.look = st.look === key ? null : key;
+    msg(st.look ? `외형이 ${S.name}의 모습으로 바뀌었습니다.` : '원래 외형으로 돌아왔습니다.', 'info');
+  } else if (st.skins[key] === 1) { st.skins[key] = 2; msg(`${S.name} 외형은 ${S.cls.map(c => CLASSES[c].name).join('·')}만 쓸 수 있습니다.`, 'info'); }
+  saveGame(); UI.dirty();
+}
+{
+  const hl = hdLook;
+  hdLook = function (p) {
+    const st = p && p.quests && p.quests._p1, k = st && st.look, S = k && P1_SKINS[k];
+    if (S && S.cls.includes(p.cls) && ASSET_DATA.spr[S.spr]) return S.spr;
+    return hl(p);
+  };
+  const ui2 = useItem;
+  useItem = function (p, it) { const d = ITEMS[it.key]; if (d && d.type === 'skin') return p1UseSkin(p, d.skin); return ui2(p, it); };
 }

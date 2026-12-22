@@ -428,31 +428,38 @@
     c.restore(); return true;
   }
 
-  function drawHero3d(ent, key, sx, sy, scale, wEnch, aEnch, alpha) {
+  function drawHero3d(ent, key, sx, sy, scale, wEnch, aEnch, alpha, filter) {
     const an = actAnim(ent), A = alpha === undefined ? (ctx.globalAlpha || 1) : alpha, bodyH = 96 * scale, c = ctx;
     const au = auraOf(wEnch), dead = an.name === 'die';
     if (aEnch >= 10 && !dead) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = A * Math.min(0.7, 0.25 + aEnch / 80) * (0.8 + 0.2 * Math.sin(G.now / 300)); c.strokeStyle = 'rgb(' + (au ? AURA_RGB[au] : '200,220,255') + ')'; c.lineWidth = 2; c.beginPath(); c.ellipse(sx, sy + 2, bodyH * 0.3, bodyH * 0.1, 0, 0, 7); c.stroke(); c.restore(); }
     if (au && !dead) { const ae = img('aura_' + au); if (ae) { const ah = bodyH * 1.3, aw = ah * ae.width / ae.height; c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = A * (0.5 + 0.2 * Math.sin(G.now / 220)); c.drawImage(ae, sx - aw / 2, sy + 10 - ah, aw, ah); c.restore(); } }
     const flash = an.name === 'hit' ? 0.3 * (1 - Math.min(1, an.t / 140)) : 0;
-    draw3d(key, ent, sx, sy, bodyH, null, A, flash);
+    draw3d(key, ent, sx, sy, bodyH, filter || null, A, flash);
     if (wEnch >= 4 && !dead) { const rgb = au ? AURA_RGB[au] : '230,240,255'; c.save(); c.globalCompositeOperation = 'lighter'; const n = Math.min(10, wEnch);
       for (let i = 0; i < n; i++) { const ph = (G.now / 900 + i / n) % 1; c.globalAlpha = A * (1 - ph) * 0.9; c.fillStyle = 'rgb(' + rgb + ')'; c.beginPath(); c.arc(sx + Math.sin(i * 2.4 + G.now / 700) * bodyH * 0.18, sy - bodyH * (0.15 + ph * 0.85), 1.6 + (wEnch >= 9 ? 1 : 0), 0, 7); c.fill(); } c.restore(); }
     return true;
   }
   function genderOf(p) { return p.gender || (typeof bodyOf === 'function' && bodyOf(p) === 'male' ? 'm' : 'f'); }
+  // 3D 캐릭터 외형(하프엘프 기사·용혈 마법사): 시트가 준비됐으면 [시트, 밝기], 아니면 null → 원래 모습으로 그린다
+  function heroSkin(k) { const s = k && window.HERO_SKIN && window.HERO_SKIN[k]; return s && sheet3d(s[0]) ? s : null; }
+  function playerSkin(p) { const k = p.quests && p.quests._p1 && p.quests._p1.look, S = k && typeof P1_SKINS !== 'undefined' && P1_SKINS[k]; return S && S.cls.includes(p.cls) ? heroSkin(S.spr) : null; }
   const _drawPlayer = drawPlayer;
   drawPlayer = function (p, sx, sy) {
-    if (G.opts && G.opts.hdHero === false) return _drawPlayer(p, sx, sy);
+    const sk = playerSkin(p);
+    if (!sk && G.opts && G.opts.hdHero === false) return _drawPlayer(p, sx, sy);
     let alpha; if (!p.dead && p.buffs && p.buffs.veil > G.now) alpha = 0.6; if (!p.dead && p.invis) alpha = 0.35 + 0.08 * Math.sin(G.now / 200);
     const w = itemOf(p, 'weapon');
+    if (sk) return drawHero3d(p, sk[0], sx, sy, CHAR_SCALE, (w && w.ench) || 0, armorEnch(p), alpha, sk[1]);
     if (!drawHero(p, p.cls, genderOf(p), sx, sy, CHAR_SCALE, (w && w.ench) || 0, armorEnch(p), alpha)) return _drawPlayer(p, sx, sy);
   };
   const _drawAlly2 = drawAlly;
   drawAlly = function (a, sx, sy) {
     if (a.dead || !a.ref || a.ref.kind === 'pet' || !a.ref.cls) return _drawAlly2(a, sx, sy);
-    if (!img('hero_' + a.ref.cls + '_' + (a.ref.g || 'm')) && !img('herosheet_' + a.ref.cls + '_' + (a.ref.g || 'm'))) return _drawAlly2(a, sx, sy);
+    const sk = heroSkin(a.ref.skin);
+    if (!sk && !img('hero_' + a.ref.cls + '_' + (a.ref.g || 'm')) && !img('herosheet_' + a.ref.cls + '_' + (a.ref.g || 'm'))) return _drawAlly2(a, sx, sy);
     const keepS = a.sprKey, keepL = a.layers; a.sprKey = '__none__'; a.layers = { L: {}, F: {} }; _drawAlly2(a, sx, sy); a.sprKey = keepS; a.layers = keepL;
-    const gi = a.ref.gi || 0; drawHero(a, a.ref.cls, a.ref.g || 'm', sx, sy, CHAR_SCALE * 0.95, gi >= 9 ? 12 : gi >= 7 ? 10 : gi >= 5 ? 9 : gi >= 3 ? 7 : gi >= 1 ? 4 : 0, 0);
+    const gi = a.ref.gi || 0, en = gi >= 9 ? 12 : gi >= 7 ? 10 : gi >= 5 ? 9 : gi >= 3 ? 7 : gi >= 1 ? 4 : 0;
+    if (sk) drawHero3d(a, sk[0], sx, sy, CHAR_SCALE * 0.95, en, 0, undefined, sk[1]); else drawHero(a, a.ref.cls, a.ref.g || 'm', sx, sy, CHAR_SCALE * 0.95, en, 0);
   };
 
 
@@ -568,9 +575,11 @@
 // 1단계 3D 몬스터 (웹판 hd.js 뒤에 읽기). 시트: assets/hd3d/m3_*.webp (8방향 x 32프레임, knight_m과 같은 형식)
 (function () {
   // v: 시트를 바꿀 때 올린다(칸 크기가 바뀐 새 시트와 옛 캐시가 섞이지 않게)
-  var META = {"m3_orc_axe": {"cw": 360, "ch": 217, "ax": 180.0, "ay": 129.2, "px": 110.0, "anims": {"idle": [0, 4], "walk": [4, 8], "attack": [12, 8], "hit": [20, 4], "die": [24, 8]}, "v": 2}, "m3_orc_brawler": {"cw": 340, "ch": 235, "ax": 170.0, "ay": 144.9, "px": 118.0, "anims": {"idle": [0, 4], "walk": [4, 8], "attack": [12, 8], "hit": [20, 4], "die": [24, 8]}, "v": 2}, "m3_undead": {"cw": 286, "ch": 234, "ax": 143.0, "ay": 153.6, "px": 106.0, "anims": {"idle": [0, 4], "walk": [4, 8], "attack": [12, 8], "hit": [20, 4], "die": [24, 8]}, "v": 2}, "m3_king": {"cw": 293, "ch": 225, "ax": 146.5, "ay": 137.4, "px": 118.0, "anims": {"idle": [0, 4], "walk": [4, 8], "attack": [12, 8], "hit": [20, 4], "die": [24, 8]}, "v": 2}, "m3_prowler": {"cw": 198, "ch": 148, "ax": 99.0, "ay": 90.0, "px": 100.0, "anims": {"idle": [0, 4], "walk": [4, 8], "attack": [12, 8], "hit": [20, 4], "die": [24, 8]}, "v": 2}, "m3_elder": {"cw": 284, "ch": 177, "ax": 142.0, "ay": 106.4, "px": 72.0, "anims": {"idle": [0, 4], "walk": [4, 8], "attack": [12, 8], "hit": [20, 4], "die": [24, 8]}, "v": 2}};
+  var META = {"m3_orc_axe": {"cw": 360, "ch": 217, "ax": 180.0, "ay": 129.2, "px": 110.0, "anims": {"idle": [0, 4], "walk": [4, 8], "attack": [12, 8], "hit": [20, 4], "die": [24, 8]}, "v": 2}, "m3_orc_brawler": {"cw": 340, "ch": 235, "ax": 170.0, "ay": 144.9, "px": 118.0, "anims": {"idle": [0, 4], "walk": [4, 8], "attack": [12, 8], "hit": [20, 4], "die": [24, 8]}, "v": 2}, "m3_undead": {"cw": 286, "ch": 234, "ax": 143.0, "ay": 153.6, "px": 106.0, "anims": {"idle": [0, 4], "walk": [4, 8], "attack": [12, 8], "hit": [20, 4], "die": [24, 8]}, "v": 2}, "m3_king": {"cw": 293, "ch": 225, "ax": 146.5, "ay": 137.4, "px": 118.0, "anims": {"idle": [0, 4], "walk": [4, 8], "attack": [12, 8], "hit": [20, 4], "die": [24, 8]}, "v": 2}, "m3_prowler": {"cw": 198, "ch": 148, "ax": 99.0, "ay": 90.0, "px": 100.0, "anims": {"idle": [0, 4], "walk": [4, 8], "attack": [12, 8], "hit": [20, 4], "die": [24, 8]}, "v": 2}, "m3_elder": {"cw": 284, "ch": 177, "ax": 142.0, "ay": 106.4, "px": 72.0, "anims": {"idle": [0, 4], "walk": [4, 8], "attack": [12, 8], "hit": [20, 4], "die": [24, 8]}, "v": 2}, "m3_lange": {"cw": 277, "ch": 213, "ax": 138.5, "ay": 139.5, "px": 118.0, "anims": {"idle": [0, 4], "walk": [4, 8], "attack": [12, 8], "hit": [20, 4], "die": [24, 8]}, "v": 1}, "m3_sorc": {"cw": 269, "ch": 196, "ax": 134.5, "ay": 135.1, "px": 118.0, "anims": {"idle": [0, 4], "walk": [4, 8], "attack": [12, 8], "hit": [20, 4], "die": [24, 8]}, "v": 1}};
   window.HD3D_META = window.HD3D_META || {};
   for (var k in META) window.HD3D_META[k] = META[k];
+  // 플레이어 외형·동료 영웅 (P1_SKINS 의 spr 이름 → 시트, 밝기)
+  window.HERO_SKIN = { en_g3_lange: ['m3_lange', 'brightness(1.5)'], en_g3_sorc: ['m3_sorc', 'brightness(1.7)'] };
   var BY_SPR = { g3_orc_axe: 'm3_orc_axe', g3_orc_brawler: 'm3_orc_brawler', g3_undead: 'm3_undead', g3_king: 'm3_king', g3_prowler: 'm3_prowler', g3_elder: 'm3_elder' };
   var LIGHT = { m3_undead: 'brightness(1.8)', m3_prowler: 'brightness(1.45)', m3_elder: 'brightness(1.5)', m3_king: 'brightness(1.2)' };
   var prev = window.HD3D_MON;
