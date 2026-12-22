@@ -95,6 +95,10 @@ CC-BY-SA 3.0 자산과 그 변경본은 동일하게 CC-BY-SA 3.0 으로 배포�
    -> 잿비늘 새끼용, 바르세이온의 권속, 잿날개 비룡 (en_g3_prowler / m3_prowler)
 6. "European Dragon" by Regina Cachoa (Nonexistent 101) — https://sketchfab.com/3d-models/european-dragon-82f393a2e6c048ad80c171ce3b3a7b87
    -> 고룡 바르세이온 (en_g3_elder / m3_elder)
+7. "Lange - Half-Elf Knight" by Phuc Pham — https://sketchfab.com/3d-models/lange-half-elf-knight-3c22b831b66c4de88043f57fabca406b
+   -> 플레이어 외형·동료 영웅 '하프엘프 기사 엘리안' (en_g3_lange / m3_lange). 상의 메시의 크기·위치 보정(tools3d/fix_lange.py).
+8. "Draconic Sorceress Character Rig" by DM-913 — https://sketchfab.com/3d-models/draconic-sorceress-character-rig-5b9b6ce9036448b59abaf0d2def71441
+   -> 플레이어 외형·동료 영웅 '용혈 마법사 세라크' (en_g3_sorc / m3_sorc). 원본에 동작이 없어 걷기·공격은 절차 동작.
 
 == 지역 입장 그림·음악 (v7.7) ==
 - 지역 입장 그림 23장(assets/ui/field/*.webp)과 새 지역 바닥 6종(assets/hd/g_redsash, g_silversnow, g_castle, g_royaltomb, g_throne, g_dragonnest):
