@@ -470,6 +470,81 @@ ITEM_TINT.eacc_scroll = 'hue-rotate(250deg)';
 for (const mk in MONS) { const mo = MONS[mk]; if (mo.boss) mo.drops.push(['eacc_scroll', 0.5]); else if (mo.lvl >= 15) mo.drops.push(['eacc_scroll', 0.0015]); }
 'use strict';
 // ============================================================
+//  MYTHIC — 직업별 신화 장비 4세트 (세트 효과 3/6/9부위)
+//  이름·세계관은 모두 오리지널
+// ============================================================
+const MYTHIC_SETS = {
+  dawn:    { name: '여명의 맹세', cls: 'knight', col: '#ffd060',
+    b: [[3, { ac: 3, hp: 60 }, 'AC +3, HP +60'], [6, { dmgB: 4, reflect: 0.1 }, '추가 피해 +4, 근접 피해 반사 10%'], [9, { all: 2, hp: 150, mp: 50, mr: 20 }, '모든 능력치 +2, HP +150, MP +50, MR +20']] },
+  sylvan:  { name: '바람숲의 노래', cls: 'elf', col: '#8ff0a0',
+    b: [[3, { ac: 3, hp: 40, mp: 30 }, 'AC +3, HP +40, MP +30'], [6, { hit: 6, dmgB: 3 }, '명중 +6, 추가 피해 +3'], [9, { all: 2, hp: 120, mp: 100, mr: 25 }, '모든 능력치 +2, HP +120, MP +100, MR +25']] },
+  astral:  { name: '별의 서약', cls: 'wizard', col: '#a8c8ff',
+    b: [[3, { ac: 2, mp: 80 }, 'AC +2, MP +80'], [6, { sp: 10, mpRegen: 5 }, '주문력 +10, MP 회복 +5'], [9, { all: 2, hp: 120, mp: 200, mr: 30 }, '모든 능력치 +2, HP +120, MP +200, MR +30']] },
+  newmoon: { name: '그믐달 밀약', cls: 'darkelf', col: '#d090ff',
+    b: [[3, { ac: 3, hp: 50 }, 'AC +3, HP +50'], [6, { crit: 10, drainHp: 6 }, '치명타 +10%, HP 흡수'], [9, { all: 2, hp: 140, mp: 60, mr: 20 }, '모든 능력치 +2, HP +140, MP +60, MR +20']] },
+};
+const MYTHIC = {
+  // 기사 — 여명의 맹세
+  m_dawn_sword:   { name: '여명검 솔라티스', type: 'weapon', min: 9, max: 24, speed: 0.95, hit: 5, dmgB: 2, proc: { ch: 0.2, dmg: [18, 36], fx: 'lightning', col: '#ffe080', name: '여명' }, set: 'dawn', like: 'long_sword', tint: 'sepia(1) saturate(4) hue-rotate(-10deg) brightness(1.5)', desc: '공격 시 20% 확률로 여명의 빛 추가 피해' },
+  m_dawn_plate:   { name: '여명의 판금 갑옷', slot: 'armor', ac: 12, con: 2, hp: 80, set: 'dawn', like: 'plate_mail', tint: 'sepia(1) saturate(3) brightness(1.4)' },
+  m_dawn_helm:    { name: '여명의 투구', slot: 'helm', ac: 5, hp: 40, set: 'dawn', like: 'steel_helm', tint: 'sepia(1) saturate(3) brightness(1.4)' },
+  m_dawn_gaunt:   { name: '여명의 건틀릿', slot: 'gloves', ac: 4, str: 1, dmgB: 2, set: 'dawn', like: 'power_gloves', tint: 'sepia(1) saturate(3) brightness(1.4)' },
+  m_dawn_boots:   { name: '여명의 철화', slot: 'boots', ac: 4, con: 1, haste: true, set: 'dawn', like: 'iron_boots', tint: 'sepia(1) saturate(3) brightness(1.4)', desc: '항상 가속' },
+  m_dawn_shield:  { name: '여명의 성벽 방패', slot: 'shield', ac: 6, mr: 10, reflect: 0.15, set: 'dawn', like: 'tower_shield', tint: 'sepia(1) saturate(3) brightness(1.4)', desc: '근접 피해의 15%를 되돌림' },
+  m_dawn_ring:    { name: '여명의 인장 반지', slot: 'ring', ac: 1, str: 2, hp: 40, set: 'dawn', like: 'ring_str', tint: 'sepia(1) saturate(4) brightness(1.4)' },
+  m_dawn_amulet:  { name: '여명의 목걸이', slot: 'amulet', ac: 1, con: 2, hp: 60, set: 'dawn', like: 'amulet_wis', tint: 'sepia(1) saturate(4) brightness(1.4)' },
+  m_dawn_earring: { name: '여명의 귀걸이', slot: 'earring', ac: 2, mr: 10, set: 'dawn', like: 'amulet_wis', novis: true, tint: 'sepia(1) saturate(4) brightness(1.4)' },
+  // 요정 — 바람숲의 노래
+  m_sylv_bow:     { name: '실바렌의 장궁', type: 'weapon', min: 8, max: 21, speed: 0.8, ranged: true, twoHand: true, hit: 8, dex: 1, proc: { ch: 0.22, dmg: [14, 30], fx: 'icicle', col: '#b0ffd0', name: '바람' }, set: 'sylvan', like: 'long_bow', tint: 'hue-rotate(70deg) saturate(2) brightness(1.3)', desc: '공격 시 22% 확률로 바람 화살 추가 피해' },
+  m_sylv_mail:    { name: '바람숲 요정 갑옷', slot: 'armor', ac: 8, dex: 3, mr: 10, light: true, set: 'sylvan', like: 'chain_mail', tint: 'hue-rotate(70deg) saturate(2) brightness(1.3)' },
+  m_sylv_circlet: { name: '바람숲 서클릿', slot: 'helm', ac: 4, dex: 1, mr: 10, set: 'sylvan', like: 'iron_helm', tint: 'hue-rotate(70deg) saturate(2) brightness(1.3)' },
+  m_sylv_gloves:  { name: '바람숲 궁수 장갑', slot: 'gloves', ac: 3, dex: 1, hit: 4, set: 'sylvan', like: 'leather_gloves', tint: 'hue-rotate(70deg) saturate(2) brightness(1.3)' },
+  m_sylv_boots:   { name: '바람숲 장화', slot: 'boots', ac: 3, dex: 1, haste: true, set: 'sylvan', like: 'leather_boots', tint: 'hue-rotate(70deg) saturate(2) brightness(1.3)', desc: '항상 가속' },
+  m_sylv_cloak:   { name: '바람숲 망토', slot: 'cloak', ac: 4, dex: 1, mr: 15, set: 'sylvan', like: 'mr_cloak', tint: 'hue-rotate(70deg) saturate(2) brightness(1.3)' },
+  m_sylv_ring:    { name: '바람숲 반지', slot: 'ring', ac: 1, dex: 2, mp: 30, set: 'sylvan', like: 'ring_str', tint: 'hue-rotate(70deg) saturate(3) brightness(1.3)' },
+  m_sylv_amulet:  { name: '바람숲 목걸이', slot: 'amulet', ac: 1, wis: 2, mr: 15, set: 'sylvan', like: 'amulet_wis', tint: 'hue-rotate(70deg) saturate(3) brightness(1.3)' },
+  m_sylv_earring: { name: '바람숲 귀걸이', slot: 'earring', ac: 1, hp: 30, mp: 30, set: 'sylvan', like: 'amulet_wis', novis: true, tint: 'hue-rotate(70deg) saturate(3) brightness(1.3)' },
+  // 마법사 — 별의 서약
+  m_astr_staff:   { name: '성장(星杖) 아스트라', type: 'weapon', min: 6, max: 14, speed: 1, twoHand: true, sp: 15, mpRegen: 3, proc: { ch: 0.3, dmg: [20, 40], fx: 'lightning', col: '#c8dcff', name: '별빛' }, set: 'astral', like: 'crystal_staff', tint: 'hue-rotate(200deg) saturate(2.5) brightness(1.4)', desc: '공격 시 30% 확률로 별빛 추가 피해' },
+  m_astr_robe:    { name: '별의 로브', slot: 'armor', ac: 6, int: 3, mp: 120, mpRegen: 5, set: 'astral', like: 'mage_robe', tint: 'hue-rotate(200deg) saturate(2.5) brightness(1.3)' },
+  m_astr_crown:   { name: '별의 관', slot: 'helm', ac: 3, int: 2, mp: 60, set: 'astral', like: 'wizard_hat', tint: 'hue-rotate(200deg) saturate(2.5) brightness(1.3)' },
+  m_astr_gloves:  { name: '별의 장갑', slot: 'gloves', ac: 2, sp: 5, mpRegen: 3, set: 'astral', like: 'leather_gloves', tint: 'hue-rotate(200deg) saturate(2.5) brightness(1.3)' },
+  m_astr_shoes:   { name: '별의 신발', slot: 'boots', ac: 2, haste: true, mp: 30, set: 'astral', like: 'leather_boots', tint: 'hue-rotate(200deg) saturate(2.5) brightness(1.3)', desc: '항상 가속' },
+  m_astr_cloak:   { name: '별의 망토', slot: 'cloak', ac: 4, mr: 20, set: 'astral', like: 'mr_cloak', tint: 'hue-rotate(200deg) saturate(2.5) brightness(1.3)' },
+  m_astr_ring:    { name: '별의 반지', slot: 'ring', ac: 0, int: 2, sp: 4, set: 'astral', like: 'ring_str', tint: 'hue-rotate(200deg) saturate(3) brightness(1.3)' },
+  m_astr_amulet:  { name: '별의 목걸이', slot: 'amulet', ac: 0, wis: 2, mp: 80, set: 'astral', like: 'amulet_wis', tint: 'hue-rotate(200deg) saturate(3) brightness(1.3)' },
+  m_astr_earring: { name: '별의 귀걸이', slot: 'earring', ac: 1, mr: 10, mpRegen: 4, set: 'astral', like: 'amulet_wis', novis: true, tint: 'hue-rotate(200deg) saturate(3) brightness(1.3)' },
+  // 다크엘프 — 그믐달 밀약
+  m_moon_blade:   { name: '그믐 쌍월도', type: 'weapon', min: 8, max: 20, speed: 0.7, crit: 15, drainHp: 5, hit: 4, proc: { ch: 0.2, dmg: [14, 30], fx: 'dark_mist', col: '#d0a0ff', name: '그믐' }, set: 'newmoon', like: 'dagger', tint: 'brightness(.5) sepia(1) hue-rotate(230deg) saturate(4)', desc: '치명타 +15% · HP 흡수 · 20% 확률로 그믐 추가 피해' },
+  m_moon_garb:    { name: '그믐달 가죽옷', slot: 'armor', ac: 9, dex: 3, crit: 5, set: 'newmoon', like: 'shadow_garb', tint: 'brightness(.5) sepia(1) hue-rotate(230deg) saturate(4)' },
+  m_moon_hood:    { name: '그믐달 두건', slot: 'helm', ac: 4, dex: 1, crit: 3, set: 'newmoon', like: 'leather_helm', tint: 'brightness(.5) sepia(1) hue-rotate(230deg) saturate(4)' },
+  m_moon_gloves:  { name: '그믐달 장갑', slot: 'gloves', ac: 3, hit: 3, dmgB: 2, set: 'newmoon', like: 'leather_gloves', tint: 'brightness(.5) sepia(1) hue-rotate(230deg) saturate(4)' },
+  m_moon_boots:   { name: '그믐달 장화', slot: 'boots', ac: 3, dex: 1, haste: true, set: 'newmoon', like: 'leather_boots', tint: 'brightness(.5) sepia(1) hue-rotate(230deg) saturate(4)', desc: '항상 가속' },
+  m_moon_cloak:   { name: '그믐달 은신 망토', slot: 'cloak', ac: 4, invis: true, mr: 10, set: 'newmoon', like: 'cloak', tint: 'brightness(.5) sepia(1) hue-rotate(230deg) saturate(4)', desc: '착용 후 [사용]하면 투명해짐' },
+  m_moon_ring:    { name: '그믐달 반지', slot: 'ring', ac: 0, dex: 2, crit: 5, set: 'newmoon', like: 'ring_str', tint: 'brightness(.6) sepia(1) hue-rotate(230deg) saturate(4)' },
+  m_moon_amulet:  { name: '그믐달 목걸이', slot: 'amulet', ac: 0, str: 2, dmgB: 2, set: 'newmoon', like: 'amulet_wis', tint: 'brightness(.6) sepia(1) hue-rotate(230deg) saturate(4)' },
+  m_moon_earring: { name: '그믐달 귀걸이', slot: 'earring', ac: 1, hit: 2, hp: 40, set: 'newmoon', like: 'amulet_wis', novis: true, tint: 'brightness(.6) sepia(1) hue-rotate(230deg) saturate(4)' },
+};
+const MYTHIC_KEYS = Object.keys(MYTHIC);
+for (const k of MYTHIC_KEYS) {
+  const d = MYTHIC[k]; if (!d.type) d.type = 'armor';
+  d.cls = [MYTHIC_SETS[d.set].cls]; d.tier = 7; d.unique = true; d.mythic = true;
+  d.price = d.type === 'weapon' ? 400000 : ['ring', 'amulet', 'earring'].includes(d.slot) ? 200000 : 250000;
+  const base = ITEM_VIS[d.like] || ITEM_VIS.robe;
+  ITEMS[k] = Object.assign({}, d, { icon: base[0], loot: base[1], vis: d.novis ? null : (base[2] || null) });
+  if (d.tint) ITEM_TINT[k] = d.tint;
+}
+// 신화 장비 드롭: 최상위 보스들이 아주 낮은 확률로 (보스 1회 처치당 약 15%로 신화 1개)
+for (const bk of ['fire_dragon', 'temple_lord', 'noktar', 'archmage', 'frost_wyrm', 'giant_king', 'sand_tyrant'])
+  if (MONS[bk]) for (const k of MYTHIC_KEYS) MONS[bk].drops.push([k, 0.0045]);
+// 착용한 세트 수와 효과
+function mythicSets(p) {
+  const n = {};
+  for (const slot in p.equip) { const it = eqItem(p, slot); const d = it && ITEMS[it.key]; if (d && d.set) n[d.set] = (n[d.set] || 0) + 1; }
+  return n;
+}
+'use strict';
+// ============================================================
 //  CORE — 유틸, 월드/맵 생성, 길찾기
 // ============================================================
 const TW = 96, TH = 48;
@@ -1219,6 +1294,14 @@ function recalc(p) {
     if (d.haste) haste = true; if (d.teleCtrl) teleCtrl = true; if (d.invis) invisItem = true;
     if (isAcc(d) && it.ench > 0) { hpB += it.ench * 5; mpB += it.ench * 3; mrB += it.ench; if (it.ench >= 5) acArmor += it.ench - 4; }
   }
+  // 신화 세트 효과
+  const sets = mythicSets(p);
+  for (const sk in sets) for (const [need, bo] of MYTHIC_SETS[sk].b) if (sets[sk] >= need) {
+    acArmor += bo.ac || 0; hpB += bo.hp || 0; mpB += bo.mp || 0; mrB += bo.mr || 0; sp += bo.sp || 0; hit += bo.hit || 0; mpRegenB += bo.mpRegen || 0;
+    crit += bo.crit || 0; dmgB += bo.dmgB || 0; reflect += bo.reflect || 0; drainHp = Math.max(drainHp, bo.drainHp || 0);
+    if (bo.all) for (const s of ['STR', 'DEX', 'CON', 'INT', 'WIS']) st[s] += bo.all;
+  }
+  p.sets = sets;
   const b = p.buffs, t = G.now;
   const has = k => (k === 'haste' && haste) || (b[k] && b[k] > t);
   if (!invisItem) p.invis = false;
@@ -1881,30 +1964,57 @@ function questKill(p, key) {
 }
 
 // ---- 저장 ----
-// 저장 칸은 하나뿐이다. 창(탭·iframe)마다 고유 번호(SID)를 저장에 남기고,
-// 다른 창이 더 나중에 저장했으면 이 창은 덮어쓰지 않고 저장을 멈춘다 (예전 창이 새 캐릭터를 덮어써 '리셋'처럼 보이던 문제).
+// ---- 저장: 캐릭터 슬롯 8개 ----
+// 창(탭·iframe)마다 고유 번호(SID)를 저장에 남기고, 같은 슬롯을 다른 창이 더 나중에 저장했으면
+// 이 창은 덮어쓰지 않고 저장을 멈춘다 (예전 창이 새 저장을 덮어써 '리셋'처럼 보이던 문제).
 const SID = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const BAK_KEY = SAVE_KEY + '_bak';
+const SLOT_MAX = 8, SLOT_PRE = 'edelan_slot_', IMPORT_KEY = 'edelan_slots_imported';
+let CUR_SLOT = -1;
+function slotKey(i) { return SLOT_PRE + i; }
+// 예전 단일 저장(SAVE_KEY)과 그 백업 칸(BAK_KEY)을 슬롯으로 복사한다. 원본은 지우지 않는다.
+// 가져온 저장의 시각을 기록해 두어, 지운 캐릭터가 되살아나지 않으면서도
+// 업데이트 전부터 열려 있던 예전 창이 나중에 저장한 내용은 다음에 열 때 다시 가져온다.
+function migrateSave() {
+  let seen = {}; try { seen = JSON.parse(localStorage.getItem(IMPORT_KEY) || '{}') || {}; } catch (e) { }
+  for (const key of [SAVE_KEY, BAK_KEY]) {
+    try {
+      const raw = localStorage.getItem(key), s = raw && JSON.parse(raw);
+      if (!s || !s.cls || !s.stats) continue;
+      const at = s.savedAt || 1; if (at <= (seen[key] || 0)) continue;
+      const slots = []; for (let i = 0; i < SLOT_MAX; i++) slots.push(readSlot(i));
+      let i = slots.findIndex(x => x && x.name === s.name && x.cls === s.cls);
+      if (i >= 0) {
+        if ((slots[i].savedAt || 0) < at) { localStorage.setItem(slotKey(i) + '_bak', JSON.stringify(slots[i])); localStorage.setItem(slotKey(i), raw); }
+      } else {
+        i = slots.findIndex(x => !x); if (i < 0) continue;   // 빈 슬롯이 생기면 그때 가져온다
+        localStorage.setItem(slotKey(i), raw);
+      }
+      seen[key] = at; localStorage.setItem(IMPORT_KEY, JSON.stringify(seen));
+    } catch (e) { }
+  }
+}
+function readSlot(i) { try { const s = localStorage.getItem(slotKey(i)); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
+function listSlots() { migrateSave(); const r = []; for (let i = 0; i < SLOT_MAX; i++) r.push(readSlot(i)); return r; }
+function freeSlot() { const l = listSlots(); return l.findIndex(x => !x); }
+function lastSlot() { const l = listSlots(), v = +(localStorage.getItem('edelan_slot_last') || 0); return l[v] ? v : l.findIndex(x => x); }
 function saveGame(force) {
-  const p = G.p; if (!p || G.noSave || window.ADMIN_PAGE) return;
-  let cur = null; try { cur = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) { }
+  const p = G.p; if (!p || G.noSave || window.ADMIN_PAGE || CUR_SLOT < 0) return;
+  const cur = readSlot(CUR_SLOT);
   if (!force && cur && cur.sid && cur.sid !== SID && (cur.savedAt || 0) > (G.ownSince || 0)) {
     G.noSave = true;
-    msg(`다른 창에서 더 최근에 저장된 모험(${cur.name} Lv${cur.lvl})이 있어 이 창은 저장을 멈췄습니다. 이 창을 닫고 이어하기로 들어오세요.`, 'warn');
+    msg(`다른 창에서 더 최근에 저장된 모험(${cur.name} Lv${cur.lvl})이 있어 이 창은 저장을 멈췄습니다. 이 창을 닫고 다시 접속하세요.`, 'warn');
     return;
   }
   const keep = ['name', 'cls', 'lvl', 'exp', 'stats', 'bonus', 'baseHp', 'baseMp', 'gold', 'inv', 'equip', 'spells', 'hotbar', 'map', 'kills', 'deaths', 'quests', 'hp', 'mp', 'warehouse', 'gender', 'comp'];
   const o = {}; for (const k of keep) o[k] = p[k];
   o.x = p.tx; o.y = p.ty; o.opts = G.opts; o.uid = UID; o.savedAt = Date.now(); o.sid = SID;
-  // 다른 캐릭터를 덮어쓸 때는 앞 캐릭터를 백업 칸에 남긴다
-  try { if (cur && cur.name && (cur.name !== o.name || cur.cls !== o.cls)) localStorage.setItem(BAK_KEY, JSON.stringify(cur)); } catch (e) { }
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify(o)); G.lastSave = G.now; G.ownSince = o.savedAt; G.saveFailWarned = false; }
-  catch (e) { if (!G.saveFailWarned) { G.saveFailWarned = true; msg('저장 공간이 부족해 저장하지 못했습니다. 브라우저 저장 공간을 확인해 주세요.', 'warn'); } }
+  try { localStorage.setItem(slotKey(CUR_SLOT), JSON.stringify(o)); G.lastSave = G.now; G.ownSince = o.savedAt; G.saveWarned = false; localStorage.setItem('edelan_slot_last', String(CUR_SLOT)); }
+  catch (e) { if (!G.saveWarned) { G.saveWarned = true; msg('저장 공간이 부족해 저장하지 못했습니다. 동료 보관함을 정리하거나 다른 캐릭터를 지워 주세요.', 'warn'); } }
 }
-function loadSave() { try { const s = localStorage.getItem(SAVE_KEY); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
-function loadBak() { try { const s = localStorage.getItem(BAK_KEY); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
+function deleteSlot(i) { try { const s = localStorage.getItem(slotKey(i)); localStorage.removeItem(slotKey(i) + '_bak'); if (s) localStorage.setItem(slotKey(i) + '_deleted', s); } catch (e) { } try { localStorage.removeItem(slotKey(i)); } catch (e) { } }
+function loadSave(i) { return readSlot(i === undefined ? lastSlot() : i); }
 addEventListener('pagehide', () => { if (G.started) saveGame(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden && G.started) saveGame(); });
 function startGame(p, fresh) {
   G.maps = G.maps || buildWorld();
   G.p = p; UID = Math.max(UID, p.uid || 1000, ...p.inv.map(i => i.uid + 1));
@@ -2139,7 +2249,7 @@ function drawOverlays(m, p, pss) {
   for (const n of m.npcs) { const s = toScreen(n.x, n.y); label(NPCS[n.key].name, s.x, s.y - 100 * CHAR_SCALE, '#9fd2ff'); }
   for (const it of m.items) {
     if (!(hv && hv.item === it) && !G.keys.Alt) continue; const s = toScreen(it.x, it.y); const d = ITEMS[it.key];
-    label(itemName(it), s.x, s.y - 18, d.unique ? '#ffb347' : d.tier >= 3 ? '#ffe680' : '#fff', 12);
+    label(itemName(it), s.x, s.y - 18, d.mythic ? '#ff6a50' : d.unique ? '#ffb347' : d.tier >= 3 ? '#ffe680' : '#fff', 12);
   }
   R_allyOverlays();
   label(p.name, pss.x, pss.y - 104 * CHAR_SCALE, '#fff', 13);
@@ -2275,13 +2385,14 @@ function renderTele() {
 // ============================================================
 //  지하 장터 (모든 물품 판매, 암시장 가격)
 // ============================================================
-const BM_CATS = [['weapon', '무기'], ['armor', '방어구'], ['use', '물약·주문서'], ['book', '마법서'], ['rare', '희귀·유니크']];
+const BM_CATS = [['weapon', '무기'], ['armor', '방어구'], ['use', '물약·주문서'], ['book', '마법서'], ['rare', '희귀·유니크'], ['mythic', '신화']];
 function bmCat(key) {
   const d = ITEMS[key];
+  if (d.mythic) return 'mythic';
   if (d.unique || d.type === 'elixir' || ['bew_scroll', 'bea_scroll', 'cew_scroll', 'beacc_scroll'].includes(key)) return 'rare';
   if (d.type === 'weapon') return 'weapon'; if (d.type === 'armor') return 'armor'; if (d.type === 'book') return 'book'; return 'use';
 }
-function bmMult(key) { const d = ITEMS[key]; return d.unique ? 4 : d.type === 'elixir' ? 3 : bmCat(key) === 'rare' ? 3 : 1.5; }
+function bmMult(key) { const d = ITEMS[key]; return d.mythic ? 6 : d.unique ? 4 : d.type === 'elixir' ? 3 : bmCat(key) === 'rare' ? 3 : 1.5; }
 function bmKeys(cat) {
   return Object.keys(ITEMS).filter(k => k !== 'gold' && ITEMS[k].price && bmCat(k) === cat)
     .sort((a, b) => (ITEMS[a].tier || 0) - (ITEMS[b].tier || 0) || ITEMS[a].price - ITEMS[b].price);
@@ -2616,7 +2727,7 @@ function bindItemEvents(c, it) {
 }
 function itemTip(it) {
   const d = ITEMS[it.key]; const p = G.p; const L = [];
-  L.push(`<b class="${d.unique ? 'u' : d.tier >= 3 ? 't3' : ''}">${itemName(it)}</b>`);
+  L.push(`<b class="${d.mythic ? 'my' : d.unique ? 'u' : d.tier >= 3 ? 't3' : ''}">${itemName(it)}</b>`); if (d.mythic) L.push(`<span style="color:#ff6a50">★ 신화 · ${MYTHIC_SETS[d.set].name} 세트</span>`);
   if (d.type === 'weapon') { L.push(`타격치 ${d.min}~${d.max}${it.ench ? ` (+${it.ench})` : ''}${d.twoHand ? ' · 양손' : ''}${d.ranged ? ' · 원거리' : ''}`); if (d.hit) L.push(`명중 +${d.hit}`); if (d.sp) L.push(`마법력 +${d.sp}`); if (d.crit) L.push(`치명타 +${d.crit}%`); if (d.undeadBonus) L.push(`언데드 추가 피해 +${d.undeadBonus}`); L.push(`공격 속도 ${d.speed < 1 ? '빠름' : d.speed > 1 ? '느림' : '보통'}`); }
   if (d.type === 'armor') { L.push(`AC ${d.ac}${it.ench ? ` (+${it.ench})` : ''}`); for (const s of ['str', 'dex', 'con', 'int', 'wis']) if (d[s]) L.push(`${STAT_NAMES[s.toUpperCase()]} +${d[s]}`); if (d.hp) L.push(`HP +${d.hp}`); if (d.mp) L.push(`MP +${d.mp}`); if (d.mr) L.push(`마법 방어 +${d.mr}`); if (d.hit) L.push(`명중 +${d.hit}`); if (d.dmgB) L.push(`추가 피해 +${d.dmgB}`); if (d.crit) L.push(`치명타 +${d.crit}%`); if (d.cap) L.push(`소지 무게 +${d.cap}`); if (d.mpRegen) L.push(`MP 회복 +${d.mpRegen}`);
     if (isAcc(d) && it.ench > 0) L.push(`<span style="color:#c9f">강화 보너스: HP +${it.ench * 5} · MP +${it.ench * 3} · 마법 방어 +${it.ench}${it.ench >= 5 ? ' · AC -' + (it.ench - 4) : ''}</span>`); }
@@ -2624,6 +2735,7 @@ function itemTip(it) {
   if (d.drainHp) L.push(`<span style="color:#f88">HP 흡수 1~${d.drainHp}</span>`); if (d.drainMp) L.push(`<span style="color:#88f">MP 흡수 1~${d.drainMp}</span>`); if (d.reflect) L.push(`<span style="color:#cfe">근접 피해 반사 ${Math.round(d.reflect * 100)}%</span>`);
   if (d.proc) L.push(`<span style="color:${d.proc.col}">${Math.round(d.proc.ch * 100)}% 확률 ${d.proc.name} 피해 ${d.proc.dmg[0]}~${d.proc.dmg[1]}</span>`);
   if (d.type === 'weapon' || d.type === 'armor') { L.push(`<span class="dim">안전 강화 +${d.type === 'weapon' ? SAFE_W : enchantable(d) ? SAFE_A : '-'}</span>`); if (d.cls) L.push(`<span class="dim">착용: ${d.cls.map(c => CLASSES[c].name).join(', ')}</span>`); }
+  if (d.set) { const S = MYTHIC_SETS[d.set], n = (p.sets && p.sets[d.set]) || 0; L.push(`<span style="color:${S.col}">${S.name} 세트 (${n}/9 착용)</span>`); for (const [need, , txt] of S.b) L.push(`<span style="color:${n >= need ? S.col : '#777'}">${need}부위: ${txt}</span>`); }
   if (d.heal) L.push(`HP ${d.heal[0]}~${d.heal[1]} 회복`);
   if (d.desc) L.push(d.desc);
   if (d.type === 'book') { const sp = SPELLS[d.spell]; L.push(`요구 레벨 ${sp.lvl} · MP ${sp.mp}`); L.push(`<span class="dim">${sp.cls.map(c => CLASSES[c].name).join(', ')}</span>`); }
@@ -2886,14 +2998,15 @@ function makeDraggable(w) {
 function setupOptions() {
   const w = $('#win-opt .body');
   w.innerHTML = `<label><input type="checkbox" id="o-dmg"> 피해 숫자 표시</label><label><input type="checkbox" id="o-snd"> 효과음</label><label><input type="checkbox" id="o-mus"> 배경 음악</label><label><input type="checkbox" id="o-hdk"> 남성 기사 HD 갑옷 외형 (레벨별 색상)</label>
-  <div class="row"><button id="o-admin" onclick="openAdmin()">캐릭터 관리 페이지</button></div><div class="row"><button id="o-save">지금 저장</button><button id="o-del" class="danger">캐릭터 삭제</button></div>`;
+  <div class="row"><button id="o-admin" onclick="openAdmin()">캐릭터 관리 페이지</button></div><div class="row"><button id="o-save">지금 저장</button><button id="o-out">캐릭터 선택</button><button id="o-del" class="danger">캐릭터 삭제</button></div>`;
   $('#o-dmg').checked = G.opts.dmgNum; $('#o-snd').checked = G.opts.sound; $('#o-mus').checked = G.opts.music;
   $('#o-dmg').onchange = e => G.opts.dmgNum = e.target.checked;
   $('#o-hdk').checked = G.opts.hdKnight !== false; $('#o-hdk').onchange = e => { G.opts.hdKnight = e.target.checked; };
   $('#o-snd').onchange = e => { G.opts.sound = SND.on = e.target.checked; };
   $('#o-mus').onchange = e => { G.opts.music = e.target.checked; if (!e.target.checked) { if (SND.music) SND.music.pause(); } else { const n = SND.musicName; SND.musicName = null; playMusic(n || musicFor(G.map)); } };
   $('#o-save').onclick = () => { saveGame(); UI.log('저장했습니다.', 'info'); };
-  $('#o-del').onclick = () => { if ($('#o-del').dataset.armed) { localStorage.removeItem(SAVE_KEY); location.reload(); } else { $('#o-del').dataset.armed = 1; $('#o-del').textContent = '한 번 더 누르면 삭제'; } };
+  $('#o-out').onclick = () => { saveGame(); G.noSave = true; location.reload(); };
+  $('#o-del').onclick = () => { if ($('#o-del').dataset.armed) { G.noSave = true; deleteSlot(CUR_SLOT); location.reload(); } else { $('#o-del').dataset.armed = 1; $('#o-del').textContent = '한 번 더 누르면 삭제'; } };
 }
 
 // ---------- 메인 루프 ----------
@@ -2919,7 +3032,7 @@ function loop(ts) {
 }
 
 // ---------- 부팅 ----------
-const GAME_VER = '7.3';
+const GAME_VER = '7.5';
 function bootFail(msg) {
   const t = document.getElementById('loadtxt'); if (!t) return;
   t.innerHTML = '<span style="color:#ff8060">⚠ ' + msg + '</span>';
@@ -2944,36 +3057,20 @@ async function bootInner() {
   G.maps = buildWorld();
   $('#loading').classList.add('hidden');
   setupInput(); setupOptions();
-  const sv = loadSave();
-  $('#title').classList.remove('hidden');
-  $('#btn-continue').disabled = !sv;
-  if (sv) $('#btn-continue').textContent = `이어하기 — ${sv.name} (${CLASSES[sv.cls].name} Lv${sv.lvl})`;
-  $('#btn-continue').onclick = () => {
-    const s = loadSave(); if (!s) return;
-    Object.assign(G.opts, s.opts || {}); SND.on = G.opts.sound;
-    const p = Object.assign({}, s); p.buffs = {};
-    $('#title').classList.add('hidden'); $('#hud').classList.remove('hidden');
-    startGame(p, false); saveGame(true); setupOptions(); UI.dirty();
-  };
+  $('#title').classList.remove('hidden'); renderSlots();
   $('#btn-new').onclick = () => {
-    const s0 = loadSave();
-    if (s0 && !confirm(`'${s0.name}' (Lv${s0.lvl}) 저장이 있습니다. 새 캐릭터를 만들면 이 캐릭터는 백업 칸으로 옮겨집니다(제목 화면에서 되살릴 수 있음). 계속할까요?`)) return;
+    if (freeSlot() < 0) { $('#slot-msg').textContent = `캐릭터는 최대 ${SLOT_MAX}개까지 만들 수 있습니다. 하나를 지운 뒤 만들어 주세요.`; return; }
     $('#title').classList.add('hidden'); $('#create').classList.remove('hidden'); setupCreate();
   };
-  const bk = loadBak();
-  if (bk && bk.name && !$('#btn-bak')) {
-    const bb = document.createElement('button'); bb.id = 'btn-bak'; bb.textContent = `이전 캐릭터 되살리기 — ${bk.name} (Lv${bk.lvl})`;
-    bb.onclick = () => { const cur = loadSave(); if (!confirm(`'${bk.name}' (Lv${bk.lvl})로 되돌릴까요?${cur ? ` 지금 캐릭터 '${cur.name}'는 백업 칸으로 옮겨집니다.` : ''}`)) return;
-      try { if (cur) localStorage.setItem(BAK_KEY, JSON.stringify(cur)); localStorage.setItem(SAVE_KEY, JSON.stringify(bk)); } catch (e) { } location.reload(); };
-    $('#btn-new').after(bb);
-  }
   $('#btn-start').onclick = () => {
     const name = ($('#cname').value || '').trim() || '모험가';
+    const slot = freeSlot(); if (slot < 0) return;
     const p = newPlayer(name.slice(0, 12), CREATE.cls, CREATE.stats, createGender(CREATE.cls));
     // 공개판 새 캐릭터 시작 선물: 골드 1,000,000 · 영웅/펫 소환권 각 100장 (compInit 이 나머지 칸을 채운다)
     p.gold = 1000000; p.comp = Object.assign(p.comp || {}, { tix: { hero: 100, pet: 100 } });
+    CUR_SLOT = slot;
     $('#create').classList.add('hidden'); $('#hud').classList.remove('hidden');
-    startGame(p, true); saveGame(true); UI.dirty();
+    startGame(p, true); saveGame(true); UI.dirty(); // 만들자마자 바로 저장
   };
   $('#btn-revive').onclick = () => { $('#death').classList.add('hidden'); revive(); };
   setInterval(() => { if (!$('#create').classList.contains('hidden')) drawCreatePreviews(); }, 120);
@@ -2984,6 +3081,34 @@ async function bootInner() {
 if (!window.ADMIN_PAGE) setTimeout(boot, 0);
 // 관리 페이지에서 저장하면 게임을 다시 불러옴
 window.addEventListener('storage', e => { if (e.key === 'edelan_admin_stamp' && !window.ADMIN_PAGE && G.started) { G.noSave = true; location.reload(); } });
+function playSlot(i) {
+  const s = loadSave(i); if (!s) return;
+  CUR_SLOT = i; try { localStorage.setItem(slotKey(i) + '_bak', JSON.stringify(s)); } catch (e) { }
+  Object.assign(G.opts, s.opts || {}); SND.on = G.opts.sound;
+  const p = Object.assign({}, s); p.buffs = {};
+  $('#title').classList.add('hidden'); $('#hud').classList.remove('hidden');
+  startGame(p, false); saveGame(true); setupOptions(); UI.dirty();
+}
+function renderSlots() {
+  const box = $('#slots'); if (!box) return; box.innerHTML = '';
+  const list = listSlots(), last = lastSlot();
+  list.forEach((s, i) => {
+    if (!s) return;
+    const row = document.createElement('div'); row.className = 'cslot' + (i === last ? ' last' : '');
+    const when = s.savedAt ? new Date(s.savedAt).toLocaleString() : '';
+    row.innerHTML = `<img src="${portraitOf(s.cls, s.gender)}"><div class="si"><b>${String(s.name).replace(/[<>&]/g, '')}</b> <span>${CLASSES[s.cls] ? CLASSES[s.cls].name : s.cls} Lv${s.lvl}</span><br><small>${when}</small></div>`;
+    const go = document.createElement('button'); go.textContent = '접속'; go.onclick = () => playSlot(i);
+    const del = document.createElement('button'); del.className = 'del'; del.textContent = '삭제';
+    del.onclick = () => { if (del.dataset.armed) { deleteSlot(i); renderSlots(); } else { del.dataset.armed = 1; del.textContent = '한 번 더'; } };
+    row.ondblclick = () => playSlot(i);
+    row.appendChild(go); row.appendChild(del); box.appendChild(row);
+  });
+  if (!list.some(Boolean)) box.innerHTML = '<div class="slot-empty">저장된 캐릭터가 없습니다. 새 캐릭터를 만들어 주세요.</div>';
+  $('#slot-msg').textContent = '';
+}
+// 창을 닫거나 다른 창으로 바꿀 때도 저장
+window.addEventListener('beforeunload', () => { if (G.started) saveGame(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && G.started) saveGame(); });
 function openAdmin() { saveGame(); window.open('admin.html', 'edelan_admin'); }
 
 // ============================================================

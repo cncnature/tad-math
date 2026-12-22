@@ -48,7 +48,7 @@ tr:hover td{background:#1e1a12}.eq{color:#7fc;font-size:11px}
 <h1>캐릭터 관리</h1>
 <div class="dim small">에델란 연대기 세이브 편집기 · 저장하면 열려 있는 게임 창이 자동으로 다시 불러옵니다.</div>
 <div id="bar">
-  <button class="pri" onclick="save()">💾 저장</button><button onclick="loadSaveData();renderAdmin()">되돌리기</button>
+  <select id="slotsel" onchange="pickSlot(this.value)"></select><button class="pri" onclick="save()">💾 저장</button><button onclick="loadSaveData();renderAdmin()">되돌리기</button>
   <button onclick="backup()">백업 파일 받기</button><label class="dim small">백업 불러오기 <input type="file" accept=".json" onchange="restore(this)"></label>
   <span id="status"></span>
 </div>
@@ -56,8 +56,8 @@ tr:hover td{background:#1e1a12}.eq{color:#7fc;font-size:11px}
 <div id="body"></div>
 </div>
 <script>window.ADMIN_PAGE = true;</script>
-<script src="assets_data.js"></script>
-<script src="game.js"></script>
+<script src="assets_data.js?v=202612221030"></script>
+<script src="game.js?v=202612221030"></script>
 <script>
 (() => {
 'use strict';
@@ -66,8 +66,14 @@ const H = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const B = document.getElementById('body');
 function status(t, warn) { const s = document.getElementById('status'); s.textContent = t; s.className = warn ? 'warn' : ''; }
 function mark() { dirty = true; status('저장하지 않은 변경 사항이 있습니다', true); }
+let SLOT = -1;
+function fillSlots() {
+  const sel = document.getElementById('slotsel'), l = listSlots(); if (SLOT < 0) SLOT = lastSlot();
+  sel.innerHTML = l.map((x, i) => x ? `<option value="${i}" ${i === SLOT ? 'selected' : ''}>${i + 1}. ${H(x.name)} (${CLASSES[x.cls] ? CLASSES[x.cls].name : x.cls} Lv${x.lvl})</option>` : '').join('') || '<option>캐릭터 없음</option>';
+}
+function pickSlot(v) { if (dirty && !confirm('저장하지 않은 변경 사항이 있습니다. 다른 캐릭터로 바꿀까요?')) { fillSlots(); return; } SLOT = +v; loadSaveData(); render(); }
 function loadSaveData() {
-  try { S = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) { S = null; }
+  fillSlots(); S = SLOT >= 0 ? readSlot(SLOT) : null;
   LOADED_AT = S ? (S.savedAt || 0) : 0;
   if (S) { compInit(S); S.inv = S.inv || []; S.equip = S.equip || {}; S.spells = S.spells || []; S.warehouse = S.warehouse || []; dirty = false; status('불러옴: ' + S.name + ' (' + new Date(S.savedAt || Date.now()).toLocaleString() + ' 저장분)'); }
 }
@@ -75,12 +81,14 @@ let LOADED_AT = 0;
 function save() {
   if (!S) return;
   // 관리 페이지를 연 뒤 게임에서 더 저장했으면, 예전 내용으로 덮어쓰지 않는다
-  let cur = null; try { cur = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) { }
+  if (SLOT < 0) SLOT = freeSlot(); if (SLOT < 0) { status('빈 슬롯이 없습니다', true); return; }
+  const cur = readSlot(SLOT);
   if (cur && !window.__ADM_RESTORED && ((cur.savedAt || 0) > LOADED_AT || cur.name !== S.name)) {
     status(`게임에서 더 최근 저장(${cur.name} Lv${cur.lvl})이 있어 저장하지 않았습니다. [되돌리기]로 다시 불러온 뒤 고쳐 주세요.`, true); return;
   }
-  S.savedAt = Date.now(); LOADED_AT = S.savedAt; S.sid = 'admin'; window.__ADM_RESTORED = false;
-  localStorage.setItem(SAVE_KEY, JSON.stringify(S)); localStorage.setItem('edelan_admin_stamp', String(Date.now()));
+  S.savedAt = Date.now(); S.sid = 'admin';
+  try { localStorage.setItem(slotKey(SLOT), JSON.stringify(S)); } catch (e) { status('저장 공간이 부족해 저장하지 못했습니다', true); return; }
+  LOADED_AT = S.savedAt; window.__ADM_RESTORED = false; localStorage.setItem('edelan_admin_stamp', String(Date.now())); fillSlots();
   dirty = false; status('저장했습니다 — 게임 창은 자동으로 다시 불러옵니다');
 }
 function backup() { if (!S) return; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' })); a.download = `edelan_${S.name}_${new Date().toISOString().slice(0, 10)}.json`; a.click(); }
