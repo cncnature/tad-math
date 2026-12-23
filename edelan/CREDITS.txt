@@ -105,3 +105,8 @@ CC-BY-SA 3.0 자산과 그 변경본은 동일하게 CC-BY-SA 3.0 으로 배포�
   Magnific AI 이미지 생성기(모델 Google Nano Banana)로 이 프로젝트를 위해 새로 만든 그림입니다. 게임 안 사용 전용, 이미지 묶음 재배포 금지.
 - 지역·대형 보스 음악 10곡(assets/music/ 의 coast, snow, desert, swamp, warband, tower, crypt, dragon, castle, raid _theme):
   Suno(https://suno.com, Premier 요금제)로 이 프로젝트를 위해 새로 만든 연주곡입니다. 음량 맞춤은 ffmpeg.
+
+== 3D 마법 이펙트·효과음 (v8.0) ==
+- 3D 마법 이펙트(game.js 끝 V3): 이 게임을 위해 새로 쓴 코드입니다. 외부 그림은 쓰지 않습니다.
+- 마법 효과음 assets/sfx/x8_*.ogg 11개: "Fantasy RPG SFX Free 60" by Small Hours / yaotao3000
+  https://github.com/yaotao3000/fantasy-rpg-sfx-free-60 (MIT License, 전문은 LICENSE_fantasy_rpg_sfx.txt)

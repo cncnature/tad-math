@@ -2177,6 +2177,7 @@ function R_frame() {
     drawSprite(ctx, f.key, 'power', G.now - f.t0, f.dir, s.x, s.y - (f.dz || 0), f.scale);
     if (nrm) ctx.globalCompositeOperation = 'lighter';
   }
+  if (typeof drawV3 === 'function') drawV3();
   ctx.restore();
   // 4) 조명
   if (m.dark) drawLighting(m, pss);
@@ -3051,7 +3052,7 @@ function loop(ts) {
 }
 
 // ---------- 부팅 ----------
-const GAME_VER = '7.9';
+const GAME_VER = '8.0';
 function bootFail(msg) {
   const t = document.getElementById('loadtxt'); if (!t) return;
   t.innerHTML = '<span style="color:#ff8060">⚠ ' + msg + '</span>';
@@ -3954,5 +3955,225 @@ const P1_DRAW_P = 0.3;
       return h;
     }
     return cn(p, kind, gi, opt);
+  };
+}
+
+// ===== v8.0 3D 마법 이펙트 (V3) =====
+// 원작 코드. 기존 스프라이트 이펙트 위에 깊이(z)·원근·가산 합성으로 입체감을 더한다.
+// 월드 좌표(x,y 타일) + 높이 z(px)를 가진 파티클/도형을 toScreen 으로 투영해서 그린다.
+// 참고한 아이디어: 셰이더 VFX 프리셋의 "코어 + 섬광 + 충격파 + 파편 + 연기" 레이어 구성.
+const V3 = { parts: [], shapes: [], last: 0, MAX: 720, glow: {} };
+function v3on() { return !G.opts || G.opts.fx3d !== false; }
+function v3glow(col) {
+  if (V3.glow[col]) return V3.glow[col];
+  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
+  const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.22, col); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return (V3.glow[col] = c);
+}
+function v3snd(n, v) { if (typeof sfx === 'function') sfx('x8_' + n, v || 0.5); }
+function v3rand(a, b) { return a + Math.random() * (b - a); }
+function v3part(o) { if (V3.parts.length >= V3.MAX) V3.parts.shift(); o.t0 = G.now; V3.parts.push(o); return o; }
+function v3shape(o) { o.t0 = G.now; V3.shapes.push(o); return o; }
+// 방사형 파편: n개, 속도(타일/s), 위로 튀는 힘(px/s), 중력
+function v3burst(x, y, z, n, col, sp, up, opt) {
+  opt = opt || {};
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, s = sp * v3rand(0.35, 1);
+    v3part({ x, y, z: z + v3rand(-6, 6), vx: Math.cos(a) * s, vy: Math.sin(a) * s, vz: up * v3rand(0.3, 1.1), g: opt.g == null ? 420 : opt.g,
+      life: v3rand(opt.l0 || 350, opt.l1 || 800), size: v3rand(opt.s0 || 6, opt.s1 || 14), col: opt.cols ? opt.cols[i % opt.cols.length] : col,
+      kind: opt.kind || 'glow', rot: Math.random() * 6, vr: v3rand(-9, 9), drag: opt.drag == null ? 1.6 : opt.drag, follow: opt.follow });
+  }
+}
+function v3smoke(x, y, z, n, col, opt) {
+  opt = opt || {};
+  for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, s = v3rand(0.2, opt.sp || 0.9);
+    v3part({ x, y, z: z + v3rand(0, 18), vx: Math.cos(a) * s, vy: Math.sin(a) * s, vz: v3rand(20, 60), g: -10, life: v3rand(600, 1200), size: v3rand(14, 30), col, kind: 'smoke', drag: 1.2 }); }
+}
+
+// ---- 효과 레시피 ----
+const V3FX = {
+  fire(x, y, k) { k = k || 1; v3snd('fire', 0.55);
+    v3shape({ type: 'flash', x, y, z: 26, r: 70 * k, col: 'rgba(255,190,90,1)', dur: 220 });
+    v3shape({ type: 'ring', x, y, r0: 0.2, r1: 1.9 * k, col: '255,150,60', w: 7, dur: 420 });
+    v3burst(x, y, 24, Math.round(34 * k), null, 3.2 * k, 260, { cols: ['rgba(255,120,30,1)', 'rgba(255,200,80,1)', 'rgba(255,80,20,1)'], g: 160, s0: 8, s1: 18 });
+    v3burst(x, y, 20, Math.round(14 * k), 'rgba(255,230,150,1)', 4.2 * k, 380, { kind: 'spark', s0: 2, s1: 4, l0: 300, l1: 700 });
+    v3smoke(x, y, 20, Math.round(8 * k), 'rgba(40,24,18,0.42)');
+  },
+  meteor(x, y) {
+    v3shape({ type: 'fall', x, y, col: 'rgba(255,140,40,1)', dur: 260, done: () => { V3FX.fire(x, y, 1.6); v3shape({ type: 'scorch', x, y, r: 1.6, dur: 2200 }); } });
+  },
+  arcane(x, y) { v3snd('arcane', 0.45);
+    v3shape({ type: 'flash', x, y, z: 30, r: 46, col: 'rgba(140,190,255,1)', dur: 180 });
+    v3shape({ type: 'ring', x, y, r0: 0.1, r1: 1.1, col: '150,200,255', w: 4, dur: 320, z: 30, tilt: 0.85 });
+    v3burst(x, y, 30, 18, 'rgba(120,170,255,1)', 2.6, 120, { g: 0, kind: 'spark', s0: 2, s1: 4, drag: 3 });
+  },
+  ice(x, y) { v3snd('ice', 0.55);
+    v3shape({ type: 'flash', x, y, z: 28, r: 44, col: 'rgba(190,240,255,1)', dur: 200 });
+    v3shape({ type: 'ring', x, y, r0: 0.2, r1: 1.2, col: '180,235,255', w: 5, dur: 380 });
+    v3burst(x, y, 30, 14, 'rgba(200,245,255,1)', 2.4, 300, { kind: 'shard', s0: 6, s1: 13, g: 700, l0: 500, l1: 900 });
+    v3burst(x, y, 30, 10, 'rgba(160,220,255,1)', 1.2, 60, { g: -20, s0: 4, s1: 8, l0: 600, l1: 1000 });
+  },
+  green(x, y) { v3burst(x, y, 28, 16, 'rgba(120,255,140,1)', 2.2, 160, { kind: 'spark', g: 80, s0: 2, s1: 4 }); v3shape({ type: 'flash', x, y, z: 28, r: 36, col: 'rgba(140,255,150,1)', dur: 160 }); },
+  lightning(x, y) { v3snd('lightning', 0.5);
+    v3shape({ type: 'bolt', x, y, col: '200,225,255', dur: 320 });
+    v3shape({ type: 'ring', x, y, r0: 0.1, r1: 1.3, col: '190,215,255', w: 4, dur: 300 });
+    v3burst(x, y, 4, 14, 'rgba(210,230,255,1)', 3, 300, { kind: 'spark', s0: 2, s1: 3, l0: 200, l1: 500 });
+  },
+  heal(e) { v3snd('heal', 0.45); v3shape({ type: 'helix', follow: e, col: 'rgba(110,255,150,1)', col2: 'rgba(220,255,160,1)', dur: 1100 });
+    v3shape({ type: 'ring', follow: e, r0: 0.9, r1: 0.4, col: '120,255,150', w: 3, dur: 700 }); },
+  dome(e, c1, c2) { v3snd('shield', 0.45); v3shape({ type: 'dome', follow: e, col: c1, dur: 1000 }); v3shape({ type: 'helix', follow: e, col: c2, col2: c2, dur: 800, n: 10 }); },
+  wind(e) { v3snd('bless', 0.45); v3shape({ type: 'tornado', follow: e, col: '160,255,190', dur: 900 }); },
+  earth(e) { v3shape({ type: 'runes', follow: e, col: '220,180,90', dur: 1000 }); v3burst(e.x, e.y, 4, 12, 'rgba(160,120,70,0.9)', 1.2, 200, { kind: 'shard', g: 600, s0: 4, s1: 8 }); },
+  shadow(e) { v3snd('curse', 0.45); v3smoke(e.x, e.y, 10, 14, 'rgba(25,8,40,0.55)', { sp: 1.1 }); v3burst(e.x, e.y, 30, 14, 'rgba(170,80,255,1)', 1.4, 40, { g: -40, kind: 'spark', s0: 2, s1: 4, l0: 500, l1: 900 }); },
+  slash(x, y, dir) { v3snd('crit', 0.4); v3shape({ type: 'arc', x, y, dir, col: '255,240,200', dur: 220, r: 0.9 }); v3burst(x, y, 30, 10, 'rgba(255,220,150,1)', 2.6, 150, { kind: 'spark', s0: 2, s1: 3 }); },
+  whirl(e) { v3snd('cleave', 0.5); v3shape({ type: 'blades', follow: e, col: '200,230,255', dur: 560 }); v3shape({ type: 'ring', x: e.x, y: e.y, r0: 0.4, r1: 2.6, col: '200,230,255', w: 5, dur: 460 }); v3smoke(e.x, e.y, 0, 8, 'rgba(90,80,70,0.35)', { sp: 2 }); },
+  portal(x, y, inward) { if (inward) v3snd('portal', 0.45); v3shape({ type: 'portal', x, y, col: '190,130,255', dur: 700, inward }); },
+  levelup(e) { v3shape({ type: 'pillar', follow: e, col: '255,220,120', dur: 1500 }); v3shape({ type: 'helix', follow: e, col: 'rgba(255,220,120,1)', col2: 'rgba(255,255,220,1)', dur: 1400, n: 26, h: 150 });
+    for (let i = 0; i < 3; i++) v3shape({ type: 'ring', follow: e, r0: 0.5, r1: 1.6, col: '255,220,120', w: 3, dur: 900, delay: i * 220, rise: 120 }); },
+};
+
+// spawnFx 키 → 3D 레시피
+const _v3spawn = spawnFx;
+spawnFx = function (key, x, y, o) {
+  _v3spawn.apply(this, arguments);
+  if (!v3on()) return; o = o || {}; const e = o.follow || { x, y };
+  switch (key) {
+    case 'hd_fire_burst': if ((o.scale || 1) > 1.3) break; V3FX.fire(x, y, o.scale || 1); break;
+    case 'quake': if ((o.scale || 1) >= 1.05) V3FX.meteor(x, y); break;
+    case 'hd_energy': V3FX.arcane(x, y); break;
+    case 'hd_frost_burst': V3FX.ice(x, y); break;
+    case 'spark_green': if (o.follow) V3FX.wind(e); else V3FX.green(x, y); break;
+    case 'lightning': V3FX.lightning(x, y); break;
+    case 'heal': V3FX.heal(e); break;
+    case 'shield': V3FX.dome(e, '120,180,255', 'rgba(140,190,255,1)'); break;
+    case 'immunity': V3FX.dome(e, '255,210,110', 'rgba(255,220,130,1)'); break;
+    case 'sparkle': if (o.follow && o.dur !== 1400) V3FX.wind(e); break;
+    case 'runes': V3FX.earth(e); break;
+    case 'hd_shadow': V3FX.shadow(e); break;
+    case 'cleave': if ((o.scale || 1) >= 1.1) V3FX.whirl(e); else V3FX.slash(x, y, o.dir || 0); break;
+    case 'hd_level_up': V3FX.levelup(e); break;
+  }
+};
+const _v3proj = launchProj;
+launchProj = function (src, tg, fxKey) {
+  _v3proj.apply(this, arguments);
+  const pr = G.proj[G.proj.length - 1]; if (!pr) return;
+  pr.v3 = { plasmaball: 'arcane', icicle: 'ice', fireball: 'fire' }[fxKey] || null; pr.v3t = 0;
+};
+if (typeof randomTeleport === 'function') {
+  const _v3tp = randomTeleport;
+  randomTeleport = function (p) { const ox = p.x, oy = p.y, om = G.map; const r = _v3tp.apply(this, arguments);
+    // 실제 이동은 0.25초 뒤에 일어나므로 그다음에 확인한다
+    setTimeout(() => { if (v3on() && G.map === om && (p.x !== ox || p.y !== oy)) { V3FX.portal(ox, oy, true); V3FX.portal(p.x, p.y, false); } }, 280); return r; };
+}
+
+// ---- 그리기 ----
+const V3ORB = { arcane: ['rgba(120,170,255,1)', 'rgba(190,220,255,1)'], ice: ['rgba(150,225,255,1)', 'rgba(230,250,255,1)'], fire: ['rgba(255,110,30,1)', 'rgba(255,210,90,1)'] };
+function v3scr(o) { const pos = o.follow || o; return toScreen(pos.x, pos.y); }
+function drawV3() {
+  if (!v3on()) { V3.parts.length = 0; V3.shapes.length = 0; return; }
+  const now = G.now, dt = Math.min(0.05, Math.max(0, (now - (V3.last || now)) / 1000)); V3.last = now;
+  const c = ctx;
+  // 투사체 코어 + 꼬리
+  for (const pr of G.proj) {
+    if (!pr.v3) continue; const cols = V3ORB[pr.v3]; const s = toScreen(pr.x, pr.y); const t = (now - pr.t0) / 1000;
+    pr.v3t += dt; while (pr.v3t > 0.016) { pr.v3t -= 0.016;
+      v3part({ x: pr.x + v3rand(-0.08, 0.08), y: pr.y + v3rand(-0.08, 0.08), z: 34 + v3rand(-4, 4), vx: 0, vy: 0, vz: pr.v3 === 'fire' ? 30 : 0, g: 0, life: pr.v3 === 'fire' ? 420 : 300, size: pr.v3 === 'fire' ? 14 : 9, col: cols[Math.random() < 0.5 ? 0 : 1], kind: 'glow', drag: 0 }); }
+    const r = (pr.v3 === 'fire' ? 26 : 20) * (1 + Math.sin(t * 30) * 0.08);
+    c.drawImage(v3glow(cols[0]), s.x - r * 1.6, s.y - 34 - r * 1.6, r * 3.2, r * 3.2);
+    c.drawImage(v3glow(cols[1]), s.x - r * 0.6, s.y - 34 - r * 0.6, r * 1.2, r * 1.2);
+  }
+  // 파티클 업데이트
+  const P = V3.parts; let w = 0;
+  for (let i = 0; i < P.length; i++) { const p = P[i]; if (now - p.t0 >= p.life) continue;
+    const d = Math.max(0, 1 - p.drag * dt); p.vx *= d; p.vy *= d; p.vz -= p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
+    if (p.z < 0 && p.kind !== 'smoke') { p.z = 0; p.vz *= -0.35; p.vx *= 0.6; p.vy *= 0.6; }
+    p.rot += (p.vr || 0) * dt; P[w++] = p; }
+  P.length = w;
+  // 연기(일반 합성) 먼저
+  c.globalCompositeOperation = 'source-over';
+  for (const p of P) { if (p.kind !== 'smoke') continue; const k = (now - p.t0) / p.life; const s = toScreen(p.x, p.y); const r = p.size * (0.6 + k * 1.4);
+    c.globalAlpha = (1 - k) * 0.9; c.fillStyle = p.col; c.beginPath(); c.arc(s.x, s.y - p.z, r, 0, 6.283); c.fill(); }
+  for (const sh of V3.shapes) if (sh.type === 'scorch') { const k = (now - sh.t0) / sh.dur; const s = v3scr(sh);
+    c.globalAlpha = 0.5 * (1 - k); c.fillStyle = '#1a0d06'; c.beginPath(); c.ellipse(s.x, s.y, sh.r * TW / 2, sh.r * TH / 2, 0, 0, 6.283); c.fill(); }
+  c.globalAlpha = 1; c.globalCompositeOperation = 'lighter';
+  for (const p of P) { if (p.kind === 'smoke') continue; const k = (now - p.t0) / p.life; const s = toScreen(p.x, p.y); const a = 1 - k;
+    if (p.kind === 'shard') { c.save(); c.translate(s.x, s.y - p.z); c.rotate(p.rot); c.globalAlpha = a; c.fillStyle = p.col; const r = p.size;
+      c.beginPath(); c.moveTo(0, -r); c.lineTo(r * 0.35, 0); c.lineTo(0, r * 0.6); c.lineTo(-r * 0.35, 0); c.closePath(); c.fill(); c.restore(); continue; }
+    if (p.kind === 'spark') { c.globalAlpha = a; c.strokeStyle = p.col; c.lineWidth = p.size * 0.6; c.beginPath(); c.moveTo(s.x, s.y - p.z);
+      const e = toScreen(p.x - p.vx * 0.04, p.y - p.vy * 0.04); c.lineTo(e.x, e.y - p.z + p.vz * 0.04); c.stroke(); continue; }
+    const r = p.size * (1 - k * 0.5); c.globalAlpha = a; c.drawImage(v3glow(p.col), s.x - r, s.y - p.z - r, r * 2, r * 2); }
+  // 도형
+  const S = V3.shapes; w = 0;
+  for (let i = 0; i < S.length; i++) { const sh = S[i]; const el = now - sh.t0 - (sh.delay || 0);
+    if (el > sh.dur) { if (sh.done) sh.done(); continue; } S[w++] = sh; if (el < 0) continue;
+    const k = el / sh.dur; const s = v3scr(sh);
+    if (!sh.follow) { v3draw(c, sh, s, k, el); continue; }
+    // 웹판: 3D 캐릭터 키(약 134px)에 맞춰 몸을 감싸는 효과를 발 기준으로 키운다
+    const q = sh.type === 'dome' ? 1.75 : 1.35; c.save(); c.translate(s.x, s.y); c.scale(q, q); v3draw(c, sh, { x: 0, y: 0 }, k, el); c.restore(); }
+  S.length = w;
+  c.globalAlpha = 1;
+}
+function v3draw(c, sh, s, k, el) {
+  const rgb = sh.col;
+  switch (sh.type) {
+    case 'flash': { const r = sh.r * (0.6 + k * 0.8); c.globalAlpha = 1 - k; c.drawImage(v3glow(sh.col), s.x - r, s.y - sh.z - r, r * 2, r * 2); break; }
+    case 'ring': { const r = sh.r0 + (sh.r1 - sh.r0) * (1 - Math.pow(1 - k, 2)); const z = (sh.z || 2) + (sh.rise || 0) * k;
+      c.globalAlpha = (1 - k); c.strokeStyle = `rgba(${rgb},1)`; c.lineWidth = sh.w * (1 - k * 0.6);
+      c.beginPath(); c.ellipse(s.x, s.y - z, r * TW / 2, r * TH / 2 * (sh.tilt ? 2 * sh.tilt : 1), 0, 0, 6.283); c.stroke();
+      c.globalAlpha = (1 - k) * 0.35; c.lineWidth = sh.w * 3; c.stroke(); break; }
+    case 'fall': { const z = 420 * (1 - k), dx = 120 * (1 - k); c.globalAlpha = 1;
+      for (let j = 0; j < 8; j++) { const t = j / 8, r = 30 * (1 - t); c.globalAlpha = 1 - t; c.drawImage(v3glow(sh.col), s.x - dx - t * 60 - r, s.y - z - t * 200 * 0.5 - r, r * 2, r * 2); }
+      c.globalAlpha = 1; c.drawImage(v3glow('rgba(255,240,200,1)'), s.x - dx - 14, s.y - z - 14, 28, 28); break; }
+    case 'bolt': { if (!sh.pts || el - (sh.rt || 0) > 50) { sh.rt = el; sh.pts = []; let x = 0; for (let j = 0; j <= 10; j++) { sh.pts.push([x, -520 + j * 52]); x += v3rand(-18, 18); } sh.pts[10][0] = 0; }
+      for (const [lw, a] of [[12, 0.25], [5, 0.6], [2, 1]]) { c.globalAlpha = a * (1 - k); c.strokeStyle = lw === 2 ? '#fff' : `rgba(${rgb},1)`; c.lineWidth = lw;
+        c.beginPath(); sh.pts.forEach(([px, py], j) => j ? c.lineTo(s.x + px, s.y + py) : c.moveTo(s.x + px, s.y + py)); c.stroke(); }
+      c.globalAlpha = 1 - k; c.drawImage(v3glow(`rgba(${rgb},1)`), s.x - 50, s.y - 50, 100, 100); break; }
+    case 'helix': { const n = sh.n || 16, H = sh.h || 90;
+      for (let j = 0; j < n; j++) { const ph = j / n; const t = (k * 1.4 + ph) % 1; const ang = t * 12 + (j % 2) * Math.PI; const rr = 0.55 * (1 - t * 0.4);
+        const px = s.x + Math.cos(ang) * rr * TW / 2, py = s.y + Math.sin(ang) * rr * TH / 2 - t * H; const front = Math.sin(ang) > 0;
+        const r = (front ? 9 : 6) * (1 - k * 0.5); c.globalAlpha = (front ? 1 : 0.55) * Math.min(1, (1 - k) * 2); c.drawImage(v3glow(j % 2 ? sh.col2 : sh.col), px - r, py - r, r * 2, r * 2); } break; }
+    case 'dome': { const a = k < 0.15 ? k / 0.15 : 1 - (k - 0.15) / 0.85; const R = 0.95 * TW / 2, cy = s.y - 26;
+      const g = c.createRadialGradient(s.x - R * 0.3, cy - R * 0.4, 2, s.x, cy, R);
+      g.addColorStop(0, `rgba(${rgb},0.05)`); g.addColorStop(0.75, `rgba(${rgb},0.12)`); g.addColorStop(1, `rgba(${rgb},0.55)`);
+      c.globalAlpha = a; c.fillStyle = g; c.beginPath(); c.arc(s.x, cy, R, 0, 6.283); c.fill();
+      c.strokeStyle = `rgba(${rgb},0.8)`; c.lineWidth = 1.5; const rot = el / 400;
+      for (let j = 0; j < 3; j++) { const w2 = Math.abs(Math.cos(rot + j * 1.05)) * R; c.beginPath(); c.ellipse(s.x, cy, w2, R, 0, 0, 6.283); c.stroke(); }
+      c.beginPath(); c.ellipse(s.x, cy, R, R * 0.35, 0, 0, 6.283); c.stroke(); break; }
+    case 'tornado': { for (let j = 0; j < 5; j++) { const t = j / 5; const rr = (0.35 + t * 0.6) * TW / 2, z = 6 + t * 70; const rot = el / 90 + j;
+        c.globalAlpha = (1 - k) * (0.9 - t * 0.4); c.strokeStyle = `rgba(${rgb},1)`; c.lineWidth = 2.5;
+        c.beginPath(); c.ellipse(s.x, s.y - z, rr, rr * 0.32, 0, rot, rot + 4.2); c.stroke(); } break; }
+    case 'runes': { const r = 1.1 * TW / 2; c.globalAlpha = Math.min(1, (1 - k) * 2); c.strokeStyle = `rgba(${rgb},1)`; c.lineWidth = 2;
+      c.beginPath(); c.ellipse(s.x, s.y, r, r / 2, 0, 0, 6.283); c.stroke(); c.beginPath(); c.ellipse(s.x, s.y, r * 0.7, r * 0.35, 0, 0, 6.283); c.stroke();
+      const rot = el / 600; c.beginPath(); for (let j = 0; j <= 6; j++) { const a = rot + j * (Math.PI * 2 / 6) * 2; const px = s.x + Math.cos(a) * r * 0.7, py = s.y + Math.sin(a) * r * 0.35; j ? c.lineTo(px, py) : c.moveTo(px, py); } c.stroke(); break; }
+    case 'arc': { const a0 = (sh.dir || 0) * Math.PI / 4 + Math.PI * 0.25; const r = sh.r * TW / 2; c.globalAlpha = 1 - k;
+      for (const [lw, al] of [[14, 0.25], [6, 0.7], [2, 1]]) { c.globalAlpha = al * (1 - k); c.strokeStyle = lw === 2 ? '#fff' : `rgba(${rgb},1)`; c.lineWidth = lw;
+        c.beginPath(); c.ellipse(s.x, s.y - 30, r, r * 0.5, 0, a0 - 1.2 + k * 1.4, a0 + 0.2 + k * 1.4); c.stroke(); } break; }
+    case 'blades': { const r = 1.4 * TW / 2;
+      for (let j = 0; j < 3; j++) { const rot = el / 70 + j * 2.094;
+        for (const [lw, al] of [[12, 0.22], [4, 0.8]]) { c.globalAlpha = al * (1 - k * 0.8); c.strokeStyle = `rgba(${rgb},1)`; c.lineWidth = lw;
+          c.beginPath(); c.ellipse(s.x, s.y - 24, r, r * 0.45, 0, rot, rot + 1.3); c.stroke(); } } break; }
+    case 'portal': { const a = k < 0.2 ? k / 0.2 : 1 - (k - 0.2) / 0.8; const rot = el / 120; const H = 46, Wd = 26;
+      c.globalAlpha = a; c.strokeStyle = `rgba(${rgb},1)`; c.lineWidth = 3;
+      for (let j = 0; j < 3; j++) { c.beginPath(); c.ellipse(s.x, s.y - 40, Wd * (1 - j * 0.25), H * (1 - j * 0.25), 0, rot + j, rot + j + 4.6); c.stroke(); }
+      c.drawImage(v3glow(`rgba(${rgb},1)`), s.x - 40, s.y - 80, 80, 80);
+      if (Math.random() < 0.7) { const ang = Math.random() * 6.28, d = sh.inward ? 1.2 : 0.1;
+        v3part({ x: sh.x + Math.cos(ang) * d, y: sh.y + Math.sin(ang) * d, z: v3rand(10, 70), vx: -Math.cos(ang) * (sh.inward ? 2 : -2), vy: -Math.sin(ang) * (sh.inward ? 2 : -2), vz: 0, g: 0, life: 450, size: 6, col: `rgba(${rgb},1)`, kind: 'glow', drag: 0 }); }
+      break; }
+    case 'pillar': { const a = k < 0.1 ? k / 0.1 : 1 - (k - 0.1) / 0.9; const H = 280, wd = 34 * (1 - k * 0.4);
+      const g = c.createLinearGradient(0, s.y - H, 0, s.y); g.addColorStop(0, `rgba(${rgb},0)`); g.addColorStop(0.6, `rgba(${rgb},0.45)`); g.addColorStop(1, `rgba(${rgb},0.9)`);
+      c.globalAlpha = a; c.fillStyle = g; c.fillRect(s.x - wd / 2, s.y - H, wd, H); c.fillStyle = `rgba(255,255,240,0.5)`; c.fillRect(s.x - wd / 6, s.y - H * 0.8, wd / 3, H * 0.8);
+      c.drawImage(v3glow(`rgba(${rgb},1)`), s.x - 60, s.y - 30, 120, 60); break; }
+  }
+}
+// 렌더 루프 연결은 render.js(이펙트 그린 뒤)에서 drawV3() 호출
+// 옵션 창에 토글 추가
+if (typeof setupOptions === 'function') {
+  const _v3so = setupOptions;
+  setupOptions = function () { _v3so.apply(this, arguments);
+    const w = $('#win-opt .body'); if (!w || $('#o-fx3d')) return;
+    const lb = document.createElement('label'); lb.innerHTML = '<input type="checkbox" id="o-fx3d"> 3D 마법 이펙트'; w.insertBefore(lb, w.firstChild.nextSibling);
+    const cb = $('#o-fx3d'); cb.checked = G.opts.fx3d !== false; cb.onchange = e => { G.opts.fx3d = e.target.checked; };
   };
 }
