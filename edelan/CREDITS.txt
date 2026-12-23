@@ -110,3 +110,6 @@ CC-BY-SA 3.0 자산과 그 변경본은 동일하게 CC-BY-SA 3.0 으로 배포�
 - 3D 마법 이펙트(game.js 끝 V3): 이 게임을 위해 새로 쓴 코드입니다. 외부 그림은 쓰지 않습니다.
 - 마법 효과음 assets/sfx/x8_*.ogg 11개: "Fantasy RPG SFX Free 60" by Small Hours / yaotao3000
   https://github.com/yaotao3000/fantasy-rpg-sfx-free-60 (MIT License, 전문은 LICENSE_fantasy_rpg_sfx.txt)
+
+== 증발자의 왕 (v8.1) ==
+- 이야기·규칙·재 이펙트(ashking.js): 이 게임을 위해 새로 쓴 것입니다. 새 외부 그림·소리·코드는 넣지 않았고, 장비 그림과 효과음은 위에 적은 기존 자산을 그대로 씁니다.
