@@ -1,5 +1,5 @@
 {
- "date": "2026-12-22",
+ "date": "2026-12-23",
  "sources": [
   {
    "id": "kice-suneung",
@@ -12,7 +12,7 @@
    "id": "moe-press",
    "name": "교육부 보도자료",
    "ok": true,
-   "found": 14,
+   "found": 13,
    "fresh": 0
   },
   {
@@ -41,7 +41,7 @@
    "name": "국가교육과정정보센터",
    "ok": true,
    "found": 24,
-   "fresh": 5
+   "fresh": 0
   },
   {
    "id": "npm-standards",
@@ -71,51 +71,5 @@
    "fresh": 0
   }
  ],
- "changes": [
-  {
-   "source": "국가교육과정정보센터",
-   "title": "국가교육과정 조사·분석·점검 결과",
-   "href": "https://ncic.re.kr/#mGnb-anchor5",
-   "affects": [
-    "data/subjects/*",
-    "data/standards.js"
-   ]
-  },
-  {
-   "source": "국가교육과정정보센터",
-   "title": "현행 교육과정",
-   "href": "https://ncic.re.kr/inv/org/list.do?open=tab1",
-   "affects": [
-    "data/subjects/*",
-    "data/standards.js"
-   ]
-  },
-  {
-   "source": "국가교육과정정보센터",
-   "title": "국가교육과정 조사·분석·점검 결과 바로가기",
-   "href": "https://ncic.re.kr/bbs/report/list.do",
-   "affects": [
-    "data/subjects/*",
-    "data/standards.js"
-   ]
-  },
-  {
-   "source": "국가교육과정정보센터",
-   "title": "2022 개정 교육과정 홍보물",
-   "href": "https://ncic.re.kr/bbs/eduRef2022/list.do",
-   "affects": [
-    "data/subjects/*",
-    "data/standards.js"
-   ]
-  },
-  {
-   "source": "국가교육과정정보센터",
-   "title": "2015 개정 교육과정 관련자료",
-   "href": "https://ncic.re.kr/bbs/eduRef2015/list.do",
-   "affects": [
-    "data/subjects/*",
-    "data/standards.js"
-   ]
-  }
- ]
+ "changes": []
 }
