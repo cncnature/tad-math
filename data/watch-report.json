@@ -1,5 +1,5 @@
 {
- "date": "2026-12-23",
+ "date": "2026-12-24",
  "sources": [
   {
    "id": "kice-suneung",
@@ -60,7 +60,7 @@
    "id": "yes24-h3",
    "name": "예스24 — 2022 개정 고3 교재 출간 감시",
    "ok": true,
-   "found": 2,
+   "found": 0,
    "fresh": 0
   },
   {
