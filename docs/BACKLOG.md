@@ -85,6 +85,7 @@
 - [ ] 학부모 5줄 요약에 과목별 정답률 포함
 
 ## 자동 감지 (scripts/watch.js — 주간 조사가 내용을 읽고 반영한 뒤 [x])
+- [ ] 2026-12-29 예스24 — 2022 개정 고3 교재 출간 감시: #수능기출문제집 — https://www.yes24.com/product/search?domain=ALL&amp;query=%25EC%2588%2598%25EB%258A%25A5%25EA%25B8%25B0%25EC%25B6%259C%25EB%25AC%25B8%25EC%25A0%259C%25EC%25A7%2591&amp;hashNm=%ec%88%98%eb%8a%a5%ea%b8%b0%ec%b6%9c%eb%ac%b8%ec%a0%9c%ec%a7%91 (영향: data/subjects/*-h3.js)
 - [ ] 2026-12-28 예스24 — 2022 개정 중3 교재 출간 감시: 체크체크 중학 과학 3-1 (2027년) — https://www.yes24.com/product/goods/197653423 (영향: data/subjects/*-g3.js, data/overrides.js)
 - [ ] 2026-12-22 국가교육과정정보센터: 2015 개정 교육과정 관련자료 — https://ncic.re.kr/bbs/eduRef2015/list.do (영향: data/subjects/*, data/standards.js)
 - [ ] 2026-12-22 국가교육과정정보센터: 2022 개정 교육과정 홍보물 — https://ncic.re.kr/bbs/eduRef2022/list.do (영향: data/subjects/*, data/standards.js)
