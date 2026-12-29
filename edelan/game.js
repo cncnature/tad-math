@@ -3052,7 +3052,7 @@ function loop(ts) {
 }
 
 // ---------- 부팅 ----------
-const GAME_VER = '8.0';
+const GAME_VER = '8.1';
 function bootFail(msg) {
   const t = document.getElementById('loadtxt'); if (!t) return;
   t.innerHTML = '<span style="color:#ff8060">⚠ ' + msg + '</span>';
