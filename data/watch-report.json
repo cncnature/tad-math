@@ -1,11 +1,11 @@
 {
- "date": "2027-01-01",
+ "date": "2027-01-02",
  "sources": [
   {
    "id": "kice-suneung",
    "name": "한국교육과정평가원 수능 공지",
    "ok": true,
-   "found": 9,
+   "found": 3,
    "fresh": 0
   },
   {
